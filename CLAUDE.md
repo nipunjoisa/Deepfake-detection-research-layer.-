@@ -23,12 +23,14 @@ Training objective, pairing outcome, temporal module (decided in Phase 2), PEFT 
 - Cloud: Phase 3 only, small budget.
 - MPS and CUDA results are not bit-identical. Code syncs through git; data, caches and checkpoints never go in git.
 
-## How to work here
-- Keep paths in one config (data root from an environment variable), never hard-coded.
-- Raw video is scratch. Delete only files you downloaded for this project, only after their cache entries are verified, and ask first.
-- Downloads: state the expected size first; stop and tell me if blocked by a login, quota, captcha or agreement; do not use Baidu links.
-- Do only the task asked. Report measured numbers, not impressions. Before calling something done, run it on the small slice and show the output.
-
+## Working protocol
+- Work inside this repository for code, configs and reports. Large data (raw, scratch, cache, slice, checkpoints) lives only under the data root in configs/paths.yaml, outside the repo. Never modify or delete anything outside the repo and the data root.
+- Checks are read-only. Never delete an existing file. Raw video is scratch: delete only files downloaded for this project, only after their cache entries are verified, and ask first.
+- Downloads: state the expected size first; at most 3 GB per task unless the task says otherwise; stop and report on any login, quota, captcha or agreement blocker; no Baidu links.
+- Measure, do not assume. If a fact disagrees with what I told you, say MISMATCH and show the numbers.
+- Do only the task asked. Before calling something done, run it on the small slice and show the output.
+- Every task ends the same way: write the full report to reports/<task-name>.md, commit it, `git pull` then `git push` (no force), and finish with a summary of at most 15 lines: facts measured, mismatches, blockers, and the one thing you could not determine.
+- Start of every session: `git pull`, and detect which machine you are on.
 ## Where to look (read only what the task needs)
 - docs/layer1_context.md: source of truth for decisions, datasets, evaluation, roadmap
 - docs/data_prep_spec.md: manifest schema, folder layout, pipeline steps, storage sizing

@@ -1,5 +1,7 @@
 # Deepfake Detection V2 - Layer 1
 
+Private repo for coordinated work between a MacBook (macOS) and an ASUS laptop (Windows).
+
 CLIP ViT-B/16 with PEFT for cross-generator deepfake detection. Project rules and locked decisions are in [CLAUDE.md](CLAUDE.md).
 
 ## Layout
