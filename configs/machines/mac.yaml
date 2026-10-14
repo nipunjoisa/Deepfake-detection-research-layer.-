@@ -1,0 +1,4 @@
+# MPS machine: extraction, forward-only jobs, audits. fp32 only on MPS.
+device: mps
+amp: false
+precision: fp32

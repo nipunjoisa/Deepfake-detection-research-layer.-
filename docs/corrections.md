@@ -1,0 +1,5 @@
+# Corrections log (read before trusting older text)
+
+- C-1 (14 Oct 2026): PEFT needs a live backbone, so training caches pixel tensors, never embeddings. Embedding caches are derived and checkpoint-specific, valid only for frozen-backbone work (DF40 L/14 baseline, origin probe on frozen CLIP, Phase 2 head over the finished Phase 1 checkpoint).
+- 6A.3 ruled (14 Oct 2026): clean pixel master + live degradation in the dataloader (Option 2). Contingency if CPU cost starves the GPU: small precomputed variant set for the ASUS working subset only.
+- Dataset reality check (14 Oct 2026, from READMEs, unverified on disk): the DF40 processed release is face-cropped frames (fake images only), which conflicts with 6A.2/6A.4/6A.6 (full frame, ordered, 8 per video). Open until the df40-probe report. GenVidBench-143k has 8 generators (no Sora/Kling/OpenSora); its real videos (Vript, HD-VG-130M) are not redistributed; HF repo is 216 GB. CoCoVideo-26K needs a signed license emailed to the authors (mail sent 14 Oct).

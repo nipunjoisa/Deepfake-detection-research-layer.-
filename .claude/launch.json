@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "presentation",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "presentation/serve.py",
+        "8080"
+      ],
+      "port": 8080,
+      "autoPort": false
+    }
+  ]
+}

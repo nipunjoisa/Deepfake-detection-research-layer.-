@@ -1,0 +1,3 @@
+# Copy to configs/paths.yaml (gitignored) and set per machine.
+# Code reads the data root from this file or the DFD_DATA_ROOT environment variable; never hard-code it.
+data_root: ""   # e.g. D:/dfd-data (ASUS) or /Volumes/store/dfd-data (Mac)

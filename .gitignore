@@ -1,0 +1,27 @@
+# per-machine / local
+.claude/settings.local.json
+configs/paths.yaml
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# data, caches, checkpoints never go in git (anchored to repo root so src/dfd/data/ is NOT matched)
+/data/
+/cache/
+/checkpoints/
+/runs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.parquet
+
+# heavy source material kept out of git
+research/papers/*.pdf
+presentation/assets/**/*.mp4
+presentation/assets/**/*.mov
+presentation/assets/**/*.webm
+presentation/assets/**/*.mkv
+presentation/assets/**/*.avi
+presentation/assets/**/*.m4v

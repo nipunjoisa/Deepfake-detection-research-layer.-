@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deepfake Detection V2 — A Research Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/story.css?v=16">
+<!-- inline favicon: stops the browser requesting /favicon.ico and 404-ing on every load -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f0f0f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%230c76fe'/%3E%3C/svg%3E">
+<!-- Content is only allowed to start hidden if JS is actually running to reveal it again.
+     Without this, a failed script load would render the page blank mid-presentation. -->
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<!-- ============================================================
+     Shared-link gate.
+     NOTE: this is obfuscation, not security. The password lives in this
+     file and every asset stays fetchable by direct URL. It keeps casual
+     visitors out of a private link; it will not stop anyone determined.
+     Never rely on it for anything that must actually stay secret.
+     Skipped entirely on localhost so it never interrupts presenting.
+     ============================================================ -->
+<div id="gate" hidden>
+  <div class="gate-inner">
+    <img class="gate-logo" src="assets/rns-logo-long.png" alt="RNS Institute of Technology">
+    <div class="gate-eyebrow">Private &middot; Major Project 2026&ndash;2027</div>
+    <h1 class="gate-title">Deepfake Detection V2</h1>
+    <p class="gate-sub">This presentation is shared privately. Enter the password to continue.</p>
+    <form class="gate-form" id="gateForm" autocomplete="off">
+      <input type="password" id="gatePass" placeholder="Password" aria-label="Password" autocomplete="off">
+      <button type="submit" class="cta">Enter</button>
+    </form>
+    <p class="gate-error" id="gateError" hidden>That password is not right.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  // ---- change this to whatever you tell your friends ----
+  var PASSWORD = 'rnsit2027';
+  // -------------------------------------------------------
+
+  var host = location.hostname;
+  var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '' || host === '::1';
+  if (isLocal) return;                                   // never gate while presenting locally
+  try { if (sessionStorage.getItem('dfd2-unlocked') === '1') return; } catch (e) {}
+
+  var gate = document.getElementById('gate');
+  gate.hidden = false;
+  document.documentElement.classList.add('locked');
+
+  function unlock() {
+    try { sessionStorage.setItem('dfd2-unlocked', '1'); } catch (e) {}
+    gate.hidden = true;
+    document.documentElement.classList.remove('locked');
+  }
+
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var field = document.getElementById('gatePass');
+    if (field.value === PASSWORD) { unlock(); }
+    else {
+      document.getElementById('gateError').hidden = false;
+      field.select();
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('gatePass').focus();
+  });
+})();
+</script>
+
+<div id="progress"></div>
+
+<!-- ================= NAV ================= -->
+<nav id="nav">
+  <div class="wrap">
+    <div class="nav-mark">Deepfake Detection V2</div>
+
+    <!-- two black buttons; clicking one expands its section links beside it -->
+    <div class="nav-layers">
+      <button class="lbtn" type="button" data-layer="1" aria-expanded="false" aria-controls="lp1">
+        <span class="lbtn-dot" aria-hidden="true"></span>Layer 1<span class="lbtn-caret" aria-hidden="true"></span>
+      </button>
+      <div class="lpanel" id="lp1" data-panel="1">
+        <ul class="nav-links">
+          <li><a href="#v1">Origin</a></li>
+          <li><a href="#question">Question</a></li>
+          <li><a href="#approach">Approach</a></li>
+          <li><a href="#data">Data</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#position">Position</a></li>
+          <li><a href="#evaluation">Evaluation</a></li>
+            </ul>
+      </div>
+
+      <button class="lbtn" type="button" data-layer="2" aria-expanded="false" aria-controls="lp2">
+        <span class="lbtn-dot" aria-hidden="true"></span>Layer 2<span class="lbtn-caret" aria-hidden="true"></span>
+      </button>
+      <div class="lpanel" id="lp2" data-panel="2">
+        <ul class="nav-links">
+          <li><a href="#l2-goal">Goal</a></li>
+          <li><a href="#l2-pipeline">Pipeline</a></li>
+          <li><a href="#l2-report">Report</a></li>
+          <li><a href="#l2-context">Context</a></li>
+          <li><a href="#l2-scope">Scope</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <img class="nav-logo" src="assets/rns-logo.png"
+         alt="RNS Institute of Technology"
+         onerror="this.style.display='none'">
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header id="hero">
+  <div class="wrap">
+    <img class="hero-logo reveal" src="assets/rns-logo-long.png"
+         alt="RNS Institute of Technology" onerror="this.style.display='none'">
+    <div class="eyebrow reveal d1">Major Project &middot; Final Year &middot; 2026&ndash;2027</div>
+    <h1 class="display reveal d2" style="margin-top:24px">DEEPFAKE DETECTION <span class="dim">V2</span></h1>
+
+    <div class="hero-rule reveal d2"></div>
+
+    <div class="meta-grid reveal d3">
+      <div class="meta-item">
+        <div class="caption">Presented by</div>
+        <ul class="names">
+          <li><span class="n">Nipun Joisa</span><span class="usn">1RN23CI100</span></li>
+          <li><span class="n">Prathyush Rao</span><span class="usn">1RN23CI114</span></li>
+          <li><span class="n">Rahul R</span><span class="usn">1RN23CI119</span></li>
+          <li><span class="n">Rajath Maiya</span><span class="usn">1RN23CI120</span></li>
+        </ul>
+      </div>
+
+      <div class="meta-item">
+        <div class="caption">Department</div>
+        <div class="meta-val">CSE &mdash; AI &amp; ML</div>
+
+        <div class="caption" style="margin-top:24px">Project guide</div>
+        <div class="meta-val">Dr. Ramesh Babu H S</div>
+      </div>
+
+      <div class="meta-item">
+        <div class="caption">Panel members</div>
+        <ul class="names">
+          <li><span class="n">Dr. Andhe Pallavi</span></li>
+          <li><span class="n">Dr. Rajesh Eswarawaka</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="scroll-cue reveal d3">Scroll to read <span class="arw">&#8595;</span></div>
+  </div>
+</header>
+
+<!-- ================= LAYERS OF THIS PROJECT ================= -->
+<section class="chapter chapter-wide" id="layers">
+  <div class="wrap">
+    <div class="eyebrow reveal">Layers of this project</div>
+
+    <div class="fd fd--layers reveal" data-edges="l1a>l1b; l1b>l2:h:one engine among many; l2>e1|e2|e3; e1|e2|e3>rep">
+      <svg class="am-svg" aria-hidden="true"></svg>
+
+      <div class="fd-left">
+        <div class="fn fn--l1" data-anchor="l1a">
+          <span class="fn-t">Layer 1</span>
+          <span class="fn-d">Research model<br>(CLIP ViT-B/16 + PEFT)</span>
+        </div>
+        <div class="fn fn--l1" data-anchor="l1b">
+          <span class="fn-d">Validated, frozen forensic engine<br>(fixed output contract)</span>
+        </div>
+        <div class="fd-rule">
+          <span class="fd-rule-t">Independence rule</span>
+          <p>Layer 2 consumes Layer 1&rsquo;s frozen outputs. Nothing in Layer 2 changes Layer 1&rsquo;s architecture or training.</p>
+        </div>
+      </div>
+
+      <div class="fd-right">
+        <div class="fn fn--l2" data-anchor="l2">
+          <span class="fn-t">Layer 2</span>
+          <span class="fn-d">Synthetic Media Forensics Platform<br>(orchestrator)</span>
+        </div>
+        <div class="fd-row fd-row--3">
+          <div class="fn" data-anchor="e1"><span class="fn-d fn-d--strong">Our Layer-1 model</span></div>
+          <div class="fn" data-anchor="e2"><span class="fn-d fn-d--strong">External / third-party engines</span></div>
+          <div class="fn" data-anchor="e3"><span class="fn-d fn-d--strong">Retrieval &amp; context systems</span></div>
+        </div>
+        <div class="fn fn--rep" data-anchor="rep">
+          <span class="fn-t">Itemized evidence report</span>
+          <span class="fn-d">(no single fused score)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAYER 1 DIVIDER ================= -->
+<section class="layer-divider" id="layer1">
+  <div class="ld-inner reveal">
+    <div class="ld-tag">Layer 1</div>
+    <h2 class="ld-title">Research model</h2>
+  </div>
+</section>
+
+
+<!-- ================= 01 — ORIGIN AND MOTIVATION (tabbed) ================= -->
+<section class="chapter chapter-wide" id="v1">
+  <div class="wrap">
+
+    <div class="platform-head reveal">
+      <div>
+        <div class="eyebrow">01 &mdash; Where we started</div>
+        <h2 class="origin-h" style="margin-top:18px">ORIGIN AND MOTIVATION<br><span class="dim">our DEEPFAKE V1</span></h2>
+      </div>
+      <div class="prose">
+        <p>
+          V1 was completed before this literature review, and it is the foundation the current work stands
+          on. It settled one question decisively &mdash; and left a second one entirely untouched.
+        </p>
+        <p>
+          The gap between those two is the whole reason V2 exists.
+        </p>
+      </div>
+    </div>
+
+    <div class="tabs reveal">
+      <!-- ---------- left rail ---------- -->
+      <div class="tab-rail" role="tablist" aria-label="Deepfake V1">
+
+        <button class="tab is-active" role="tab" id="tab-desc" aria-controls="p-desc" aria-selected="true" data-panel="desc">
+          <span class="tab-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 3.5h10M3 7h10M3 10.5h6"/></svg>
+          </span>
+          <span class="tab-label">Description</span>
+          <span class="tab-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+
+        <button class="tab" role="tab" id="tab-arch" aria-controls="p-arch" aria-selected="false" data-panel="arch">
+          <span class="tab-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/><path d="M7 4.5h2.5A1.5 1.5 0 0111 6v3"/></svg>
+          </span>
+          <span class="tab-label">Architecture</span>
+          <span class="tab-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+
+        <button class="tab" role="tab" id="tab-dset" aria-controls="p-dset" aria-selected="false" data-panel="dset">
+          <span class="tab-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg>
+          </span>
+          <span class="tab-label">Datasets and training</span>
+          <span class="tab-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+
+        <button class="tab" role="tab" id="tab-results" aria-controls="p-results" aria-selected="false" data-panel="results">
+          <span class="tab-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M5.5 11V7M8 11V5M10.5 11V9"/></svg>
+          </span>
+          <span class="tab-label">Results</span>
+          <span class="tab-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+
+        <button class="tab" role="tab" id="tab-paper" aria-controls="p-paper" aria-selected="false" data-panel="paper">
+          <span class="tab-ico" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M9 1.8H4.2a1.4 1.4 0 00-1.4 1.4v9.6a1.4 1.4 0 001.4 1.4h7.6a1.4 1.4 0 001.4-1.4V6z"/>
+              <path d="M9 1.8V6h4.2M5.6 9h4.8M5.6 11.2h3.2"/>
+            </svg>
+          </span>
+          <span class="tab-label">&#8599; / Read V1 paper</span>
+          <span class="tab-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+      </div>
+
+      <!-- ---------- right panel ---------- -->
+      <div class="tab-panels">
+
+        <!-- Description -->
+        <div class="panel is-active" id="p-desc" role="tabpanel" aria-labelledby="tab-desc">
+          <div class="panel-head"><h3>Description</h3></div>
+          <div class="panel-body center">
+            <p class="desc-big">
+              A deepfake detection system for identifying manipulated face videos using
+              <strong>Xception</strong>, with <strong>Autoencoder/VAE</strong>-based approaches explored as
+              alternative representations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Architecture -->
+        <div class="panel" id="p-arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+          <div class="panel-head"><h3>Architecture</h3></div>
+          <div class="panel-body center">
+            <div class="bubbles">
+              <div class="bubble bubble--lead">
+                <span class="bubble-letter">A</span>
+                <div>
+                  <div class="bubble-name">Xception Net</div>
+                  <div class="bubble-tag">Supervised classifier</div>
+                </div>
+              </div>
+              <div class="bubble">
+                <span class="bubble-letter">B</span>
+                <div>
+                  <div class="bubble-name">Autoencoder</div>
+                  <div class="bubble-tag">Unsupervised &middot; anomaly</div>
+                </div>
+              </div>
+              <div class="bubble">
+                <span class="bubble-letter">C</span>
+                <div>
+                  <div class="bubble-name">Variational Autoencoder</div>
+                  <div class="bubble-tag">Unsupervised &middot; anomaly</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Datasets and training -->
+        <div class="panel" id="p-dset" role="tabpanel" aria-labelledby="tab-dset" hidden>
+          <div class="panel-head"><h3>Datasets and training</h3></div>
+          <div class="panel-body center">
+            <div class="ds-row">
+              <div class="ds-box"><i aria-hidden="true"></i><span>FaceForensics++</span></div>
+              <div class="ds-box"><i aria-hidden="true"></i><span>Celeb-DF</span></div>
+            </div>
+
+            <div class="dtable-wrap">
+              <table class="dtable">
+                <thead>
+                  <tr><th>Dataset</th><th>Domain</th><th>Dataset size</th><th>Used in V1</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>FaceForensics++ (FF++)</td>
+                    <td>Face forgery</td>
+                    <td>1,000 Real + 4,000 Fake = 5,000</td>
+                    <td>516 Real + 516 Fake</td>
+                  </tr>
+                  <tr>
+                    <td>Celeb-DF</td>
+                    <td>Face forgery</td>
+                    <td>590 Real + 5,639 Fake = 6,229</td>
+                    <td>590 Real + 590 Fake</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="panel" id="p-results" role="tabpanel" aria-labelledby="tab-results" hidden>
+          <div class="panel-head"><h3>Results</h3></div>
+          <div class="panel-body res-body">
+            <div class="res-main">
+              <div class="dtable-wrap">
+                <table class="dtable rtable">
+                  <thead>
+                    <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr class="is-best">
+                      <td><span class="r-key">A &mdash;</span>Xception</td>
+                      <td>88.13%</td><td>0.86</td><td>0.91</td><td>0.89</td>
+                    </tr>
+                    <tr>
+                      <td><span class="r-key">B &mdash;</span>Autoencoder</td>
+                      <td>50.00%</td><td>0.00</td><td>0.00</td><td>0.00</td>
+                    </tr>
+                    <tr>
+                      <td><span class="r-key">C &mdash;</span>VAE</td>
+                      <td>50.18%</td><td>0.50</td><td>1.00</td><td>0.67</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p class="takeaway">
+              Xception provided a strong baseline; Autoencoder and VAE did not produce a useful classifier.
+            </p>
+          </div>
+        </div>
+
+        <!-- V1 paper -->
+        <div class="panel" id="p-paper" role="tabpanel" aria-labelledby="tab-paper" hidden>
+          <div class="panel-head">
+            <h3>V1 &mdash; original paper</h3>
+            <p class="panel-sub">The full method, results and stated limitations, as submitted.</p>
+          </div>
+          <div class="panel-body">
+            <iframe class="panel-pdf" src="assets/v1-paper.pdf#view=FitH"
+                    title="Limits of Pixel-Space Anomaly Detection for Deepfakes — V1 paper"></iframe>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- closing statement of the section -->
+    <div class="verdict reveal">
+      <div class="verdict-q">Problem?</div>
+      <div class="verdict-a">Poor <span class="verdict-em">generalisation</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 — THE QUESTION ================= -->
+<section class="chapter chapter-wide" id="question">
+  <div class="wrap">
+
+    <div class="chapter-head full">
+      <div class="eyebrow">02 &mdash; The question</div>
+      <h2 class="rq">
+        Can a single CLIP-based model, adapted with lightweight fine-tuning and trained jointly on
+        face-forgery and full-scene AI-generated video,
+        <span class="dim">learn one shared representation that generalizes across manipulation types,
+        generator families and unseen domains?</span>
+      </h2>
+    </div>
+
+    <div class="claims reveal">
+
+      <div class="card claim">
+        <div class="card-title"><h3>Claim A</h3><span class="badge">Established &mdash; background</span></div>
+        <p class="claim-stmt">
+          Unifying face-forgery and full-scene detection into a single model <strong>does not cost accuracy
+          in either domain.</strong>
+        </p>
+        <div class="rule"></div>
+        <p class="caption" style="margin-bottom:14px">Evidence</p>
+        <ul class="ticks">
+          <li class="no">UNITE (CVPR 2025) &mdash; the direct, controlled existence proof</li>
+          <li class="no">Video as Natural Augmentation (2026) &mdash; unifying image and video AIGC detection</li>
+          <li class="no">Venus-DeFakerOne (2026) &mdash; unifying across four domains</li>
+        </ul>
+      </div>
+
+      <div class="card ice claim">
+        <div class="card-title"><h3>Claim B</h3><span class="badge open">Open &mdash; under test</span></div>
+        <p class="claim-stmt">
+          <strong>&ldquo;Can a unified representation generalize across the face-forgery / full-scene
+          boundary?&rdquo;</strong>
+        </p>
+        <div class="rule" style="background:var(--silver)"></div>
+        <p class="caption" style="margin-bottom:18px">The literature genuinely disagrees</p>
+        <div class="grid g2">
+          <div>
+            <div class="stat sm blue">0.746 <span class="stat-unit">AUC</span></div>
+            <div class="stat-label">DF40 Finding-7 &mdash; encouraging</div>
+          </div>
+          <div>
+            <div class="stat sm dim">0.506 <span class="stat-unit">AUC</span></div>
+            <div class="stat-label">LSDA on Stable Diffusion &mdash; chance</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="pull reveal">
+      Claim B is the project's central empirical question. Everything else is scaffolding around testing it.
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 — APPROACH ================= -->
+<section class="chapter chapter-wide" id="approach">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="eyebrow">03 &mdash; The approach</div>
+      <h2>One backbone, <span class="dim">one representation, two kinds of fake.</span></h2>
+    </div>
+
+    <div class="modelbox reveal">
+      <div class="mb-tag">The unified model</div>
+      <div class="mb-grid mb-grid--split">
+
+        <div class="mb-stack">
+
+          <!-- CLIP -->
+          <div class="mb-card" role="button" tabindex="0" data-info="clip" aria-haspopup="dialog" aria-label="CLIP — open details">
+            <span class="mb-plus" aria-hidden="true">+</span>
+            <div class="mb-eyebrow">Foundation model</div>
+            <div class="mb-title">CLIP</div>
+
+            <div class="pairs" aria-hidden="true">
+              <div class="pair-stack">
+                <span class="ghost g3"></span><span class="ghost g2"></span><span class="ghost g1"></span>
+                <span class="chip">image</span>
+              </div>
+              <span class="pair-link"></span>
+              <div class="pair-stack">
+                <span class="ghost g3"></span><span class="ghost g2"></span><span class="ghost g1"></span>
+                <span class="chip">text</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ViT B/16 -->
+          <div class="mb-card" role="button" tabindex="0" data-info="vit" aria-haspopup="dialog" aria-label="ViT B/16 — open details">
+            <span class="mb-plus" aria-hidden="true">+</span>
+            <div class="mb-eyebrow">Vision backbone</div>
+            <div class="mb-title">ViT B/16</div>
+
+            <div class="vit" aria-hidden="true">
+              <div class="vit-grid">
+                <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i>
+                <i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i>
+                <i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i>
+                <i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i>
+              </div>
+              <span class="vit-link"></span>
+              <div class="vit-tokens">
+                <b>CLS</b><i></i><i></i><i></i><i></i><em>&hellip;</em>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- PEFT -->
+        <div class="mb-card mb-card--tall" role="button" tabindex="0" data-info="peft" aria-haspopup="dialog" aria-label="PEFT — open details">
+          <span class="mb-plus" aria-hidden="true">+</span>
+          <div class="mb-eyebrow">Adaptation</div>
+          <div class="mb-title">PEFT</div>
+
+          <div class="weights" aria-hidden="true">
+            <span class="w-on" style="left:14%;  top:22%"></span>
+            <span class="w-on" style="left:38%;  top:58%"></span>
+            <span class="w-on" style="left:61%;  top:16%"></span>
+            <span class="w-on" style="left:78%;  top:70%"></span>
+            <span class="w-on" style="left:26%;  top:82%"></span>
+            <span class="w-on" style="left:90%;  top:38%"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- popup shown when a model box is clicked; content lives in the templates below so it is easy to edit -->
+<dialog id="infoDialog" class="info-dialog" aria-labelledby="infoTitle">
+  <button class="info-close" type="button" aria-label="Close">&times;</button>
+  <div class="info-eyebrow" id="infoEyebrow"></div>
+  <h4 class="info-title" id="infoTitle"></h4>
+  <div class="rule faint"></div>
+  <div class="info-body" id="infoBody"></div>
+</dialog>
+
+<template id="info-clip" data-eyebrow="Foundation model" data-title="CLIP">
+  <p>Contrastive Language&ndash;Image Pre-training. CLIP was trained on hundreds of millions of image&ndash;text
+     pairs, so it arrives already knowing what the real visual world looks like.</p>
+  <p>We adapt that broad prior rather than rebuild it &mdash; which is what makes a transferable
+     representation possible on a 6&nbsp;GB laptop GPU.</p>
+</template>
+
+<template id="info-vit" data-eyebrow="Vision backbone" data-title="ViT B/16">
+  <p>A Vision Transformer, Base size, with 16&times;16-pixel patches. Each frame is cut into patches, every
+     patch becomes a token, and attention runs across all of them; the CLS token summarises the frame.</p>
+  <p>Base over Large is a deliberate trade &mdash; DF40&rsquo;s base-vs-large result, weighed against our
+     hardware budget.</p>
+</template>
+
+<template id="info-peft" data-eyebrow="Adaptation" data-title="PEFT">
+  <p>Parameter-efficient fine-tuning. Instead of retraining the network, we move a very small subset of its
+     weights &mdash; so it fits our hardware and preserves the general knowledge that makes transfer possible.</p>
+  <p>LayerNorm-only tuning is the default we implement first; DevFD-style LoRA subspaces are the live alternative.</p>
+</template>
+
+<!-- ================= 04 — DATA ================= -->
+<section class="chapter chapter-wide" id="data">
+  <div class="wrap">
+
+    <div class="eyebrow reveal">04 &mdash; The data</div>
+
+    <div class="dbox reveal">
+
+      <!-- ---------- training datasets ---------- -->
+      <div class="dbox-title">Training datasets</div>
+
+      <div class="dbox-clips">
+        <figure class="dclip">
+          <video src="assets/df40.mp4" autoplay muted loop playsinline preload="metadata"></video>
+        </figure>
+        <figure class="dclip">
+          <video src="assets/genvidbench.mp4" autoplay muted loop playsinline preload="metadata"></video>
+        </figure>
+      </div>
+
+      <div class="dbox-labels">
+        <button type="button" class="dchip dchip--single" data-info="df40" aria-haspopup="dialog">
+          <span class="dchip-name">DF40</span>
+          <span class="dchip-kind">Face forgery</span>
+          <span class="dplus" aria-hidden="true">+</span>
+        </button>
+
+        <div class="dchip dchip--group">
+          <button type="button" class="dsub" data-info="genvid" aria-haspopup="dialog">
+            <span class="dchip-name">GenVidBench</span><span class="dplus" aria-hidden="true">+</span>
+          </button>
+          <button type="button" class="dsub" data-info="coco" aria-haspopup="dialog">
+            <span class="dchip-name">CoCoVideo</span><span class="dplus" aria-hidden="true">+</span>
+          </button>
+          <span class="dchip-kind">Full-scene AI</span>
+        </div>
+      </div>
+
+      <div class="dbar">
+        <button type="button" class="dpipe" data-pipeline aria-haspopup="dialog">
+          Click to view training pipeline <span class="dpipe-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+        <button type="button" class="dsize" data-sizes aria-haspopup="dialog">
+          View dataset sizes <span class="dsize-plus" aria-hidden="true">+</span>
+        </button>
+      </div>
+
+      <!-- ---------- evaluation / audit datasets ---------- -->
+      <div class="dbox-title dbox-title--eval">Evaluation / audit datasets</div>
+
+      <div class="deval">
+        <button type="button" class="dev" data-info="redface" aria-haspopup="dialog">RedFace<span class="dplus" aria-hidden="true">+</span></button>
+        <button type="button" class="dev" data-info="digifake" aria-haspopup="dialog">DigiFakeAV<span class="dplus" aria-hidden="true">+</span></button>
+        <button type="button" class="dev" data-info="robustsora" aria-haspopup="dialog">RobustSora<span class="dplus" aria-hidden="true">+</span></button>
+        <button type="button" class="dev" data-info="aigv" aria-haspopup="dialog">AIGVDBench<span class="dplus" aria-hidden="true">+</span></button>
+        <button type="button" class="dev" data-info="diffface" aria-haspopup="dialog">DiffFace-Edit<span class="dplus" aria-hidden="true">+</span></button>
+        <button type="button" class="dev" data-info="dfeval" aria-haspopup="dialog">Deepfake-Eval-2024<span class="dplus" aria-hidden="true">+</span></button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ training pipeline panel (opened by the bar above) ============ -->
+<dialog id="pipeDialog" class="info-dialog pipe-dialog" aria-labelledby="pipeTitle">
+  <button class="info-close" type="button" aria-label="Close">&times;</button>
+  <div class="info-eyebrow">Data preparation</div>
+  <h4 class="info-title" id="pipeTitle">Training pipeline</h4>
+
+  <div class="pipe">
+
+    <div class="pn pn--solo pn--soft"><span class="pn-t">Raw source datasets</span></div>
+
+    <div class="pfw">
+      <svg viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M150 0V16M50 16H250M50 16V36M150 16V36M250 16V36"/>
+      </svg>
+      <i class="ptri" style="left:16.667%"></i><i class="ptri" style="left:50%"></i><i class="ptri" style="left:83.333%"></i>
+    </div>
+
+    <div class="psrc">
+      <span>DF40</span><span>GenVidBench-143k</span><span>CoCoVideo-26K</span>
+    </div>
+
+    <div class="pfw pfw--merge">
+      <svg viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M50 0V20M150 0V20M250 0V20M50 20H250M150 20V36"/>
+      </svg>
+    </div>
+
+    <div class="pn">
+      <span class="pn-t">Frame extraction</span>
+      <span class="pn-d">8 frames per video &middot; uniform sampling &middot; 224&times;224 &middot; ordered + timestamped</span>
+    </div>
+    <div class="pl" aria-hidden="true"><i></i></div>
+
+    <div class="pn">
+      <span class="pn-t">Face detection</span>
+      <span class="pn-d">Bounding box stored as metadata only &mdash; model input remains the full frame; crop never used</span>
+    </div>
+    <div class="pl" aria-hidden="true"><i></i></div>
+
+    <div class="pn">
+      <span class="pn-t">Degradation variant generation</span>
+      <span class="pn-d">clean + JPEG + blur + noise + resize &rarr; 5 pixel-space variants per sample</span>
+    </div>
+    <div class="pl" aria-hidden="true"><i></i></div>
+
+    <div class="pn pn--key">
+      <span class="pn-t">CLIP ViT-B/16 forward pass</span>
+      <span class="pn-d">Embedding computed per frame, per variant &mdash; 5&times; embedding cache</span>
+    </div>
+    <div class="pl" aria-hidden="true"><i></i></div>
+
+    <div class="pn pn--ink">
+      <span class="pn-t">Embedding cache</span>
+      <span class="pn-d">Raw video deleted after this point &mdash; scratch space only</span>
+    </div>
+    <div class="pl" aria-hidden="true"><i></i></div>
+
+    <div class="pn pn--accent">
+      <span class="pn-t">Unified sample manifest</span>
+      <span class="pn-d">sample_id &middot; source_dataset &middot; domain &middot; label &middot; generator/method &middot; pair_id &middot; duration/resolution/fps &middot; split</span>
+    </div>
+
+    <div class="pfw">
+      <svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M100 0V16M50 16H150M50 16V36M150 16V36"/>
+      </svg>
+      <i class="ptri" style="left:25%"></i><i class="ptri" style="left:75%"></i>
+    </div>
+
+    <div class="pfoot">
+      <div class="pn pn--solo"><span class="pn-t">Paired dataloader</span></div>
+      <div class="pn pn--solo pn--ink">
+        <span class="pn-t">Shortcut audit</span>
+        <span class="pn-d">5 controls query this manifest directly</span>
+      </div>
+    </div>
+
+  </div>
+</dialog>
+
+<!-- ============ dataset sizes panel (opened by the button in the data box) ============ -->
+<dialog id="sizeDialog" class="info-dialog pipe-dialog size-dialog" aria-labelledby="sizeTitle">
+  <button class="info-close" type="button" aria-label="Close">&times;</button>
+  <div class="info-eyebrow">Rough figures</div>
+  <h4 class="info-title" id="sizeTitle">Dataset sizes</h4>
+
+  <div class="stbl-wrap">
+    <table class="stbl">
+      <thead>
+        <tr><th>Source</th><th>Published / adopted scale</th><th>Project training subset (rough)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>DF40</td>
+          <td>100K+ video clips (FS+FR) across ~31 of 40 methods; 1M+ images (EFS/FE, not used &mdash; this project is video-only)</td>
+          <td>~10,000&ndash;15,000 clips, spread across methods to preserve diversity (roughly 300&ndash;400 clips/method) rather than the full 100K+</td>
+        </tr>
+        <tr>
+          <td>GenVidBench-143k</td>
+          <td>Fixed at ~143,400 by the paper&rsquo;s own design (74,135 train / 69,265 test)</td>
+          <td>Used close to as-is &mdash; this subset was already built for hardware feasibility, so no further cut needed at the selection stage</td>
+        </tr>
+        <tr>
+          <td>CoCoVideo-26K</td>
+          <td>~26,000 clips (13 generators + ~13K real from OpenVid-1M)</td>
+          <td>Used close to as-is</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="size-tot">
+    <div class="size-card size-card--a">
+      <div class="size-cap">Rough total training pool</div>
+      <div class="size-big">~180,000&ndash;185,000</div>
+      <div class="size-unit">video clips</div>
+    </div>
+    <div class="size-card size-card--b">
+      <div class="size-cap">At 8 frames per clip, roughly</div>
+      <div class="size-big">1.4&ndash;1.5 million</div>
+      <div class="size-unit">frames &mdash; before any degradation-variant multiplication</div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ popup content: click any dataset ============ -->
+<template id="info-df40" data-eyebrow="Training dataset &middot; Face forgery" data-title="DF40">
+  <p>Our face-manipulation training source. Covers multiple face-forgery / manipulation methods and provides paired real/fake structure.</p>
+</template>
+
+<template id="info-genvid" data-eyebrow="Training dataset &middot; Full-scene AI video" data-title="GenVidBench-143K">
+  <p>Our primary full-scene training dataset. Provides large-scale AI-generated video from different generators, mainly testing whether the model can learn beyond face-specific manipulation.</p>
+</template>
+
+<template id="info-coco" data-eyebrow="Training dataset &middot; Full-scene AI video" data-title="CoCoVideo-26K">
+  <p>Our secondary full-scene training dataset. Important because it contains modern commercial generators and semantically aligned real&ndash;fake pairs, giving us pairing capability outside DF40.</p>
+</template>
+
+<template id="info-redface" data-eyebrow="Evaluation / audit dataset" data-title="RedFace">
+  <p class="info-label">What it tests</p>
+  <p>Real-world face-forgery generalization. Uses content generated through commercial platforms and social-media-style degradations rather than only academic manipulation pipelines.</p>
+</template>
+
+<template id="info-digifake" data-eyebrow="Evaluation / audit dataset" data-title="DigiFakeAV">
+  <p class="info-label">What it tests</p>
+  <p>Boundary-case generalization. Digital-human content sits between traditional face forgery and full-scene generation, making it particularly important for testing our unified representation.</p>
+</template>
+
+<template id="info-robustsora" data-eyebrow="Evaluation / audit dataset" data-title="RobustSora">
+  <p class="info-label">What it tests</p>
+  <p>Primarily relevant to robustness and shortcut auditing &mdash; especially the effect of generator watermarks and other generator-specific cues.</p>
+</template>
+
+<template id="info-aigv" data-eyebrow="Evaluation / audit dataset" data-title="AIGVDBench">
+  <p class="info-label">What it tests</p>
+  <p>External cross-dataset evaluation, specifically through the adopted VidAudit protocol.</p>
+</template>
+
+<template id="info-diffface" data-eyebrow="Evaluation / audit dataset" data-title="DiffFace-Edit">
+  <p class="info-label">What it tests</p>
+  <p>Diffusion-based facial editing. Optional / lower-priority external test, because DF40 already provides some partial-face-editing coverage.</p>
+</template>
+
+<template id="info-dfeval" data-eyebrow="Evaluation / audit dataset" data-title="Deepfake-Eval-2024">
+  <p class="info-label">What it tests</p>
+  <p>An in-the-wild reality check &mdash; tests whether benchmark performance translates toward real-world media.</p>
+</template>
+
+<!-- ================= 05 — ARCHITECTURE ================= -->
+<section class="chapter chapter-wide" id="architecture">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="eyebrow">05 &mdash; The architecture</div>
+      <h2>The pipeline, <span class="dim">summarised.</span></h2>
+    </div>
+
+    <div class="mindmap-wrap reveal">
+
+      <!-- ---------- the map: labels only ---------- -->
+      <div class="am">
+        <svg class="am-svg" aria-hidden="true"></svg>
+
+        <div class="am-row">
+          <div class="am-node" data-stage="input" data-anchor="input" tabindex="0"><span class="am-label">Input video</span></div>
+        </div>
+
+        <div class="am-row">
+          <div class="am-node" data-stage="pre" data-anchor="pre" tabindex="0"><span class="am-label">Preprocessing</span></div>
+        </div>
+
+        <div class="am-row am-row--2">
+          <div class="am-node" data-stage="face" data-anchor="face" tabindex="0"><span class="am-label">Face detection</span></div>
+          <div class="am-node" data-stage="deg" data-anchor="deg" tabindex="0"><span class="am-label">Degradation variants</span></div>
+        </div>
+
+        <!-- CLIP ViT-B/16 + PEFT, enclosed. Click opens the training-flow panel. -->
+        <div class="am-row am-row--narrow">
+          <div class="am-group am-group--model" data-stage="model" data-anchor="model" data-train
+               role="button" tabindex="0" aria-haspopup="dialog" aria-label="CLIP ViT-B/16 and PEFT — open training flow">
+            <span class="am-plus" aria-hidden="true">+</span>
+            <div class="am-mini" data-anchor="clip"><span class="am-label">CLIP ViT-B/16</span></div>
+            <div class="am-mini" data-anchor="peft"><span class="am-label">PEFT</span></div>
+          </div>
+        </div>
+
+        <!-- Shared representation, enclosing the two outputs -->
+        <div class="am-row">
+          <div class="am-group am-group--shared" data-stage="shared" data-anchor="shared" tabindex="0">
+            <div class="am-group-title">Shared representation</div>
+            <div class="am-group-row">
+              <div class="am-mini" data-stage="cls" data-anchor="cls" tabindex="0"><span class="am-label">Pooled CLS token</span></div>
+              <div class="am-mini" data-stage="fmap" data-anchor="fmap" tabindex="0"><span class="am-label">Full spatial feature map</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="am-row">
+          <div class="am-node" data-stage="temporal" data-anchor="temporal" tabindex="0"><span class="am-label">Temporal component</span></div>
+        </div>
+
+        <div class="am-row">
+          <div class="am-node" data-stage="head" data-anchor="head" tabindex="0"><span class="am-label">Binary classification head</span></div>
+        </div>
+
+        <div class="am-row am-row--2">
+          <div class="am-node" data-stage="aux" data-anchor="aux" tabindex="0"><span class="am-label">Auxiliary: open-set</span></div>
+          <div class="am-node" data-stage="audit" data-anchor="audit" tabindex="0"><span class="am-label">Standing audit</span></div>
+        </div>
+
+        <div class="am-row">
+          <div class="am-node am-node--end" data-stage="contract" data-anchor="contract" tabindex="0"><span class="am-label">Exported output contract</span></div>
+        </div>
+      </div>
+
+      <!-- ---------- right panel ---------- -->
+      <aside class="mm-detail" aria-live="polite">
+        <div class="mm-detail-inner">
+
+          <div class="mm-card is-active" data-detail="input">
+            <h4>Input video</h4>
+            <div class="rule faint"></div>
+            <div class="mm-boxes">
+              <div class="mm-box">DF40</div>
+              <div class="mm-box">GenVidBench</div>
+              <div class="mm-box">CoCoVideo-26K</div>
+            </div>
+          </div>
+
+          <div class="mm-card" data-detail="pre">
+            <h4>Preprocessing</h4>
+            <div class="rule faint"></div>
+            <ul class="mm-list">
+              <li>Full frame</li>
+              <li>8 frames per video, uniform</li>
+              <li>224&times;224</li>
+              <li>Ordered + timestamped</li>
+              <li>Duration / resolution / watermark normalisation</li>
+            </ul>
+          </div>
+
+          <div class="mm-card" data-detail="face">
+            <h4>Face detection</h4>
+            <div class="rule faint"></div>
+            <p>Bounding box &rarr; metadata only, never used as model input.</p>
+          </div>
+
+          <div class="mm-card" data-detail="deg">
+            <h4>Degradation variants</h4>
+            <div class="rule faint"></div>
+            <div class="mm-pills">
+              <span>clean</span><span>JPEG</span><span>blur</span><span>noise</span><span>resize</span>
+            </div>
+            <p class="mm-after">&rarr; 5 cached variants per sample</p>
+          </div>
+
+          <div class="mm-card" data-detail="model">
+            <h4>CLIP ViT-B/16 + PEFT</h4>
+            <div class="rule faint"></div>
+            <p>Click the box to open the training flowchart and the three ablations.</p>
+            <button type="button" class="mm-open" data-train aria-haspopup="dialog">Open training flow <span aria-hidden="true">&rarr;</span></button>
+          </div>
+
+          <div class="mm-card" data-detail="cls">
+            <h4>Pooled CLS token</h4>
+            <div class="rule faint"></div>
+            <p>Global information. For our project, the CLS embedding is the primary representation used by the classifier.</p>
+          </div>
+
+          <div class="mm-card" data-detail="fmap">
+            <h4>Full spatial feature map</h4>
+            <div class="rule faint"></div>
+            <p>Local information &mdash; what is happening at each spatial location in the frame.</p>
+          </div>
+
+          <div class="mm-card" data-detail="shared">
+            <h4>Shared representation</h4>
+            <div class="rule faint"></div>
+            <p>Both outputs kept on every forward pass.</p>
+          </div>
+
+          <div class="mm-card" data-detail="temporal">
+            <h4>Temporal component</h4>
+            <div class="rule faint"></div>
+            <p>None in the V1 baseline, by deliberate design &mdash; four sources disagree, resolved empirically in Phase 2.</p>
+          </div>
+
+          <div class="mm-card" data-detail="head">
+            <h4>Binary classification head</h4>
+            <div class="rule faint"></div>
+            <p>Binary real / synthetic classification, trained with alignment and uniformity losses applied to the L2-normalised CLS token.</p>
+          </div>
+
+          <div class="mm-card" data-detail="aux">
+            <h4>Auxiliary: open-set</h4>
+            <div class="rule faint"></div>
+            <div class="mm-boxes">
+              <button type="button" class="mm-box mm-box--btn" data-info="energy" aria-haspopup="dialog">Energy score<span class="mm-plus" aria-hidden="true">+</span></button>
+              <button type="button" class="mm-box mm-box--btn" data-info="mahal" aria-haspopup="dialog">Mahalanobis distance<span class="mm-plus" aria-hidden="true">+</span></button>
+            </div>
+          </div>
+
+          <div class="mm-card" data-detail="audit">
+            <h4>Standing audit</h4>
+            <div class="rule faint"></div>
+            <div class="mm-boxes">
+              <div class="mm-box"><b>1</b>Duration / resolution / frame-rate distribution check</div>
+              <div class="mm-box"><b>2</b>Metadata-only classifier</div>
+              <div class="mm-box"><b>3</b>Watermark correlation check</div>
+              <button type="button" class="mm-box mm-box--btn" data-info="vidaudit" aria-haspopup="dialog"><b>4</b>VidAudit control protocol<span class="mm-plus" aria-hidden="true">+</span></button>
+              <div class="mm-box"><b>5</b>Representation-origin probe</div>
+            </div>
+          </div>
+
+          <div class="mm-card" data-detail="contract">
+            <h4>Exported output contract</h4>
+            <div class="rule faint"></div>
+            <div class="mm-boxes">
+              <div class="mm-box">Embedding</div>
+              <div class="mm-box">Real / Synthetic</div>
+              <div class="mm-box">Confidence</div>
+              <div class="mm-box">OOD score</div>
+              <div class="mm-box">Model version</div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLIP ViT-B/16 + PEFT: training flow panel ============ -->
+<dialog id="trainDialog" class="info-dialog pipe-dialog train-dialog" aria-labelledby="trainTitle">
+  <button class="info-close" type="button" aria-label="Close">&times;</button>
+  <div class="info-eyebrow">CLIP ViT-B/16 + PEFT</div>
+  <h4 class="info-title" id="trainTitle">Training flow</h4>
+
+  <div class="tf">
+    <div class="pn pn--solo"><span class="pn-t">Training data</span></div>
+    <div class="pl" aria-hidden="true"><i></i></div>
+
+    <div class="pn pn--solo pn--key"><span class="pn-t">Frozen CLIP + LayerNorm parameters</span></div>
+    <div class="pl" aria-hidden="true"><i style="animation-delay:.3s"></i></div>
+
+    <div class="pn pn--solo"><span class="pn-t">Binary classifier</span></div>
+    <div class="pl" aria-hidden="true"><i style="animation-delay:.6s"></i></div>
+
+    <div class="pn pn--solo">
+      <span class="pn-t">Loss</span>
+      <span class="tf-pills"><span>classification loss</span><span>alignment and uniformity loss</span></span>
+    </div>
+    <div class="pl" aria-hidden="true"><i style="animation-delay:.9s"></i></div>
+
+    <div class="pn pn--solo"><span class="pn-t">Backpropagation</span></div>
+    <div class="pl" aria-hidden="true"><i style="animation-delay:1.2s"></i></div>
+
+    <div class="pn pn--solo pn--key"><span class="pn-t">Update only the allowed parameters</span></div>
+    <div class="pl" aria-hidden="true"><i style="animation-delay:1.5s"></i></div>
+
+    <div class="pn pn--solo"><span class="pn-t">Checkpoint</span></div>
+    <div class="pl" aria-hidden="true"><i style="animation-delay:1.8s"></i></div>
+
+    <div class="pn pn--solo pn--ink"><span class="pn-t">Evaluate</span></div>
+  </div>
+
+  <div class="tf-abl-title">Ablations</div>
+  <div class="tf-abl">
+    <div class="tf-abl-card">
+      <div class="tf-abl-n">Experiment 1</div>
+      <p>Frozen CLIP + linear classifier</p>
+    </div>
+    <div class="tf-abl-card">
+      <div class="tf-abl-n">Experiment 2</div>
+      <p>Frozen CLIP + LayerNorm tuning + classifier</p>
+    </div>
+    <div class="tf-abl-card tf-abl-card--last">
+      <div class="tf-abl-n">Experiment 3</div>
+      <p>LayerNorm tuning + classifier + representation losses (alignment and uniformity losses)</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ============ popup content for the architecture panel ============ -->
+<template id="info-energy" data-eyebrow="Auxiliary: open-set" data-title="Energy score">
+  <p>A logit-based score that measures how strongly or confidently the model responds to a sample, useful as an OOD signal.</p>
+</template>
+
+<template id="info-mahal" data-eyebrow="Auxiliary: open-set" data-title="Mahalanobis distance">
+  <p>Measures how far a sample&rsquo;s embedding lies from the learned training-data distribution, helping identify potentially unseen / OOD samples.</p>
+</template>
+
+<template id="info-vidaudit" data-eyebrow="Standing audit" data-title="VidAudit control protocol">
+  <ul class="info-list">
+    <li><b>C1</b>Canonical codec re-encoding</li>
+    <li><b>C2</b>Clip-length leakage control</li>
+    <li><b>C3</b>Real-vs-Real dataset identity control</li>
+    <li><b>C4</b>Matched-harness retraining</li>
+    <li><b>C5</b>Multi-seed + bootstrap confidence intervals</li>
+    <li><b>C6</b>True cross-dataset evaluation</li>
+  </ul>
+</template>
+
+<!-- ================= 10 — POSITION ================= -->
+<section class="chapter chapter-wide" id="position">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="eyebrow">06 &mdash; Where this sits</div>
+      <h2>Not first to the idea. <span class="dim">First to this exact combination.</span></h2>
+      <p class="lead">
+        Across 31 papers, no single work combines all five of the properties below. The nearest neighbours
+        each match on two or three and diverge on the rest.
+      </p>
+    </div>
+
+    <div class="matrix-scroll reveal">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th style="width:24%">Approach</th>
+            <th class="c">Face + full-scene<br>unified</th>
+            <th class="c">Lightweight<br>CLIP + PEFT</th>
+            <th class="c">Real AI-generated<br>video</th>
+            <th class="c">Open-set<br>layer</th>
+            <th class="c">Shortcut-audited<br>protocol</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="crit">UNITE <span class="small">(CVPR 2025)</span></td>
+            <td class="c yes">&#10003;</td><td class="c no">&mdash;</td><td class="c no">&mdash;</td><td class="c no">&mdash;</td><td class="c no">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="crit">GenD</td>
+            <td class="c no">&mdash;</td><td class="c yes">&#10003;</td><td class="c no">&mdash;</td><td class="c no">&mdash;</td><td class="c no">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="crit">FakeRadar <span class="small">(ICCV 2025)</span></td>
+            <td class="c no">&mdash;</td><td class="c yes">&#10003;</td><td class="c no">&mdash;</td><td class="c yes">&#10003;</td><td class="c no">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="crit">VidGuard-R1 <span class="small">(ICLR 2026)</span></td>
+            <td class="c no">&mdash;</td><td class="c no">&mdash;</td><td class="c yes">&#10003;</td><td class="c no">&mdash;</td><td class="c yes">&#10003;</td>
+          </tr>
+          <tr class="ours">
+            <td class="crit">This project</td>
+            <td class="c yes">&#10003;</td><td class="c yes">&#10003;</td><td class="c yes">&#10003;</td><td class="c yes">&#10003;</td><td class="c yes">&#10003;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g2 reveal" style="margin-top:48px; gap:56px">
+      <div class="card">
+        <h4>What we will not claim</h4>
+        <p class="small" style="margin-top:12px">
+          That we are first to unify synthetic-media detection. This is an actively crowded, fast-moving
+          area &mdash; at least three other groups converged on adjacent versions of this idea within the last
+          several months. Any novelty claim resting on "first to unify" would not survive review.
+        </p>
+      </div>
+      <div class="card ice">
+        <h4>What we will defend</h4>
+        <p class="small" style="margin-top:12px">
+          The specific combination: lightweight PEFT adaptation, training on real AI-generated video,
+          hardware-modest scope, and a shortcut-audited protocol &mdash; applied across the face-forgery /
+          full-scene boundary. Executed properly, the audit work is itself a second contribution.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 — EVALUATION PLAN ================= -->
+<section class="chapter chapter-wide" id="evaluation">
+  <div class="wrap">
+
+    <div class="eyebrow reveal">07 &mdash; Evaluation plan</div>
+
+    <div class="evf reveal">
+
+      <div class="evf-top">Evaluation design</div>
+
+      <div class="pfw pfw--ev" aria-hidden="true">
+        <svg viewBox="0 0 300 46" preserveAspectRatio="none">
+          <path d="M150 0V20M50 20H250M50 20V46M150 20V46M250 20V46"/>
+        </svg>
+        <i class="ptri" style="left:16.667%"></i><i class="ptri" style="left:50%"></i><i class="ptri" style="left:83.333%"></i>
+        <i class="evf-tick" style="left:16.667%"></i><i class="evf-tick" style="left:50%; animation-delay:.35s"></i><i class="evf-tick" style="left:83.333%; animation-delay:.7s"></i>
+      </div>
+
+      <div class="evf-cols">
+        <div class="evf-col evf-col--core">
+          <div class="evf-tier">Core</div>
+          <div class="evf-item">Cross-generator (leave-one-out)</div>
+          <div class="evf-item">Cross-domain (the 3 experiments)</div>
+          <div class="evf-item">Shortcut / leakage audit (5 controls)</div>
+        </div>
+
+        <div class="evf-col evf-col--imp">
+          <div class="evf-tier">Important</div>
+          <div class="evf-item">Robustness</div>
+          <div class="evf-item">Open-set / unknown generator</div>
+        </div>
+
+        <div class="evf-col evf-col--str">
+          <div class="evf-tier">Stretch / byproduct</div>
+          <div class="evf-item">Cross-dataset (DeepfakeBench sense)</div>
+        </div>
+      </div>
+
+      <div class="evx">
+        <div class="evx-title">The three cross-domain experiments</div>
+
+        <div class="evx-row"><b>1</b><span>DF40 &rarr; GenVidBench</span></div>
+        <div class="evx-row"><b>2</b><span>GenVidBench &rarr; DF40</span></div>
+
+        <div class="evx-row evx-row--head">
+          <b>3</b>
+          <span>Joint (DF40 + GenVidBench + CoCoVideo) &rarr; held-out</span>
+          <em>Headline</em>
+          <p>Does unified training beat either single-domain model?</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAYER 2 DIVIDER ================= -->
+<section class="layer-divider layer-divider--dark" id="layer2">
+  <div class="ld-inner reveal">
+    <div class="ld-tag">Layer 2</div>
+    <h2 class="ld-title ld-title--long">Synthetic media forensics platform</h2>
+    <p class="ld-sub">A deployable forensic software</p>
+  </div>
+</section>
+
+<!-- ================= L2 · 01 — GOAL ================= -->
+<section class="chapter chapter-wide bleed-dark l2" id="l2-goal">
+  <div class="wrap">
+    <div class="eyebrow reveal">01 &mdash; Goal</div>
+    <p class="goal-text reveal">
+      Build a forensic analysis platform whose user experience is simply
+      <mark>Upload &rarr; Analyse &rarr; Report</mark>,
+      and whose report tells the user what was checked, by which engine, what each engine found, and how
+      certain each engine is &mdash; <mark class="alt">never a single fused verdict.</mark>
+    </p>
+  </div>
+</section>
+
+<!-- ================= L2 · 02 — PIPELINE DESIGN ================= -->
+<section class="chapter chapter-wide bleed-dark l2" id="l2-pipeline">
+  <div class="wrap">
+    <div class="eyebrow reveal">02 &mdash; Pipeline design</div>
+
+    <div class="fd fd--pipe reveal"
+         data-edges="up>ch; ch>f1|f2|f3|f4|f5|f6; f1>d1; f2>d2; f3>d3; f4>d4; f5>d5; f6>d6; d1|d2|d3|d4|d5|d6>agg; agg>a1|a2|a3|a4; a1|a2|a3>rep; a4>cl; cl>rep">
+      <svg class="am-svg" aria-hidden="true"></svg>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--pill" data-anchor="up"><span class="fn-t">User upload (video)</span></div>
+      </div>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--wide" data-anchor="ch">
+          <span class="fn-t">Media analysis / Characterizer</span>
+          <span class="fn-d">extract traces &middot; skip only structurally-inapplicable engines</span>
+        </div>
+      </div>
+
+      <div class="fd-cap"><span>parallel dispatch to every applicable engine</span></div>
+
+      <div class="fd-row fd-row--6">
+        <div class="fd-eng">
+          <div class="fn fn--eng" data-anchor="f1"><span class="fn-t">Face forensics</span></div>
+          <div class="fn fn--engd" data-anchor="d1"><span class="fn-d">Face manipulation<br>Face-temporal<br>Face-frequency</span></div>
+        </div>
+        <div class="fd-eng">
+          <div class="fn fn--eng fn--key" data-anchor="f2"><span class="fn-t">Full-scene AI video</span></div>
+          <div class="fn fn--engd fn--key" data-anchor="d2"><span class="fn-d">Full-scene synthesis<br>Scene-temporal<br>Scene-frequency<br>(incl. Layer-1 model)</span></div>
+        </div>
+        <div class="fd-eng">
+          <div class="fn fn--eng" data-anchor="f3"><span class="fn-t">Audio forensics</span></div>
+          <div class="fn fn--engd" data-anchor="d3"><span class="fn-d">Synthetic speech<br>Voice cloning</span></div>
+        </div>
+        <div class="fd-eng">
+          <div class="fn fn--eng" data-anchor="f4"><span class="fn-t">Cross-modal</span></div>
+          <div class="fn fn--engd" data-anchor="d4"><span class="fn-d">AV synchrony<br>Lip-sync consistency<br>Cross-modal coherence</span></div>
+        </div>
+        <div class="fd-eng">
+          <div class="fn fn--eng" data-anchor="f5"><span class="fn-t">Provenance &amp; watermark</span></div>
+          <div class="fn fn--engd" data-anchor="d5"><span class="fn-d">Provenance manifest<br>Visible &amp; invisible watermark</span></div>
+        </div>
+        <div class="fd-eng">
+          <div class="fn fn--eng fn--dash" data-anchor="f6"><span class="fn-t">Identity<br>(verification-only)</span></div>
+          <div class="fn fn--engd fn--dash" data-anchor="d6"><span class="fn-d">1:1 reference match<br>Public-figure engine<br>(hedged output)</span></div>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--wide" data-anchor="agg">
+          <span class="fn-t">Evidence aggregator</span>
+          <span class="fn-d">itemize, never fuse into one score<br>per-engine: DETECTED / NOT DETECTED / INCONCLUSIVE</span>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--4">
+        <div class="fn" data-anchor="a1"><span class="fn-d fn-d--strong">Authenticity signals<br><em>(per engine)</em></span></div>
+        <div class="fn" data-anchor="a2"><span class="fn-d fn-d--strong">Attribution<br><em>(nearest generator family)</em></span></div>
+        <div class="fn fn--key" data-anchor="a3"><span class="fn-d fn-d--strong">Open-set / OOD<br><em>(unknown-generator flag)</em></span></div>
+        <div class="fn fn--dash" data-anchor="a4"><span class="fn-d fn-d--strong">Multimodal context<br><em>(visual + audio) &rarr; claims</em></span></div>
+      </div>
+
+      <div class="fd-row fd-row--4 fd-row--claim">
+        <div class="fn fn--dash fn--claim" data-anchor="cl">
+          <span class="fn-t">Claim / event analysis + external evidence</span>
+          <span class="fn-d">surface sources &middot; SUPPORTED / CONTRADICTED / INSUFFICIENT / UNVERIFIABLE</span>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--wide fn--rep" data-anchor="rep"><span class="fn-t">Final itemized evidence report</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= L2 · 03 — EVIDENCE REPORT FORMAT ================= -->
+<section class="chapter chapter-wide bleed-dark l2" id="l2-report">
+  <div class="wrap">
+    <div class="eyebrow reveal">03 &mdash; Evidence report format</div>
+
+    <p class="lead-big reveal">
+      The report is itemized by <strong>domain</strong>, then by <strong>technique</strong>, then by <strong>engine</strong>.
+      Each line carries: engine identity and version, outcome (three-state), confidence and calibration status,
+      and a link to the engine&rsquo;s evidence object.
+    </p>
+
+    <div class="rep reveal">
+
+      <div class="rep-g">
+        <div class="rep-h">Face forensics</div>
+        <div class="rep-row">
+          <div class="rep-eng">Face manipulation (spatial) &mdash; Layer 1 detector v1.0</div>
+          <div class="rep-out"><span class="pill pill--det">Detected</span>manipulation signal present (high confidence, calibrated)</div>
+        </div>
+        <div class="rep-row">
+          <div class="rep-eng">Face manipulation (spatial) &mdash; External detector B v2.3</div>
+          <div class="rep-out"><span class="pill pill--inc">Inconclusive</span>clip below validated minimum length (uncalibrated)</div>
+        </div>
+        <div class="rep-row">
+          <div class="rep-eng">Face temporal &mdash; Engine T v1.1</div>
+          <div class="rep-out"><span class="pill pill--det">Detected</span>temporal inconsistency, frames 45&ndash;61 (moderate confidence)</div>
+        </div>
+      </div>
+
+      <div class="rep-g">
+        <div class="rep-h">Full-scene AI video</div>
+        <div class="rep-row">
+          <div class="rep-eng">Full-scene synthesis (spatial) &mdash; Layer 1 detector v1.0</div>
+          <div class="rep-out"><span class="pill pill--not">Not detected</span>no synthetic-generation signal within validated range</div>
+        </div>
+        <div class="rep-row">
+          <div class="rep-eng">Open-set status &mdash; Layer 1 OOD layer</div>
+          <div class="rep-out"><span class="pill pill--fam">Familiar</span>content resembles known generator families</div>
+        </div>
+      </div>
+
+      <div class="rep-g">
+        <div class="rep-h">Audio forensics</div>
+        <div class="rep-row">
+          <div class="rep-eng">Synthetic speech &mdash; Engine A v3.0</div>
+          <div class="rep-out"><span class="pill pill--det">Detected</span>synthetic speech signal present (moderate confidence)</div>
+        </div>
+      </div>
+
+      <div class="rep-g">
+        <div class="rep-h">Cross-modal</div>
+        <div class="rep-row">
+          <div class="rep-eng">AV synchrony &mdash; Engine S v1.0</div>
+          <div class="rep-out"><span class="pill pill--det">Detected</span>audio/video inconsistency (moderate confidence)</div>
+        </div>
+      </div>
+
+      <div class="rep-g">
+        <div class="rep-h">Context</div>
+        <div class="rep-row">
+          <div class="rep-eng">Extracted claim</div>
+          <div class="rep-out">&ldquo;[claim text]&rdquo;</div>
+        </div>
+        <div class="rep-row">
+          <div class="rep-eng">External evidence</div>
+          <div class="rep-out">3 sources retrieved (listed)</div>
+        </div>
+        <div class="rep-row">
+          <div class="rep-eng">Adjudication</div>
+          <div class="rep-out"><span class="pill pill--unv">Unverifiable</span>sources conflict; system cannot adjudicate</div>
+        </div>
+      </div>
+
+      <div class="rep-note">
+        <span class="rep-note-t">Note</span>
+        A <b>NOT DETECTED</b> outcome means this engine did not find its specific signal. It does not establish authenticity.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= L2 · 04 — MULTIMODAL CONTEXT UNDERSTANDING ================= -->
+<section class="chapter chapter-wide bleed-dark l2" id="l2-context">
+  <div class="wrap">
+    <div class="eyebrow reveal">04 &mdash; Multimodal context understanding</div>
+
+    <div class="fd fd--ctx reveal" data-edges="vin>vis|aud; vis|aud>fus; fus>clm|coh; clm>ret; ret>ver">
+      <svg class="am-svg" aria-hidden="true"></svg>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--pill" data-anchor="vin"><span class="fn-t">Video input</span></div>
+      </div>
+
+      <div class="fd-row fd-row--2">
+        <div class="fn" data-anchor="vis">
+          <span class="fn-t">Visual understanding</span>
+          <span class="fn-sub">(video-LLM inference)</span>
+          <span class="fn-d">scene &middot; entities &middot; actions &middot; setting<br>temporal event sequence &middot; on-screen text (OCR)</span>
+        </div>
+        <div class="fn" data-anchor="aud">
+          <span class="fn-t">Audio understanding</span>
+          <span class="fn-sub">(ASR + audio analysis)</span>
+          <span class="fn-d">speech transcript &middot; speaker characteristics<br>language &middot; environmental sound &middot; audio events</span>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--wide fn--key" data-anchor="fus">
+          <span class="fn-t">Multimodal context fusion</span>
+          <span class="fn-d fn-d--strong">&ldquo;what does this video appear to depict?&rdquo;</span>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--2">
+        <div class="fn" data-anchor="clm">
+          <span class="fn-t">Claim extraction</span>
+          <span class="fn-d">from visual + spoken + on-screen content<br>(not transcript alone)</span>
+        </div>
+        <div class="fn fn--key" data-anchor="coh">
+          <span class="fn-t">Cross-modal coherence</span>
+          <span class="fn-d">does audio match visual?<br>does stated place / time match what is shown?<br><strong>&rarr; forensic signal, to Aggregator</strong></span>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--wide fn--dash" data-anchor="ret">
+          <span class="fn-t">External evidence retrieval</span>
+          <span class="fn-d">news &middot; official &middot; academic sources</span>
+        </div>
+      </div>
+
+      <div class="fd-row fd-row--1">
+        <div class="fn fn--wide fn--rep" data-anchor="ver">
+          <span class="fn-t">Supported &nbsp;/&nbsp; Contradicted &nbsp;/&nbsp; Insufficient &nbsp;/&nbsp; Unverifiable</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= L2 · 05 — FINAL DELIVERABLE AND FUTURE SCOPE ================= -->
+<section class="chapter chapter-wide bleed-dark l2" id="l2-scope">
+  <div class="wrap">
+    <div class="eyebrow reveal">05 &mdash; Final deliverable and future scope</div>
+
+    <div class="fd fd--tiers reveal" data-edges="t1>t2:h; t2>t3:h; encA>pub; encB>ent">
+      <svg class="am-svg" aria-hidden="true"></svg>
+
+      <div class="enc enc--a" data-anchor="encA">
+        <span class="enc-tag">Achievable</span>
+        <div class="enc-grid">
+          <div class="tier" data-anchor="t1">
+            <div class="tier-t">Tier 1</div>
+            <div class="tier-s">final-year deliverable</div>
+            <p>Orchestrator core &middot; Layer-1 engine + external detectors &middot; calibrated aggregator &middot; itemized report &middot; open-set flag</p>
+          </div>
+          <div class="tier" data-anchor="t2">
+            <div class="tier-t">Tier 2</div>
+            <div class="tier-s">extended</div>
+            <p>Audio + AV engines &middot; provenance / watermark &middot; identity verification (1:1) &middot; public-figure engine &middot; retrieval display</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="enc enc--b" data-anchor="encB">
+        <span class="enc-tag">Future vision</span>
+        <div class="enc-grid">
+          <div class="tier" data-anchor="t3">
+            <div class="tier-t">Tier 3</div>
+            <div class="tier-s">separate research effort</div>
+            <p>Claim adjudication &middot; learned adjudicability (OOD-style) score &middot; automated event verification</p>
+          </div>
+          <div class="tier" data-anchor="t4">
+            <div class="tier-t">Tier 4</div>
+            <div class="tier-s">regulated / enterprise deployment (future)</div>
+            <p>Same detection core + defensibility envelope</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dep dep--pub" data-anchor="pub">
+        <div class="dep-t">Public / individual deployment</div>
+        <p>Itemized report as designed. No added evidentiary envelope. Informal / educational use.</p>
+        <p class="dep-note">Same detection engines, same itemized report format, different envelope only &mdash; not a different product core.</p>
+      </div>
+
+      <div class="dep dep--ent" data-anchor="ent">
+        <div class="dep-t">Regulated / enterprise deployment</div>
+        <div class="dep-sub">Same detection core + defensibility envelope</div>
+        <ul class="dep-list">
+          <li><b>Chain of custody</b><span>hash + immutable audit log</span></li>
+          <li><b>Reproducibility</b><span>pinned engine versions</span></li>
+          <li><b>Known error-rate documentation</b><span>per-engine, per-benchmark</span></li>
+          <li><b>Expert-witness technical appendix</b></li>
+          <li><b>Access control / RBAC</b><span>case-management integration</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONCLUSION ================= -->
+<footer id="footer" class="finale">
+  <div class="fin-bg" aria-hidden="true"></div>
+
+  <div class="wrap fin-wrap">
+    <div class="fin-white reveal">
+      <div class="eyebrow">In closing</div>
+      <h2 class="fin-line">
+        The benchmark is not the finish line.<br>
+        <span class="fin-em">Generalisation is.</span>
+      </h2>
+      <p class="fin-sub"><b>Layer 1</b> &mdash; one research model, tested beyond the distribution it was trained on.</p>
+    </div>
+
+    <div class="fin-black reveal">
+      <p class="fin-sub"><b>Layer 2</b> &mdash; a deployable forensic platform that reports itemized evidence, engine by engine, and never a single fused verdict.</p>
+
+      <div class="fin-credits">
+        <div class="foot-project">Unified Synthetic Media Detection &middot; Major Project &middot; 2026&ndash;2027</div>
+        <div class="foot-names">Nipun Joisa &middot; Prathyush Rao &middot; Rahul R &middot; Rajath Maiya</div>
+        <div class="foot-inst">RNS Institute of Technology &middot; CSE &mdash; AI &amp; ML</div>
+      </div>
+
+      <button class="cta" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top &#8593;</button>
+    </div>
+  </div>
+</footer>
+
+<script src="js/story.js?v=10"></script>
+</body>
+</html>

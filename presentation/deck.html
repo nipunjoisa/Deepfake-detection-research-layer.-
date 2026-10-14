@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deepfake Detection V2 — Project Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ==========================================================
+         01 — TITLE
+         ========================================================== -->
+    <section class="slide title-slide" data-title="Title">
+      <div>
+        <div class="eyebrow">Major Project &middot; Final Year &middot; 2026</div>
+        <h1 class="display">Deepfake Detection <span class="dim">V2</span></h1>
+        <div class="rule"></div>
+        <p class="lead">Towards a unified foundation-model detector for synthetic media &mdash; a feasibility study across face-forgery and full-scene AI-generated video.</p>
+      </div>
+
+      <div style="margin-top:56px">
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="caption">Presented by</div>
+            <div>[ YOUR NAME ]</div>
+          </div>
+          <div class="meta-item">
+            <div class="caption">Team</div>
+            <div>[ TEAMMATE NAME ]</div>
+          </div>
+          <div class="meta-item">
+            <div class="caption">Guide</div>
+            <div>[ GUIDE NAME ]</div>
+          </div>
+          <div class="meta-item">
+            <div class="caption">Department</div>
+            <div>[ DEPARTMENT ]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         02 — THE PROBLEM
+         ========================================================== -->
+    <section class="slide" data-title="The problem">
+      <div class="slide-head">
+        <div class="eyebrow">Context</div>
+        <h2>Detectors work in the lab. <span class="dim">They fail in the world.</span></h2>
+      </div>
+      <div class="slide-body cols cols-3">
+        <div class="card">
+          <div class="stat">~50%</div>
+          <div class="stat-label">AUC lost in the wild</div>
+          <p class="small" style="margin-top:16px">State-of-the-art detectors lose roughly half their measured performance when moved from academic benchmarks to real-world content.</p>
+          <p class="caption" style="margin-top:12px">Deepfake-Eval-2024</p>
+        </div>
+        <div class="card">
+          <h4>Two separate problems, two separate tools</h4>
+          <p class="small" style="margin-top:12px">The field builds <strong>face-forgery</strong> detectors (a real face, locally manipulated) and <strong>full-scene AI video</strong> detectors (nothing real in the frame) as if they were unrelated tasks.</p>
+          <p class="small" style="margin-top:12px">A deployed system does not get told in advance which kind it is looking at.</p>
+        </div>
+        <div class="card ice">
+          <h4>New generators arrive monthly</h4>
+          <p class="small" style="margin-top:12px">A detector trained on today's generators must still work on next month's. Accuracy on the training distribution says nothing about this.</p>
+          <div style="margin-top:20px" class="row">
+            <span class="badge">Generalization &gt; Accuracy</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         03 — WHAT WE ALREADY BUILT (V1)
+         ========================================================== -->
+    <section class="slide" data-title="V1 — what we built">
+      <div class="slide-head">
+        <div class="eyebrow">Where we started</div>
+        <h2>V1 is complete. <span class="dim">It gave us one clear answer.</span></h2>
+      </div>
+      <div class="slide-body cols cols-60-40">
+        <div class="stack">
+          <div class="card">
+            <div class="card-title"><h4>Three architectures, one benchmark</h4><span class="badge">Completed</span></div>
+            <p class="small">Xception classifier vs. Autoencoder vs. Variational Autoencoder, trained and evaluated on FaceForensics++ and Celeb-DF.</p>
+          </div>
+          <div class="cols cols-2">
+            <div class="card ink">
+              <div class="stat" style="color:#fff">88.13%</div>
+              <div class="stat-label" style="color:var(--silver)">Xception F1 &mdash; supervised</div>
+            </div>
+            <div class="card mist">
+              <div class="stat" style="color:var(--slate)">~chance</div>
+              <div class="stat-label">AE / VAE &mdash; pixel anomaly</div>
+            </div>
+          </div>
+          <div class="card">
+            <h4>Finding</h4>
+            <p class="small" style="margin-top:8px">Pixel-space anomaly detection does not work. <strong>Supervised feature learning does.</strong> That result is what V2 builds on.</p>
+          </div>
+        </div>
+        <div class="media">
+          <span class="slot-id">Slot 1</span>
+          <div>
+            <span class="media-icon">&#9635;</span>
+            <div class="media-hint">Screenshot &mdash; V1 results table or confusion matrix / training curves</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         04 — THE GAP
+         ========================================================== -->
+    <section class="slide" data-title="The gap V1 left">
+      <div class="slide-head">
+        <div class="eyebrow">The gap</div>
+        <h2>V1 was never tested <span class="dim">outside the room it was trained in.</span></h2>
+      </div>
+      <div class="slide-body cols cols-40-60">
+        <div class="stack-lg">
+          <p class="lead">Every V1 number is <strong>in-distribution</strong>: trained and tested on the same datasets, the same manipulation types, the same generators.</p>
+          <p class="small">No cross-dataset test. No cross-generator test. No unseen-domain test.</p>
+          <div class="card ice">
+            <h4>This is the specific, named gap<br>V2 exists to close.</h4>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-title"><h4>V1 &mdash; "how accurate?"</h4></div>
+            <ul class="ticks">
+              <li class="no">Same dataset in, same dataset out</li>
+              <li class="no">One manipulation family</li>
+              <li class="no">Accuracy is the headline number</li>
+            </ul>
+          </div>
+          <div class="card" style="border-color:var(--cobalt)">
+            <div class="card-title"><h4>V2 &mdash; "does it transfer?"</h4><span class="badge tbd">Reframed</span></div>
+            <ul class="ticks">
+              <li>Trained on one domain, tested on another</li>
+              <li>Held-out generators never seen in training</li>
+              <li>Generalization gap is the headline number</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         05 — RESEARCH QUESTION
+         ========================================================== -->
+    <section class="slide" data-title="Research question">
+      <div class="slide-head">
+        <div class="eyebrow">Research question</div>
+        <h2>We state two claims separately, <span class="dim">and only one is ours to prove.</span></h2>
+      </div>
+      <div class="slide-body cols cols-2">
+        <div class="card">
+          <div class="card-title"><h3>Claim A</h3><span class="badge">Established</span></div>
+          <p style="margin-top:4px">Unifying face-forgery and full-scene detection into <strong>one model does not cost accuracy</strong> in either domain.</p>
+          <div class="rule" style="margin:20px 0"></div>
+          <p class="caption" style="margin-bottom:10px">Evidence</p>
+          <ul class="ticks">
+            <li class="no">UNITE (CVPR 2025) &mdash; controlled existence proof</li>
+            <li class="no">Video as Natural Augmentation (2026)</li>
+            <li class="no">Venus-DeFakerOne (2026)</li>
+          </ul>
+          <p class="small" style="margin-top:16px">Three independent groups converging. We treat this as <strong>background</strong>, not as our contribution.</p>
+        </div>
+        <div class="card ice">
+          <div class="card-title"><h3>Claim B</h3><span class="badge open">Open &mdash; under test</span></div>
+          <p style="margin-top:4px">A representation trained on synthetic media <strong>generalizes across the face-forgery / full-scene boundary</strong> using real AI-generated video, via lightweight fine-tuning.</p>
+          <div class="rule" style="margin:20px 0; background:var(--silver)"></div>
+          <p class="caption" style="margin-bottom:10px">Still contested in the literature</p>
+          <div class="cols cols-2">
+            <div>
+              <div class="stat small blue">0.746</div>
+              <div class="stat-label">DF40 Finding-7 &mdash; encouraging</div>
+            </div>
+            <div>
+              <div class="stat small" style="color:var(--slate)">0.506</div>
+              <div class="stat-label">LSDA on diffusion &mdash; chance</div>
+            </div>
+          </div>
+          <p class="small" style="margin-top:18px"><strong>This is the project's central empirical question.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         06 — APPROACH
+         ========================================================== -->
+    <section class="slide" data-title="The approach">
+      <div class="slide-head">
+        <div class="eyebrow">Approach</div>
+        <h2>One backbone, one representation, <span class="dim">two very different kinds of fake.</span></h2>
+      </div>
+      <div class="slide-body cols cols-3">
+        <div class="card">
+          <p class="caption" style="margin-bottom:12px">01 &mdash; Foundation model</p>
+          <h4>Start from CLIP, don't train from scratch</h4>
+          <p class="small" style="margin-top:12px">A vision model already trained on hundreds of millions of images has learned what real imagery looks like. We adapt that knowledge instead of rebuilding it on a 6&nbsp;GB laptop GPU.</p>
+        </div>
+        <div class="card">
+          <p class="caption" style="margin-bottom:12px">02 &mdash; Parameter-efficient tuning</p>
+          <h4>Move a tiny fraction of the weights</h4>
+          <p class="small" style="margin-top:12px">Rather than retraining the whole network, we tune a very small parameter subset. This is what makes the project feasible on our hardware &mdash; and it preserves the backbone's general knowledge.</p>
+        </div>
+        <div class="card">
+          <p class="caption" style="margin-bottom:12px">03 &mdash; Joint training</p>
+          <h4>Both domains, same model, same time</h4>
+          <p class="small" style="margin-top:12px">Face-forgery data and full-scene AI-video data train a single shared representation &mdash; the mechanism by which transfer across domains becomes possible at all.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         07 — ARCHITECTURE
+         ========================================================== -->
+    <section class="slide" data-title="Architecture (V1 baseline)">
+      <div class="slide-head">
+        <div class="eyebrow">Architecture &mdash; baseline pipeline</div>
+        <h2 style="font-size:36px">Presented with its open decisions <span class="dim">still labelled.</span></h2>
+      </div>
+      <div class="slide-body cols cols-60-40">
+        <div class="flow">
+          <div class="flow-node">
+            <div><span class="flow-label">Input video</span> <span class="flow-sub">&mdash; full-frame sampling + duration / resolution normalization</span></div>
+            <span class="badge locked">Locked</span>
+          </div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-node key">
+            <div><span class="flow-label">CLIP ViT-B/16 backbone</span></div>
+            <span class="badge locked">Locked</span>
+          </div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-node">
+            <div><span class="flow-label">PEFT adaptation</span> <span class="flow-sub">&mdash; LayerNorm-only (default) vs. DevFD LoRA subspaces</span></div>
+            <span class="badge tbd">Default + alt</span>
+          </div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-node ink">
+            <div><span class="flow-label">Shared representation</span> <span class="flow-sub" style="color:var(--silver)">&mdash; CLS token <em style="color:#fff">and</em> feature map both preserved</span></div>
+            <span class="badge new">Locked</span>
+          </div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-node dash">
+            <div><span class="flow-label" style="color:var(--steel)">Temporal component</span> <span class="flow-sub">&mdash; none in V1 baseline, by deliberate design</span></div>
+            <span class="badge tbd">TBD</span>
+          </div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-node">
+            <div><span class="flow-label">Binary real / synthetic head</span> <span class="flow-sub">&mdash; + alignment &amp; uniformity terms</span></div>
+            <span class="badge tbd">Loss TBD</span>
+          </div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-node">
+            <div><span class="flow-label">Auxiliary outputs</span> <span class="flow-sub">&mdash; Energy score (always on) + FakeRadar-style open-set</span></div>
+            <span class="badge">Important</span>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card ice">
+            <h4>Why the labels stay on</h4>
+            <p class="small" style="margin-top:10px">Showing this diagram as fully resolved would overstate where the project actually is. The locked parts are locked; the open parts are scheduled experiments, not oversights.</p>
+          </div>
+          <div class="card">
+            <p class="caption" style="margin-bottom:10px">Legend</p>
+            <div class="stack" style="gap:10px">
+              <div class="row"><span class="badge locked">Locked</span> <span class="small">Decided, justified, not revisited</span></div>
+              <div class="row"><span class="badge tbd">TBD</span> <span class="small">Resolved by our own ablation</span></div>
+              <div class="row"><span class="badge">Important</span> <span class="small">Planned, second-tier priority</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         08 — DATASETS
+         ========================================================== -->
+    <section class="slide" data-title="Datasets">
+      <div class="slide-head">
+        <div class="eyebrow">Data</div>
+        <h2>Two datasets, <span class="dim">chosen to sit on opposite sides of the boundary.</span></h2>
+      </div>
+      <div class="slide-body cols cols-2">
+        <div class="card">
+          <div class="card-title"><h3>DF40</h3><span class="badge locked">Locked</span></div>
+          <p class="caption" style="margin-bottom:14px">Face forgery</p>
+          <p class="small">A real person, a real scene &mdash; with a localized manipulation applied to the face. The detector's job is to find <strong>evidence of editing</strong> against a genuine background.</p>
+          <div class="rule" style="margin:20px 0"></div>
+          <p class="small">Standard benchmark with an established cross-generator protocol we can report against directly.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3>GenVidBench-143k</h3><span class="badge open">Locked, with controls</span></div>
+          <p class="caption" style="margin-bottom:14px">Full-scene AI-generated video</p>
+          <p class="small">Nothing in the frame is real. There is no genuine region to compare against &mdash; the detector must recognise <strong>wholesale synthesis</strong> itself.</p>
+          <div class="rule" style="margin:20px 0"></div>
+          <p class="small">Built with cross-generator and cross-source splits, so a model cannot pass by memorising which generator it saw in training.</p>
+        </div>
+      </div>
+      <div class="card ice" style="margin-top:24px">
+        <p class="small"><strong>Why this pairing is the whole experiment:</strong> if a representation learned on localized manipulation evidence can also flag wholesale synthesis, that is Claim B demonstrated. If it cannot, we have measured exactly where the boundary lies &mdash; which is also a result.</p>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         09 — SHORTCUT RISK (headline methodology slide)
+         ========================================================== -->
+    <section class="slide" data-title="Dataset validity — shortcut audit">
+      <div class="slide-head">
+        <div class="eyebrow">Methodological control &mdash; highest priority</div>
+        <h2>A model can score 96% <span class="dim">without ever looking at the picture.</span></h2>
+      </div>
+      <div class="slide-body cols cols-40-60">
+        <div class="stack-lg">
+          <div class="card ink">
+            <div class="stat" style="color:var(--lime)">96%+</div>
+            <div class="stat-label" style="color:var(--silver)">Accuracy from metadata alone</div>
+            <p class="small" style="margin-top:16px; color:#dedede">In these benchmarks real videos are systematically longer than 10 seconds and generated videos typically under 4. A classifier given only <strong style="color:#fff">duration, resolution and frame rate</strong> &mdash; no visual content whatsoever &mdash; reaches 96%+.</p>
+            <p class="caption" style="margin-top:14px">Reported by VidGuard-R1, ICLR 2026</p>
+          </div>
+          <p class="small">We did not discover this after training. We found it during the literature review and built the control in <strong>before Phase 1</strong>.</p>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-title"><h4>Standing controls on every reported result</h4><span class="badge new">New in V2</span></div>
+            <ol class="numbered" style="margin-top:16px">
+              <li>
+                <strong>Distribution audit.</strong>
+                <p class="small" style="margin-top:4px">Compare duration, resolution and frame-rate distributions between the exact train and test splits used.</p>
+              </li>
+              <li>
+                <strong>Trivial-baseline control.</strong>
+                <p class="small" style="margin-top:4px">Train a classifier on metadata only, on the same split, and report its accuracy <em>beside</em> the model's. Every headline number is reported net of what this baseline already explains.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="card ice">
+            <p class="small"><strong>This is not housekeeping.</strong> Validating the measurement instrument is part of the research question &mdash; and stands as a legitimate secondary contribution of the project.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         10 — EVALUATION PLAN
+         ========================================================== -->
+    <section class="slide" data-title="Evaluation plan">
+      <div class="slide-head">
+        <div class="eyebrow">Evaluation</div>
+        <h2>Three experiments. <span class="dim">One of them is the headline.</span></h2>
+      </div>
+      <div class="slide-body cols cols-3">
+        <div class="card">
+          <p class="caption" style="margin-bottom:12px">Experiment 1</p>
+          <h4>DF40 &rarr; GenVidBench</h4>
+          <p class="small" style="margin-top:12px">Train on face forgery, test on full-scene AI video. The cleanest, most direct test of Claim B.</p>
+        </div>
+        <div class="card">
+          <p class="caption" style="margin-bottom:12px">Experiment 2</p>
+          <h4>GenVidBench &rarr; DF40</h4>
+          <p class="small" style="margin-top:12px">Not a mirror image. A model trained only on full-scene data may never have needed fine-grained spatial attention &mdash; so failure here means something different from failure above.</p>
+        </div>
+        <div class="card ice">
+          <div class="card-title" style="margin-bottom:12px">
+            <p class="caption" style="margin:0">Experiment 3</p>
+            <span class="badge new">Headline</span>
+          </div>
+          <h4>Joint &rarr; held-out domain</h4>
+          <p class="small" style="margin-top:12px">Train on both, test on a domain or generator held out entirely. This directly tests the project's defining claim: that <strong>unified training produces a more transferable representation than either single-domain model alone.</strong></p>
+        </div>
+      </div>
+      <div class="cols cols-3" style="margin-top:24px">
+        <div class="card mist">
+          <p class="caption" style="margin-bottom:8px">Core</p>
+          <p class="small">Cross-generator &middot; cross-domain &middot; shortcut &amp; leakage checks</p>
+        </div>
+        <div class="card mist">
+          <p class="caption" style="margin-bottom:8px">Important</p>
+          <p class="small">Robustness under degradation &middot; open-set / unknown generator</p>
+        </div>
+        <div class="card mist">
+          <p class="caption" style="margin-bottom:8px">Stretch</p>
+          <p class="small">Cross-dataset evaluation in the DeepfakeBench sense</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         11 — OPEN SET
+         ========================================================== -->
+    <section class="slide" data-title="Unknown generators">
+      <div class="slide-head">
+        <div class="eyebrow">Open-set detection</div>
+        <h2>What happens when the generator <span class="dim">didn't exist during training?</span></h2>
+      </div>
+      <div class="slide-body cols cols-60-40">
+        <div class="stack">
+          <div class="card ice">
+            <div class="card-title"><h4>FakeRadar-style scoring</h4><span class="badge open">Primary candidate</span></div>
+            <p class="small" style="margin-top:8px">Purpose-built for the fine-grained case that matters here: one generator versus another, sharing compression and visual statistics. This is the mechanism we intend to benchmark and most likely adopt.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><h4>Energy score</h4><span class="badge">Always-on baseline</span></div>
+            <p class="small" style="margin-top:8px">Near-zero cost, computed on every forward pass. Kept as the free baseline that FakeRadar has to beat &mdash; no longer assumed to be the primary mechanism.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><h4>Mahalanobis distance</h4><span class="badge">Secondary</span></div>
+            <p class="small" style="margin-top:8px">Cheap comparison point once the two above are running.</p>
+          </div>
+        </div>
+        <div class="card mist">
+          <h4>A distinction worth keeping straight</h4>
+          <div class="rule" style="margin:16px 0; background:var(--ash)"></div>
+          <p class="small" style="margin-bottom:14px"><strong>"Is this unfamiliar?"</strong><br>A detection question. In scope now.</p>
+          <p class="small"><strong>"How do I add a new generator without retraining or forgetting the old ones?"</strong><br>An update question. Explicitly future work.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         12 — NOVELTY POSITION
+         ========================================================== -->
+    <section class="slide" data-title="Novelty position">
+      <div class="slide-head">
+        <div class="eyebrow">Positioning &mdash; 31 papers reviewed</div>
+        <h2>Not first to the idea. <span class="dim">First to this exact combination.</span></h2>
+      </div>
+      <div class="slide-body">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th style="width:24%">Approach</th>
+              <th class="center-c">Face + full-scene<br>unified</th>
+              <th class="center-c">Lightweight<br>CLIP + PEFT</th>
+              <th class="center-c">Real AI-generated<br>video</th>
+              <th class="center-c">Open-set<br>layer</th>
+              <th class="center-c">Shortcut-audited<br>protocol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="crit">UNITE (CVPR 2025)</td>
+              <td class="center-c yes">&#10003;</td><td class="center-c no">&mdash;</td>
+              <td class="center-c no">&mdash;</td><td class="center-c no">&mdash;</td><td class="center-c no">&mdash;</td>
+            </tr>
+            <tr>
+              <td class="crit">GenD</td>
+              <td class="center-c no">&mdash;</td><td class="center-c yes">&#10003;</td>
+              <td class="center-c no">&mdash;</td><td class="center-c no">&mdash;</td><td class="center-c no">&mdash;</td>
+            </tr>
+            <tr>
+              <td class="crit">FakeRadar (ICCV 2025)</td>
+              <td class="center-c no">&mdash;</td><td class="center-c yes">&#10003;</td>
+              <td class="center-c no">&mdash;</td><td class="center-c yes">&#10003;</td><td class="center-c no">&mdash;</td>
+            </tr>
+            <tr>
+              <td class="crit">VidGuard-R1 (ICLR 2026)</td>
+              <td class="center-c no">&mdash;</td><td class="center-c no">&mdash;</td>
+              <td class="center-c yes">&#10003;</td><td class="center-c no">&mdash;</td><td class="center-c yes">&#10003;</td>
+            </tr>
+            <tr class="ours">
+              <td class="crit">This project</td>
+              <td class="center-c yes">&#10003;</td><td class="center-c yes">&#10003;</td>
+              <td class="center-c yes">&#10003;</td><td class="center-c yes">&#10003;</td><td class="center-c yes">&#10003;</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cols cols-2" style="margin-top:28px">
+          <div class="card">
+            <h4>What we will not claim</h4>
+            <p class="small" style="margin-top:10px">That we are first to unify synthetic-media detection. This is an actively crowded, fast-moving area &mdash; at least three groups converged on adjacent ideas in the last several months.</p>
+          </div>
+          <div class="card ice">
+            <h4>What we will defend</h4>
+            <p class="small" style="margin-top:10px">The specific combination: lightweight PEFT adaptation, real AI-video training, hardware-modest scope, and a shortcut-audited protocol &mdash; applied across the face-forgery / full-scene boundary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         13 — LIVE DEMO / RESULTS placeholder
+         ========================================================== -->
+    <section class="slide" data-title="Demonstration">
+      <div class="slide-head">
+        <div class="eyebrow">Demonstration</div>
+        <h2>The pipeline, <span class="dim">running.</span></h2>
+      </div>
+      <div class="slide-body cols cols-60-40">
+        <div class="media" style="min-height:100%">
+          <span class="slot-id">Slot 2</span>
+          <div>
+            <span class="media-icon">&#9654;</span>
+            <div class="media-hint">Video or screen recording &mdash; pipeline running end to end, or the detector output on a sample clip</div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="media" style="min-height:150px">
+            <span class="slot-id">Slot 3</span>
+            <div>
+              <span class="media-icon">&#9635;</span>
+              <div class="media-hint">Screenshot &mdash; training curves / TensorBoard</div>
+            </div>
+          </div>
+          <div class="media" style="min-height:150px">
+            <span class="slot-id">Slot 4</span>
+            <div>
+              <span class="media-icon">&#9635;</span>
+              <div class="media-hint">Screenshot &mdash; results table or generalization matrix</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         14 — ROADMAP
+         ========================================================== -->
+    <section class="slide" data-title="Roadmap">
+      <div class="slide-head">
+        <div class="eyebrow">Roadmap</div>
+        <h2>Three phases. <span class="dim">Each one gated on the last.</span></h2>
+      </div>
+      <div class="slide-body cols cols-3">
+        <div class="card" style="border-color:var(--cobalt)">
+          <div class="card-title"><h4>Phase 1</h4><span class="badge tbd">Current</span></div>
+          <p class="caption" style="margin-bottom:14px">Local &mdash; both machines</p>
+          <p class="small">Unified closed-set foundation-model baseline.</p>
+          <div class="rule" style="margin:16px 0"></div>
+          <p class="small"><strong>Prerequisite:</strong> the shortcut audit runs <em>before or alongside</em> initial training &mdash; not after.</p>
+          <div class="rule" style="margin:16px 0"></div>
+          <p class="small"><strong>Deliverable:</strong> cross-generator and cross-domain generalization table, reported net of shortcut-baseline performance.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><h4>Phase 2</h4><span class="badge">Planned</span></div>
+          <p class="caption" style="margin-bottom:14px">Local + light cloud</p>
+          <p class="small">Lightweight temporal head.</p>
+          <div class="rule" style="margin:16px 0"></div>
+          <p class="small">Contingent on the temporal-modeling question being resolved with a stated rationale either way &mdash; the literature genuinely disagrees here.</p>
+        </div>
+        <div class="card">
+          <div class="card-title"><h4>Phase 3</h4><span class="badge">Planned</span></div>
+          <p class="caption" style="margin-bottom:14px">Cloud budget &mdash; &#8377;4,000&ndash;5,000</p>
+          <p class="small">FakeRadar-style open-set scoring on the unified embedding space, with Energy as baseline comparison.</p>
+          <div class="rule" style="margin:16px 0"></div>
+          <p class="small">Plus the robustness degradation sweep.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         15 — RESOURCES
+         ========================================================== -->
+    <section class="slide" data-title="Resources">
+      <div class="slide-head">
+        <div class="eyebrow">Resources</div>
+        <h2>Deliberately hardware-modest. <span class="dim">That is part of the contribution.</span></h2>
+      </div>
+      <div class="slide-body cols cols-2">
+        <div class="stack">
+          <div class="card">
+            <div class="card-title"><h4>Training machine</h4><span class="badge">CUDA</span></div>
+            <p class="small" style="margin-top:8px">ASUS ROG Zephyrus G GA502DU &mdash; Ryzen 7 3750H, GTX 1660 Ti Max-Q, <strong>6 GB VRAM</strong>, 16 GB RAM.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><h4>Extraction &amp; sweep machine</h4><span class="badge">MPS</span></div>
+            <p class="small" style="margin-top:8px">Base Apple M4 MacBook &mdash; embedding extraction and hyperparameter sweeps, running in parallel with training.</p>
+          </div>
+          <div class="card">
+            <div class="card-title"><h4>Cloud budget</h4><span class="badge">Phase 3 only</span></div>
+            <p class="small" style="margin-top:8px">&#8377;4,000&ndash;5,000, reserved and not spent during Phases 1&ndash;2.</p>
+          </div>
+        </div>
+        <div class="card ice">
+          <h3>Why this matters to the result</h3>
+          <p style="margin-top:16px">Parameter-efficient adaptation of a foundation model is not a compromise we made because of the hardware &mdash; it is the method under test.</p>
+          <p class="small" style="margin-top:16px">Demonstrating cross-domain generalization on a 6&nbsp;GB consumer GPU makes the finding reproducible by any undergraduate lab, which several of the heavyweight MLLM-based competitors are not.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         16 — STATUS
+         ========================================================== -->
+    <section class="slide" data-title="Status & next steps">
+      <div class="slide-head">
+        <div class="eyebrow">Where we are today</div>
+        <h2>Design locked. <span class="dim">Phase 1 implementation next.</span></h2>
+      </div>
+      <div class="slide-body cols cols-3">
+        <div class="card ink">
+          <p class="caption" style="margin-bottom:14px">Done</p>
+          <ul class="ticks">
+            <li class="no" style="color:#dedede">V1 complete &mdash; baseline established</li>
+            <li class="no" style="color:#dedede">31-paper literature review</li>
+            <li class="no" style="color:#dedede">Architecture and datasets locked</li>
+            <li class="no" style="color:#dedede">Evaluation protocol defined</li>
+            <li class="no" style="color:#dedede">Shortcut risk identified pre-training</li>
+          </ul>
+        </div>
+        <div class="card">
+          <p class="caption" style="margin-bottom:14px">In progress</p>
+          <ul class="ticks">
+            <li>Dataset acquisition and preprocessing</li>
+            <li>Shortcut / metadata audit</li>
+            <li>Loss-function ablation</li>
+            <li>Cross-domain pairing strategy</li>
+          </ul>
+        </div>
+        <div class="card mist">
+          <p class="caption" style="margin-bottom:14px">Next</p>
+          <ul class="ticks">
+            <li class="no">Phase 1 unified baseline training</li>
+            <li class="no">Generalization table, audited</li>
+            <li class="no">Temporal-modeling decision</li>
+            <li class="no">Open-set layer &mdash; Phase 3</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card ice" style="margin-top:24px">
+        <p class="small"><strong>Ask:</strong> [ WHAT YOU WANT FROM THE PRINCIPAL &mdash; lab access, GPU time, cloud credit approval, conference/publication support, timeline sign-off ]</p>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         17 — CLOSING
+         ========================================================== -->
+    <section class="slide title-slide" data-title="Thank you">
+      <div>
+        <div class="eyebrow">Thank you</div>
+        <h1 class="display">Questions <span class="dim">&amp; discussion</span></h1>
+        <div class="rule"></div>
+        <p class="lead">Deepfake Detection V2 &mdash; towards a unified foundation-model detector for synthetic media.</p>
+      </div>
+      <div style="margin-top:48px" class="row">
+        <button class="cta" onclick="Deck.go(0)">Back to start</button>
+        <span class="small" style="margin-left:12px">[ CONTACT / EMAIL / REPO LINK ]</span>
+      </div>
+    </section>
+
+    <!-- ========================== chrome ========================== -->
+    <div id="chrome">
+      <div class="deck-name">Deepfake Detection V2</div>
+      <div id="counter"><b>01</b> / 17</div>
+    </div>
+    <div id="progress"></div>
+
+  </div>
+</div>
+
+<!-- Overview grid -->
+<div id="overview">
+  <h4>Slide overview &mdash; press O or Esc to close</h4>
+  <div class="ov-grid" id="ovGrid"></div>
+</div>
+
+<div id="hint">&larr; &rarr; navigate &middot; O overview &middot; F fullscreen</div>
+
+<script src="js/deck.js"></script>
+</body>
+</html>

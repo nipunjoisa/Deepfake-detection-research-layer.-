@@ -1,0 +1,3 @@
+# CUDA machine: all backprop training. Fill batch caps after measuring.
+device: cuda
+amp: true
