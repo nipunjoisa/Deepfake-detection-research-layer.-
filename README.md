@@ -14,6 +14,7 @@ CLIP ViT-B/16 with PEFT for cross-generator deepfake detection. Project rules an
 ## Setup (each machine)
 1. `git clone` and create a venv.
 2. ASUS: `pip install -e .[cuda]`; Mac: `pip install -e .[mps]`. (Extras are empty until dependencies are pinned.)
+   `open_clip_torch` is pinned to 3.3.0 so both machines load identical CLIP ViT-B/16 code and weights; `torch` stays unpinned because each machine needs its own build (ASUS 2.6.0+cu124, Mac 2.14.1 with MPS).
 3. Copy `configs/paths.example.yaml` to `configs/paths.yaml` and set `data_root`.
 
 ### ASUS (Windows, CUDA) environment
