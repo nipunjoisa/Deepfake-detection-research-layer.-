@@ -18,3 +18,15 @@ Expected 74,028,504,676 bytes (5 files). Downloaded 16:13:22 to 19:29:47 IST, 11
 | GenVidBench/Pair1/vc2.rar | 8,441,750,517 | 8,441,750,517 | yes | `e9d68507e10c882e…` | 13,501 | 13,501 | 13502 passed, 0 failed. | 2026-10-16 |
 
 Notes: every archive holds one top folder (`vript/`, `ms/`, `pika/`, `t2vz/`, `vc2/`) of `.mp4` only ("passed" counts include that folder entry). All counts match. `lsar -t` reports no CRC failure, so the 17 pika and 2 t2vz files the authors list as unreadable are intact in the archive (decodability of the video itself not tested).
+
+## Stage 2: GenVidBench Pair2 fakes (2026-10-16)
+Expected 39,986,427,506 bytes (4 files). Downloaded 19:30:06 to 20:43:01 IST, 4,375 s, mean 9.1 MB/s (first GiB 435 s, 2.5 MB/s, because hf-xet writes in large chunks). No login, gate, quota or 429. Free disk after: 757.4 GiB.
+
+| archive | bytes | expected bytes | sha256 match | sha256 (prefix) | video members | expected | lsar -t | date |
+|---|---|---|---|---|---|---|---|---|
+| GenVidBench/Pair2/cogvideo.rar | 3,943,010,817 | 3,943,010,817 | yes | `9722942b72ebe99f…` | 13,853 | 13,853 | 13854 passed, 0 failed. | 2026-10-16 |
+| GenVidBench/Pair2/mora.rar | 5,592,101,933 | 5,592,101,933 | yes | `0a569053c13c4c97…` | 13,853 | 13,853 | 13854 passed, 0 failed. | 2026-10-16 |
+| GenVidBench/Pair2/musev.rar | 25,986,946,384 | 25,986,946,384 | yes | `ecae4ede3d8ed188…` | 13,369 | 13,369 | 13370 passed, 0 failed. | 2026-10-16 |
+| GenVidBench/Pair2/svd.rar | 4,464,368,372 | 4,464,368,372 | yes | `eb39d83c3cc291b1…` | 13,369 | 13,369 | 13370 passed, 0 failed. | 2026-10-16 |
+
+Notes: one top folder each (`cogvideo/`, `mora/`, `musev/`, `svd/`), `.mp4` only. All counts match.
