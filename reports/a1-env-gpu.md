@@ -2,6 +2,8 @@
 
 Date: 2026-10-16. Machine: ASUS laptop (Windows 11), GTX 1660 Ti Max-Q. **All benchmark numbers are PRELIMINARY. The GPU numbers use SYNTHETIC random 224x224 tensors** (no real data, no loss meaning). Nothing here changes a LOCKED decision. Scripts: `scripts/bench_asus.py`, `src/dfd/data/degrade.py`, `tests/test_degrade.py`.
 
+> **Update (A2, 2026-10-16):** eports/a2-fp16-diagnosis.md finds that the fp16 slowdown is not a power or thermal limit (fp16 ran unthrottled at 1,830 MHz), that fp16 GEMM runs at only about 0.55 TFLOPS (library path, root cause unknown), and that open_clip's attention runs the QKV projection as 197 tiny batched GEMMs outside the eval fast path, which inflates the training steps measured below (fp32 batch 1 would be 0.30 s instead of 0.50 s with a contiguous layout). The remark below that the GPU is 'power-capped by Max-Q' was my inference, not a measurement of the cause.
+
 ## 1. Environment (MEASURED)
 | Item | Value |
 |---|---|
