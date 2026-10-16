@@ -19,7 +19,7 @@ Training objective, pairing outcome, temporal module (decided in Phase 2), PEFT 
 
 ## Machines (detect which one you are on at session start)
 - ASUS (CUDA, GTX 1660 Ti 6 GB, ~150 GB disk): all backprop training, mixed precision, small batches. Holds a working subset of the cache only.
-- MacBook (MPS, 900 GB disk): master store, extraction, forward-only jobs, audits. fp32 only on MPS. It is an M5 Pro 32 GB but plan as a base M4; do not size anything to the extra headroom.
+- MacBook (MPS, 900 GB disk): master store, extraction, forward-only jobs, audits. fp32 only on MPS. It is a base Apple M5 (not an M5 Pro), 32 GB; plan as a base M4 and do not size anything to the extra headroom.
 - Cloud: Phase 3 only, small budget.
 - MPS and CUDA results are not bit-identical. Code syncs through git; data, caches and checkpoints never go in git.
 

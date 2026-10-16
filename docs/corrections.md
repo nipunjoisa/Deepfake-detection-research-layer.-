@@ -45,3 +45,32 @@ Relation to existing controls: Context Document Section 5.5 already lists Contro
 - Limitation entry: "The locked input is the full frame resized to 224x224. Native-scale detection (arXiv 2604.04634, Table 7 p9) reports that on high-resolution test videos resizing to 224 scores 73.69 against 83.20 for dynamic resolution up to 720p, and cropping to 224 scores 62.62 (Qwen2.5-ViT backbone, not CLIP ViT-B/16, so not a measurement of our model). VINA (Table 8 p9) gains 2.0 mean accuracy going from 256 to 512 pixels. We accept the loss for cost and for consistency across datasets, and do not claim performance at native resolution."
 - Manifest fields to keep for any later native-resolution or aspect-ratio ablation: original `width`, `height` (not in schema as numbers, see P-3), `video_bitrate_bps` (not in schema), `frame_rate` (in schema), `codec` (in schema), `duration_sec` (in schema), plus the 8 `frame_timestamps` (in schema).
 - Related open point (TBD, not a lock change): the lock says "full frame, 224x224" but not whether non-square frames are stretched or letterboxed; the native-scale paper argues stretching distorts aspect ratio, VINA uses shorter-side resize plus center crop (which would conflict with "full frame").
+
+## Corrections and measured facts, 2026-10-16 (DF40 probe 2, GenVidBench pairs)
+
+Details: `reports/df40-probe-2.md`, `reports/genvidbench-pairs.md`, `reports/genvidbench-labels.md`. Tags: MEASURED = observed on a file or API response; INFERRED = deduced.
+
+**(a) MacBook chip (MEASURED).** The Mac is a base Apple M5 (10 cores), 32 GB, not an M5 Pro (`reports/m0-env-baseline.md`). The project still plans as a base M4. CLAUDE.md updated.
+
+**(b) GenVidBench size (MEASURED).** The labelled set has **141,995** videos, not 143,400: real 33,547 (Vript 20,131 + HD-VG-130M 13,416), fake 108,448. Eight fake generators (ModelScope, Pika, T2V-Zero, VideoCrafter2 in Pair1; CogVideo, Mora, MuseV, SVD in Pair2). No Sora, Kling or OpenSora in the labelled set. Missing against the expected 143,400: HD-VG real 437, MuseV 484, SVD 484. The `cogvideo_mora_svd_ms_fix.tar` bundles four archives of the same byte sizes as the repo's own cogvideo, mora, svd and ms archives (MEASURED sizes; identical content INFERRED), so it does not appear to restore the missing videos.
+
+**(c) DF40 facts.**
+- Earlier, unmeasured on disk (README only): the processed release is face-cropped frames; fake images only; 93 GB test, 50 GB train. Still unverified on an image.
+- Measured earlier from the JSON path files (`reports/df40-probe.md`): PNG frame paths, 32 frames per video (median), uniform spacing, test and val identical, no fps or timestamps.
+- Measured 2026-10-16: **(i)** 107 of 113 DF40 Drive zips return "Quota exceeded", including every face-swap processed and original-video zip, so no zip was downloaded and no image, crop size or original-fake-video metadata is measured (MEASURED). **(ii)** For the 122 local FF++ c23 originals that list 32 frames in `faceswap_ff.json`, the listed frame indices equal `np.linspace(0, N-1, 32, dtype=int)` exactly, N being the file's OpenCV frame count (MEASURED); 124 of 124 matches are subsets, two videos list 31 frames. So frame selection is re-derivable from the original video. **(iii)** The preprocessing code writes aligned face crops (dlib, scale 1.3, 256 px) to `frames/` and full frames to a separate `frames_wocropface/` folder that the released JSON never references (MEASURED from source). Whether the released crops reproduce from the originals is UNKNOWN.
+
+**(d) GenVidBench archive map (sizes MEASURED; counts from label files MEASURED).**
+
+| Group | Archive(s) | GB | Holds | Videos |
+|---|---|---|---|---|
+| Pair1 | vript.rar | 49.191 | real, Vript | 20,131 |
+| Pair1 | ms / pika / t2vz / vc2 .rar | 2.750 / 8.377 / 5.269 / 8.442 | fake, one generator each | 13,501 each |
+| Pair2 | hd_vg_130m.7z.001-004 | 80.019 | real, HD-VG-130M | 13,416 |
+| Pair2 | cogvideo / mora / musev / svd .rar | 3.943 / 5.592 / 25.987 / 4.464 | fake, one generator each | 13,853 / 13,853 / 13,369 / 13,369 |
+| 6.7m | OpenAI_Sora.zip, keling.zip, OpenSora_13800.tar.gz | 0.490 / 1.379 / 3.134 | fake, Sora / Kling / OpenSora | no labels found |
+| fix tar | cogvideo_mora_svd_ms_fix.tar | 16.750 | bundle of cogvideo, mora, svd, ms_v3 | duplicates (INFERRED) |
+
+- Minimum for all 8 generators with a real set: 8 fake archives (64.824 GB) + vript.rar (49.191 GB) = **114.015 GB**; the full labelled set (Pair1 + Pair2) is 194.034 GB (MEASURED sizes; the choice of vript as the real source and fake subsampling to balance are INFERRED).
+- Pairing (MEASURED): **Pair2** real and fake are matched by prompt: every fake file name carries the HD-VG caption of the real clip with the same 5-digit index (13,853 of 13,853 CogVideo, 13,853 Mora, 13,369 MuseV, 13,369 SVD) and the real name carries the YouTube ID from the HD-VG list (13,416 of 13,416); 12,953 indices have all five clips. **Pair1** real (Vript) and fake (VidProM prompts) are matched by neither prompt nor source (0 of 13,501 prompts equal a Vript caption; no shared ID), but its four generators share the same 13,501 prompts.
+- The two pairs use disjoint generators and disjoint real sources, so a generator hold-out is also a real-source hold-out (MEASURED).
+- `docs/data_prep_spec.md` says `pair_id` is null for "most of GenVidBench"; Pair2 (48% of the labelled videos) can populate `pair_id` from the index (MEASURED data).
