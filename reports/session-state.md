@@ -3,10 +3,11 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 12:30 Step 1 done: reports/m3-attn-layout.md. On MPS the training step is unchanged (-1.2% to +1.5%), forward +3 to 7%, activation memory -6 to 8% without checkpointing; equivalence to 1e-5 on CPU, bit-identical on MPS.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Step 1: ContiguousMHA wrapper written and tested (src/dfd/models/clip_backbone.py, tests/test_clip_backbone.py: CPU emb max|diff| 1.1e-5, MPS 0.0, LN grads rel. err. 6.6e-5 CPU / 0 MPS). MPS before/after sweep running (scratch/bench/m3_attn.json).
+- hd_vg inner rar unpack (7zz x, 7z CRC test) running since 12:27; log $DFD_DATA_ROOT/logs/hdvg_7z_extract.log.
 - Step 2: inventory of 9 verified archives done: all counts equal the expected values (128,579 rows). hd_vg pending: its 4-volume 7z holds ONE member, `hd_vg_130m.rar` (80,030,858,235 B), to be unpacked after the benchmark.
 
 ## Next
