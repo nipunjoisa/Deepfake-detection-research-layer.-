@@ -100,6 +100,8 @@ def cmd_sample(sel: pd.DataFrame, workers: int, codec: str):
     with ProcessPoolExecutor(workers) as ex:
         res = list(ex.map(_work, [(r, codec) for r in rows], chunksize=4))
     wall = time.time() - t0
+    import pickle
+    (MAN / "s1_sample_raw.pkl").write_bytes(pickle.dumps(res))   # keep results even if the manifest write fails
     ok = [r for r in res if "_error" not in r]
     bad = [{"sample_id": r["sample_id"], "error": r["_error"]} for r in res if "_error" in r]
     df = pd.DataFrame(ok)

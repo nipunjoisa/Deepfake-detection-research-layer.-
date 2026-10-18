@@ -151,6 +151,11 @@ def inventory_rows(archive: str, members: list[tuple[str, int]], labels: dict[st
         }
 
 
+def _clean(v):
+    """pandas round-trips turn nulls into float NaN; Arrow needs None."""
+    return None if isinstance(v, float) and v != v else v
+
+
 def to_table(rows: list[dict]) -> pa.Table:
-    cols = {f.name: [r.get(f.name) for r in rows] for f in SCHEMA}
+    cols = {f.name: [_clean(r.get(f.name)) for r in rows] for f in SCHEMA}
     return pa.Table.from_pydict(cols, schema=SCHEMA)

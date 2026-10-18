@@ -109,7 +109,9 @@ def sample_ffmpeg(path, meta: dict, n_total: int):
     uniq = sorted(set(want.tolist()))
     pos = {i: k for k, i in enumerate(uniq)}
     frames = [arr[pos[int(i)]] for i in want]
-    ts = [pts[pos[int(i)]] - meta["start_time"] for i in want] if len(pts) == len(uniq) else [None] * len(want)
+    # the ffmpeg CLI shifts timestamps by the container start (earliest stream), not the video stream start;
+    # index 0 is always selected, so express times relative to frame 0 (= PyAV's pts - video start_time convention)
+    ts = [pts[pos[int(i)]] - pts[pos[0]] for i in want] if len(pts) == len(uniq) and 0 in pos else [None] * len(want)
     return want, frames, ts
 
 
