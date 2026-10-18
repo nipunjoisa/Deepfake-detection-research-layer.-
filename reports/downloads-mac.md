@@ -120,3 +120,4 @@ Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8
 | ohjoonhee/DF40-Fake-Videos/train/lia.zip | 1861569253 | 1861569253 | yes | `939362ee5bac71cb…` | 2026-10-18 13:16:56 |
 | ohjoonhee/DF40-Fake-Videos/train/e4s.zip | 1952762085 | 1952762085 | yes | `d8afc206c5348440…` | 2026-10-18 13:23:27 |
 | ohjoonhee/DF40-Fake-Videos/train/wav2lip.zip | 2854773348 | 2854773348 | yes | `15a27557a425490b…` | 2026-10-19 01:52:33 |
+| ohjoonhee/DF40-Fake-Videos/train/inswap.zip | 3228791432 | 3228791432 | yes | `66507c753b489ae4…` | 2026-10-19 02:03:24 |
