@@ -19,7 +19,7 @@ A new session must read this file first and continue from **Next**.
 - Step 6 (m8 audit on S1), then the DF40 face-swap sampler test when train/faceswap.zip is verified, DF40 probe tables for the remaining zips, and the final summary.
 
 ## Blockers
-- None yet.
+- 13:21-15:07 (and possibly ongoing): AC unplugged at about 13:21, lid closed at 13:25 (pmset: 'Clamshell Sleep' on battery). The Mac slept; the watchdog detected gaps of 4,774 s and 1,234 s and restarted wav2lip.zip from zero (attempts 19, 20). Downloads cannot progress while the lid is closed. Needs: AC power and lid open.
 
 ## Decisions taken
 - D1 (11:54): The watchdog owns the archive download queue, so I do not touch it. The small label and prompt text files for Step 2 (`Pair1_labels.txt`, `Pair2_labels.txt`, `prompt_and_semantic_label/*.txt`, about 15 MB, not in the watchdog queue) are fetched separately with `hf_hub_download` into `$DFD_DATA_ROOT/meta/genvidbench/`. Reading taken: "do not start downloads" in the overrides refers to the archive queue.
@@ -37,6 +37,7 @@ A new session must read this file first and continue from **Next**.
 - D9 (12:46): Step 5 workers 0/2/4/6 only (the overrides' cap of 6 beats Prompt 12's list that includes 8).
 
 ## Download progress (watchdog PID 2335, log $DFD_DATA_ROOT/logs/dl_watchdog.log)
+- 15:07 Stage 5: 14 of 20 verified (+ facedancer, lia, e4s); wav2lip restarting after sleep; remaining wav2lip, inswap, fsgan, mobileswap, blendface, simswap (about 33.3 GB). On BATTERY. Free 576 GiB.
 - 13:00 Stage 5: 11 of 20 verified (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet, hyperreenact, dagan, pirender, faceswap); facedancer downloading; 9 remaining (about 37.9 GB, roughly 1.3 h at about 8 MB/s). Stages 3-4 100% verified. Free 580 GiB.
 - 12:42 (corrected time) Stage 3 complete and verified (7z test + lsar 13,416). Stage 4 complete and verified (51 / 538 / 13,800 videos). Stage 5: 7 of 20 done (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet), downloading in ascending size. Free about 590 GiB.
 - 12:14 Stage 3 .004 SHA-256 verified by watchdog (yes). Stage 4: Sora verified (yes), keling downloading. Stage 5: 0/20. Free 675 GiB.
