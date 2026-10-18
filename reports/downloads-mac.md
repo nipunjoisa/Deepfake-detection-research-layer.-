@@ -65,3 +65,4 @@ Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; n
 | jian-0/GenVidBench/GenVidBench/6.7m/keling.zip | 1378908258 | 1378908258 | yes | `c596cc8f65752cb6…` | 2026-10-18 12:16:26 |
 | jian-0/GenVidBench/GenVidBench/6.7m/OpenSora_13800.tar.gz | 3133786450 | 3133786450 | yes | `f895a99f46b55501…` | 2026-10-18 12:27:16 |
 | ohjoonhee/DF40-Fake-Videos/train/mraa.zip | 117876586 | 117876586 | yes | `f1356df2c07e01b7…` | 2026-10-18 12:29:24 |
+| ohjoonhee/DF40-Fake-Videos/train/facevid2vid.zip | 229899221 | 229899221 | yes | `9f0068bd1c1663b0…` | 2026-10-18 12:31:33 |
