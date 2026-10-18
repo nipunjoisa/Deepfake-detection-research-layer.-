@@ -25,7 +25,7 @@ def table(rows, title):
            "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         f, d = r["frames"], r["duration_sec"]
-        full = "no: 256x256 face crops" if r["square_256"] == r["videos"] else ("yes: native frame sizes" if r["max_side_le_512"] < r["videos"] else "check")
+        full = "no: 256x256 face-sized output" if r["square_256"] == r["videos"] else ("yes: native frame sizes" if r["max_side_le_512"] < r["videos"] else "check")
         out.append(f"| {r['zip']} | {r['videos']} | {'OK' if r['crc_test'] == 'Everything is Ok' else r['crc_test']} | {fmt_dist(r['resolution'])} | {fmt_dist(r['fps'], 4)} | "
                    f"{fmt_dist(r['codec'], 2)} | {f['min']:.0f} / {f['p50']:.0f} / {f['max']:.0f} | {d['min']:.2f} / {d['p50']:.2f} / {d['max']:.2f} | {full} |")
     return out

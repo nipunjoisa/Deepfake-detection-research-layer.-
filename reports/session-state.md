@@ -3,6 +3,7 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 13:00 DF40 face-swap sampler test done (m5 updated); DF40 probe tables for 11 zips written into downloads-mac.md.
 - 12:57 Step 6 done: reports/m8-audit-s1.md. Metadata-only probe AUC 0.98-1.00 on every split (logreg); single features fps/height/duration AUC >= 0.98; motion proxy at native fps is fps-confounded (pooled AUC 0.653).
 - 12:55 Step 5 done: reports/m7-cpu-cost-real.md. Worst case 2,288 frames/s with 6 workers (about 75x the MPS training rate); full pixel-master build projected at about 1.5 h sampling + 0.8 h extraction.
 - Note: clock times before 12:42 in this file are from `date`; the two '13:05' entries were wrong and are corrected to 12:42.
@@ -12,7 +13,7 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- DF40 face-swap sampler test (when train/faceswap.zip is verified), DF40 probe tables for the remaining zips, final summary.
+- DF40 probe tables for the remaining 9 zips as they arrive (scripts/probe_df40_zips.py, then scripts/df40_probe_tables.py), then the final summary (Step 7).
 
 ## Next
 - Step 6 (m8 audit on S1), then the DF40 face-swap sampler test when train/faceswap.zip is verified, DF40 probe tables for the remaining zips, and the final summary.
@@ -36,6 +37,7 @@ A new session must read this file first and continue from **Next**.
 - D9 (12:46): Step 5 workers 0/2/4/6 only (the overrides' cap of 6 beats Prompt 12's list that includes 8).
 
 ## Download progress (watchdog PID 2335, log $DFD_DATA_ROOT/logs/dl_watchdog.log)
+- 13:00 Stage 5: 11 of 20 verified (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet, hyperreenact, dagan, pirender, faceswap); facedancer downloading; 9 remaining (about 37.9 GB, roughly 1.3 h at about 8 MB/s). Stages 3-4 100% verified. Free 580 GiB.
 - 12:42 (corrected time) Stage 3 complete and verified (7z test + lsar 13,416). Stage 4 complete and verified (51 / 538 / 13,800 videos). Stage 5: 7 of 20 done (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet), downloading in ascending size. Free about 590 GiB.
 - 12:14 Stage 3 .004 SHA-256 verified by watchdog (yes). Stage 4: Sora verified (yes), keling downloading. Stage 5: 0/20. Free 675 GiB.
 - 12:08 Stage 3: .004 complete (15,594,648,596 B); 7z/inner-rar test pending. Stage 4 starting via watchdog.
