@@ -116,3 +116,4 @@ Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8
 | faceswap | 720 | OK | 1280x720 (238), 640x480 (176), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 25.0 (349), 30.0 (348), 24.0 (16), 29.0 (2), other (5) | h264/yuv444p (720) | 292 / 375 / 861 | 6.90 / 13.80 / 30.04 | yes: native frame sizes |
 
 <!-- DF40-PROBE-END -->
+| ohjoonhee/DF40-Fake-Videos/train/facedancer.zip | 1279299860 | 1279299860 | yes | `173eeba2ed31b201…` | 2026-10-18 13:10:27 |
