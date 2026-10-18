@@ -70,3 +70,8 @@ Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; n
 | ohjoonhee/DF40-Fake-Videos/train/fomm.zip | 627808160 | 627808160 | yes | `3088f97ad1ef35e4…` | 2026-10-18 12:35:51 |
 | ohjoonhee/DF40-Fake-Videos/train/oneshot.zip | 643867625 | 643867625 | yes | `f70af275ad20b8c6…` | 2026-10-18 12:38:00 |
 | ohjoonhee/DF40-Fake-Videos/train/tpsm.zip | 656500459 | 656500459 | yes | `e4e96f41874bbfd5…` | 2026-10-18 12:40:10 |
+
+### Stage 3 integrity: HD-VG-130M (2026-10-18)
+- **MISMATCH with reports/genvidbench-pairs.md:** the 4-volume `hd_vg_130m.7z.001-.004` set (all four SHA-256 match HF) holds one member, `hd_vg_130m.rar` (80,030,858,235 B, LZMA2:24, 1 block, CRC 927BBA15), not the clips.
+- `7zz x hd_vg_130m.7z.001`: "Everything is Ok" (7z CRC verified across all 4 volumes), 37 s. The inner RAR is stored at `raw/genvidbench/GenVidBench/Pair2/hd_vg_130m.rar`.
+- `lsar -t hd_vg_130m.rar` (RAR5, method v6:32M, not solid): **13417 passed, 0 failed** (13,416 `.mp4` + 1 folder), 774 s. **Video members 13,416 = expected 13,416.**
