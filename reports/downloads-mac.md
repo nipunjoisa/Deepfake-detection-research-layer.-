@@ -87,3 +87,4 @@ No label files exist for 6.7m (reports/genvidbench-pairs.md), so there is no exp
 | ohjoonhee/DF40-Fake-Videos/train/hyperreenact.zip | 695312214 | 695312214 | yes | `2dfd81ff90ae8f37…` | 2026-10-18 12:46:39 |
 | ohjoonhee/DF40-Fake-Videos/train/dagan.zip | 724308794 | 724308794 | yes | `bc4d487fb58f05b4…` | 2026-10-18 12:48:48 |
 | ohjoonhee/DF40-Fake-Videos/train/pirender.zip | 880029107 | 880029107 | yes | `dd93678dbb7bae08…` | 2026-10-18 12:53:07 |
+| ohjoonhee/DF40-Fake-Videos/train/faceswap.zip | 1205885307 | 1205885307 | yes | `9ed4e6ad11f9106e…` | 2026-10-18 12:57:26 |
