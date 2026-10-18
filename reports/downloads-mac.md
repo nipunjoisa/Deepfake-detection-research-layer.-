@@ -88,3 +88,31 @@ No label files exist for 6.7m (reports/genvidbench-pairs.md), so there is no exp
 | ohjoonhee/DF40-Fake-Videos/train/dagan.zip | 724308794 | 724308794 | yes | `bc4d487fb58f05b4…` | 2026-10-18 12:48:48 |
 | ohjoonhee/DF40-Fake-Videos/train/pirender.zip | 880029107 | 880029107 | yes | `dd93678dbb7bae08…` | 2026-10-18 12:53:07 |
 | ohjoonhee/DF40-Fake-Videos/train/faceswap.zip | 1205885307 | 1205885307 | yes | `9ed4e6ad11f9106e…` | 2026-10-18 12:57:26 |
+
+<!-- DF40-PROBE-START -->
+
+### Stage 5 DF40 train/ probe tables (11 of 20 zips probed; MEASURED)
+Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8feeb3c) is **unofficial and shows no licence** (no dataset card, no licence tag); DF40's and FaceForensics++'s own terms apply and were not checked. Every video was probed inside its zip without extracting the zip (`scripts/probe_df40_zips.py`: ffprobe with `-count_packets`; frames = exact packet count). Per-video records: `$DFD_DATA_ROOT/manifests/df40_probe/<zip>.jsonl`.
+
+**Face reenactment (10 of 12 train zips)**
+
+| zip | videos | CRC (7zz t) | resolution | fps | codec / pix_fmt | frames min / p50 / max | duration s min / p50 / max | full frame? |
+|---|---|---|---|---|---|---|---|---|
+| dagan | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 701 / 1105 / 3593 | 6.90 / 16.64 / 53.57 | no: 256x256 face crops |
+| facevid2vid | 717 | OK | 256x256 (717) | 24.0 (717) | h264/yuv420p (717) | 292 / 459 / 1497 | 12.17 / 19.12 / 62.38 | no: 256x256 face crops |
+| fomm | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 702 / 1105 / 3594 | 6.90 / 16.64 / 53.58 | no: 256x256 face crops |
+| hyperreenact | 587 | OK | 256x256 (587) | 25.0 (587) | mpeg4/yuv420p (587) | 701 / 1109 / 3593 | 28.04 / 44.36 / 143.72 | no: 256x256 face crops |
+| mcnet | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 701 / 1105 / 3593 | 6.90 / 16.64 / 53.57 | no: 256x256 face crops |
+| mraa | 719 | OK | 256x256 (719) | 25.0 (719) | h264/yuv420p (719) | 292 / 460 / 1497 | 11.68 / 18.40 / 59.88 | no: 256x256 face crops |
+| oneshot | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 702 / 1105 / 3594 | 6.90 / 16.64 / 53.58 | no: 256x256 face crops |
+| pirender | 718 | OK | 256x256 (718) | 60.0 (349), 72.0 (346), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (718) | 73 / 1097 / 3594 | 1.22 / 16.61 / 53.58 | no: 256x256 face crops |
+| sadtalker | 708 | OK | 1280x720 (232), 640x480 (174), 1920x1080 (87), 854x480 (68), 656x480 (52), other (95) | 25.0 (708) | mpeg4/yuv420p (708) | 125 / 150 / 156 | 5.00 / 6.00 / 6.24 | yes: native frame sizes |
+| tpsm | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 701 / 1105 / 3593 | 6.90 / 16.64 / 53.57 | no: 256x256 face crops |
+
+**Face swap (1 of 8 train zips)**
+
+| zip | videos | CRC (7zz t) | resolution | fps | codec / pix_fmt | frames min / p50 / max | duration s min / p50 / max | full frame? |
+|---|---|---|---|---|---|---|---|---|
+| faceswap | 720 | OK | 1280x720 (238), 640x480 (176), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 25.0 (349), 30.0 (348), 24.0 (16), 29.0 (2), other (5) | h264/yuv444p (720) | 292 / 375 / 861 | 6.90 / 13.80 / 30.04 | yes: native frame sizes |
+
+<!-- DF40-PROBE-END -->
