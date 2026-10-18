@@ -3,6 +3,7 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 13:00 Step 6 done: reports/m8-audit-s1.md. Metadata-only probe AUC 0.98-1.00 on every split (logreg); single features fps/height/duration AUC >= 0.98; motion proxy at native fps is fps-confounded (pooled AUC 0.653).
 - 12:55 Step 5 done: reports/m7-cpu-cost-real.md. Worst case 2,288 frames/s with 6 workers (about 75x the MPS training rate); full pixel-master build projected at about 1.5 h sampling + 0.8 h extraction.
 - Note: clock times before 12:42 in this file are from `date`; the two '13:05' entries were wrong and are corrected to 12:42.
 - 12:42 (corrected time) Step 3 done: reports/m5-sampler.md (PyAV chosen, identical to ffmpeg on 100 compared videos, PNG 563,632 B/video). Step 4 done: reports/m6-slice-s1.md (2,800/2,800 sampled and verified). Stage 4 archive tests passed; DF40 probe of 6 reenactment zips done (5 are 256x256, sadtalker full-frame).
@@ -11,7 +12,7 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Step 6 (m8 audit on S1).
+- DF40 face-swap sampler test (when train/faceswap.zip is verified), DF40 probe tables for the remaining zips, final summary.
 
 ## Next
 - Step 6 (m8 audit on S1), then the DF40 face-swap sampler test when train/faceswap.zip is verified, DF40 probe tables for the remaining zips, and the final summary.
