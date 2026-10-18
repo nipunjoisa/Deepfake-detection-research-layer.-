@@ -30,3 +30,20 @@ Expected 39,986,427,506 bytes (4 files). Downloaded 19:30:06 to 20:43:01 IST, 4,
 | GenVidBench/Pair2/svd.rar | 4,464,368,372 | 4,464,368,372 | yes | `eb39d83c3cc291b1…` | 13,369 | 13,369 | 13370 passed, 0 failed. | 2026-10-16 |
 
 Notes: one top folder each (`cogvideo/`, `mora/`, `musev/`, `svd/`), `.mp4` only. All counts match.
+
+## Stage 3: GenVidBench Pair2 real, HD-VG-130M (in progress; status 2026-10-18 11:22 IST)
+Expected 80,019,158,036 bytes (4 volumes).
+- Attempt 1 (2026-10-16 21:33 to 22:29): failed after about 27 GB. `hf download` crashed: hf-xet could not resolve `us.aws.cdn.hf.co`, and it deleted its partial files. Cause measured then: the router's DNS (10.213.3.52) failed 10 of 30 lookups for that host; 8.8.8.8 answered 10 of 10.
+- Attempt 2 (from 22:42, with retries, one file at a time): `.001`, `.002` and `.003` completed (23:19, 23:38, 23:57). `.004` reached 9,388,314,394 bytes by 00:50 on 2026-10-17, then stopped. The power log shows Clamshell Sleep on battery at 00:01 and 01:10 (lid closed, AC unplugged), a Thermal Emergency Sleep at 00:01, and a system restart at 20:50 on 2026-10-17.
+- Attempt 3 (from 2026-10-18 11:17, nohup + `caffeinate -i -s`, retries with back-off): `hf download` does not resume the old partial; it started a new `.incomplete` from 0. The old 9.39 GB partial (`…6ab46bfb….790b32bc.incomplete`) is kept on disk, not deleted.
+- DNS on 2026-10-18: 30 of 30 lookups succeeded for huggingface.co and for us.aws.cdn.hf.co (failure rate 0%). The Mac is on a different network (resolver 192.168.1.1). No DNS settings were changed (`networksetup -getdnsservers Wi-Fi`: none set).
+- Tools and logs now live in `$DFD_DATA_ROOT/scratch/tools` and `scratch/logs`; the earlier session copies in `/tmp` were lost at the restart.
+
+| archive | bytes | expected bytes | sha256 match | sha256 (prefix) | video members | expected | 7z test | date |
+|---|---|---|---|---|---|---|---|---|
+| GenVidBench/Pair2/hd_vg_130m.7z.001 | 21,474,836,480 | 21,474,836,480 | yes | `fdbbb77a0d0146f6…` | (set) | 13,416 | after .004 | 2026-10-18 |
+| GenVidBench/Pair2/hd_vg_130m.7z.002 | 21,474,836,480 | 21,474,836,480 | yes | `4cadb0dfde03b396…` | (set) | | after .004 | 2026-10-18 |
+| GenVidBench/Pair2/hd_vg_130m.7z.003 | 21,474,836,480 | 21,474,836,480 | yes | `57392f14607cdee0…` | (set) | | after .004 | 2026-10-18 |
+| GenVidBench/Pair2/hd_vg_130m.7z.004 | downloading | 15,594,648,596 | | | | | | |
+
+Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; not started.
