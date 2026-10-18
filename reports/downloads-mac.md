@@ -69,3 +69,4 @@ Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; n
 | ohjoonhee/DF40-Fake-Videos/train/sadtalker.zip | 561134262 | 561134262 | yes | `9438e1a918bb092d…` | 2026-10-18 12:33:41 |
 | ohjoonhee/DF40-Fake-Videos/train/fomm.zip | 627808160 | 627808160 | yes | `3088f97ad1ef35e4…` | 2026-10-18 12:35:51 |
 | ohjoonhee/DF40-Fake-Videos/train/oneshot.zip | 643867625 | 643867625 | yes | `f70af275ad20b8c6…` | 2026-10-18 12:38:00 |
+| ohjoonhee/DF40-Fake-Videos/train/tpsm.zip | 656500459 | 656500459 | yes | `e4e96f41874bbfd5…` | 2026-10-18 12:40:10 |
