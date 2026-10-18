@@ -55,3 +55,9 @@ Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; n
 - Queue (`logs/dl_queue.tsv`): hd_vg_130m.7z.004; OpenAI_Sora.zip, keling.zip, OpenSora_13800.tar.gz; then DF40 train/ by ascending size: mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet, hyperreenact, dagan, pirender, faceswap, facedancer, lia, e4s, wav2lip, inswap, fsgan, mobileswap, blendface, simswap. `cogvideo_mora_svd_ms_fix.tar` is not queued.
 - `scripts/heavy_guard.sh`: run before each heavy step. It blocks until the Mac is on AC with the lid open and `pmset -g therm` shows no thermal or performance warning and no `CPU_Speed_Limit` below 100. On thermal pressure it pauses 600 s and logs to `logs/heavy_guard.log`. It sets `DFD_MAX_WORKERS=6`. Self-test at 11:32 logged "on battery: waiting for AC" (correct; the Mac was on battery).
 - Rate at 11:33: 5.1 MB/s (10-minute window). .004: 4.36 of 15.59 GB, ETA about 12:10 IST.
+
+## Watchdog verifications (size + SHA-256 only; archive tests and member counts are added separately)
+
+| archive | bytes | expected bytes | sha256 match | sha256 (prefix) | verified at |
+|---|---|---|---|---|---|
+| jian-0/GenVidBench/GenVidBench/Pair2/hd_vg_130m.7z.004 | 15594648596 | 15594648596 | yes | `6ab46bfb6d56f1ba…` | 2026-10-18 12:09:58 |
