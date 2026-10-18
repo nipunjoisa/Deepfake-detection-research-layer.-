@@ -3,16 +3,18 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
-- 13:05 Step 3 done: reports/m5-sampler.md (PyAV chosen, identical to ffmpeg on 100 compared videos, PNG 563,632 B/video). Step 4 done: reports/m6-slice-s1.md (2,800/2,800 sampled and verified). Stage 4 archive tests passed; DF40 probe of 6 reenactment zips done (5 are 256x256, sadtalker full-frame).
+- 12:55 Step 5 done: reports/m7-cpu-cost-real.md. Worst case 2,288 frames/s with 6 workers (about 75x the MPS training rate); full pixel-master build projected at about 1.5 h sampling + 0.8 h extraction.
+- Note: clock times before 12:42 in this file are from `date`; the two '13:05' entries were wrong and are corrected to 12:42.
+- 12:42 (corrected time) Step 3 done: reports/m5-sampler.md (PyAV chosen, identical to ffmpeg on 100 compared videos, PNG 563,632 B/video). Step 4 done: reports/m6-slice-s1.md (2,800/2,800 sampled and verified). Stage 4 archive tests passed; DF40 probe of 6 reenactment zips done (5 are 256x256, sadtalker full-frame).
 - 12:40 Step 2 done: reports/m4-genvidbench-inventory.md. 141,995 rows, zero count differences in all 10 folders; 17 Pika members are 0 bytes (= the authors' unreadable list). hd_vg 7z test passed (inner rar 80,030,858,235 B). S1 selection complete: 2,800 rows, all 700 Pair2 fakes paired.
 - 12:30 Step 1 done: reports/m3-attn-layout.md. On MPS the training step is unchanged (-1.2% to +1.5%), forward +3 to 7%, activation memory -6 to 8% without checkpointing; equivalence to 1e-5 on CPU, bit-identical on MPS.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Steps 5-6.
+- Step 6 (m8 audit on S1).
 
 ## Next
-- Step 5 (m7 CPU cost on S1 pixels), Step 6 (m8 audit on S1), then the DF40 face-swap sampler test when train/faceswap.zip is verified, DF40 probe tables for the remaining zips, and the final summary.
+- Step 6 (m8 audit on S1), then the DF40 face-swap sampler test when train/faceswap.zip is verified, DF40 probe tables for the remaining zips, and the final summary.
 
 ## Blockers
 - None yet.
@@ -30,8 +32,10 @@ A new session must read this file first and continue from **Next**.
 - D7 (12:38): Pixel master codec = PNG (8 frames, lossless, length-prefixed); decode backend = PyAV.
 - D8 (12:50): the in-zip ffprobe tool is now scripts/probe_df40_zips.py (repo), outputs in $DFD_DATA_ROOT/manifests/df40_probe/.
 
+- D9 (12:46): Step 5 workers 0/2/4/6 only (the overrides' cap of 6 beats Prompt 12's list that includes 8).
+
 ## Download progress (watchdog PID 2335, log $DFD_DATA_ROOT/logs/dl_watchdog.log)
-- 13:05 Stage 3 complete and verified (7z test + lsar 13,416). Stage 4 complete and verified (51 / 538 / 13,800 videos). Stage 5: 7 of 20 done (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet), downloading in ascending size. Free about 590 GiB.
+- 12:42 (corrected time) Stage 3 complete and verified (7z test + lsar 13,416). Stage 4 complete and verified (51 / 538 / 13,800 videos). Stage 5: 7 of 20 done (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet), downloading in ascending size. Free about 590 GiB.
 - 12:14 Stage 3 .004 SHA-256 verified by watchdog (yes). Stage 4: Sora verified (yes), keling downloading. Stage 5: 0/20. Free 675 GiB.
 - 12:08 Stage 3: .004 complete (15,594,648,596 B); 7z/inner-rar test pending. Stage 4 starting via watchdog.
 - 11:52 Stage 3: .001-.003 verified, .004 downloading (watchdog adopted pid 2042). Stage 4: 0/3. Stage 5: 0/20. Free 682 GiB. On AC.
