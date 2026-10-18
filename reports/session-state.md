@@ -1,0 +1,29 @@
+# Session state (MacBook, Prompt 12 + overrides)
+
+A new session must read this file first and continue from **Next**.
+
+## Done
+- 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
+
+## In progress
+- Step 1: ContiguousMHA wrapper written and tested (src/dfd/models/clip_backbone.py, tests/test_clip_backbone.py: CPU emb max|diff| 1.1e-5, MPS 0.0, LN grads rel. err. 6.6e-5 CPU / 0 MPS). MPS before/after sweep running (scratch/bench/m3_attn.json).
+- Step 2: inventory of 9 verified archives done: all counts equal the expected values (128,579 rows). hd_vg pending: its 4-volume 7z holds ONE member, `hd_vg_130m.rar` (80,030,858,235 B), to be unpacked after the benchmark.
+
+## Next
+- After the Step 1 sweep: `7zz x` the inner hd_vg_130m.rar (= 7z CRC test), then `lsar -t` it and count members (expect 13,416), add it to the inventory, append to downloads-mac.md.
+- Step 1, then Step 2 (inventory, already-verified archives first), Step 3 (sampler), Step 4 (S1 slice), Steps 5-6.
+- hd_vg .004 is expected around 12:10 IST: run the 7z test and member count across all 4 volumes (expect 13,416 videos), then append to reports/downloads-mac.md.
+
+## Blockers
+- None yet.
+
+## Decisions taken
+- D1 (11:54): The watchdog owns the archive download queue, so I do not touch it. The small label and prompt text files for Step 2 (`Pair1_labels.txt`, `Pair2_labels.txt`, `prompt_and_semantic_label/*.txt`, about 15 MB, not in the watchdog queue) are fetched separately with `hf_hub_download` into `$DFD_DATA_ROOT/meta/genvidbench/`. Reading taken: "do not start downloads" in the overrides refers to the archive queue.
+
+- D2 (12:12): MISMATCH with reports/genvidbench-pairs.md, which assumed clips sit directly in the 7z: the 4-volume `hd_vg_130m.7z` holds a single inner `hd_vg_130m.rar` (80.03 GB, LZMA2, 1 block). It will be unpacked to raw/genvidbench/GenVidBench/Pair2/ (it is a raw archive, so it does not count against the 80 GB extract-scratch cap). Unpacking it is the 7z integrity test (CRC 927BBA15).
+- D3 (12:15): Manifest naming: real samples get generator_or_method = their real source ("Vript", "HD-VG-130M"); every row carries `real_source` = the real source of its pair (Pair1 Vript, Pair2 HD-VG-130M), so generator and real-source hold-outs can be expressed. sample_id = "gvb:<Pair>/<member path>".
+- D4 (12:15): GenVidBench label files carry no train/val/test split, so `split` stays null in the inventory (the spec says non-nullable; MISMATCH logged in m4). Pre-extraction fields (duration, resolution, fps, codec, timestamps, width, height, bitrate) are null until Step 3/4.
+
+## Download progress (watchdog PID 2335, log $DFD_DATA_ROOT/logs/dl_watchdog.log)
+- 12:08 Stage 3: .004 complete (15,594,648,596 B); 7z/inner-rar test pending. Stage 4 starting via watchdog.
+- 11:52 Stage 3: .001-.003 verified, .004 downloading (watchdog adopted pid 2042). Stage 4: 0/3. Stage 5: 0/20. Free 682 GiB. On AC.
