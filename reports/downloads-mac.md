@@ -85,3 +85,4 @@ Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; n
 No label files exist for 6.7m (reports/genvidbench-pairs.md), so there is no expected count beyond the OpenSora file name. These are eval or audit only (CLAUDE.md: training data is DF40, GenVidBench-143k, CoCoVideo only).
 | ohjoonhee/DF40-Fake-Videos/train/mcnet.zip | 678287013 | 678287013 | yes | `487dc3f43ba4b54c…` | 2026-10-18 12:44:30 |
 | ohjoonhee/DF40-Fake-Videos/train/hyperreenact.zip | 695312214 | 695312214 | yes | `2dfd81ff90ae8f37…` | 2026-10-18 12:46:39 |
+| ohjoonhee/DF40-Fake-Videos/train/dagan.zip | 724308794 | 724308794 | yes | `bc4d487fb58f05b4…` | 2026-10-18 12:48:48 |
