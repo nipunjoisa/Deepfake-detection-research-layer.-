@@ -3,15 +3,15 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 12:40 Step 2 done: reports/m4-genvidbench-inventory.md. 141,995 rows, zero count differences in all 10 folders; 17 Pika members are 0 bytes (= the authors' unreadable list). hd_vg 7z test passed (inner rar 80,030,858,235 B). S1 selection complete: 2,800 rows, all 700 Pair2 fakes paired.
 - 12:30 Step 1 done: reports/m3-attn-layout.md. On MPS the training step is unchanged (-1.2% to +1.5%), forward +3 to 7%, activation memory -6 to 8% without checkpointing; equivalence to 1e-5 on CPU, bit-identical on MPS.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- hd_vg inner rar unpack (7zz x, 7z CRC test) running since 12:27; log $DFD_DATA_ROOT/logs/hdvg_7z_extract.log.
-- Step 2: inventory of 9 verified archives done: all counts equal the expected values (128,579 rows). hd_vg pending: its 4-volume 7z holds ONE member, `hd_vg_130m.rar` (80,030,858,235 B), to be unpacked after the benchmark.
+- hd_vg inner rar CRC test (lsar -t) running since 12:28; log $DFD_DATA_ROOT/logs/hdvg_rar_test.log.
 
 ## Next
-- After the Step 1 sweep: `7zz x` the inner hd_vg_130m.rar (= 7z CRC test), then `lsar -t` it and count members (expect 13,416), add it to the inventory, append to downloads-mac.md.
+- When the hd_vg lsar test ends: append the result to downloads-mac.md. Then S1 extraction (scripts/build_s1.py extract), the sampler on S1, verify, contact sheet, m5 and m6.
 - Step 1, then Step 2 (inventory, already-verified archives first), Step 3 (sampler), Step 4 (S1 slice), Steps 5-6.
 - hd_vg .004 is expected around 12:10 IST: run the 7z test and member count across all 4 volumes (expect 13,416 videos), then append to reports/downloads-mac.md.
 

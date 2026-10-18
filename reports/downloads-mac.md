@@ -17,7 +17,7 @@ Expected 74,028,504,676 bytes (5 files). Downloaded 16:13:22 to 19:29:47 IST, 11
 | GenVidBench/Pair1/t2vz.rar | 5,269,180,979 | 5,269,180,979 | yes | `75f69fc11dbc14ed…` | 13,501 | 13,501 | 13502 passed, 0 failed. | 2026-10-16 |
 | GenVidBench/Pair1/vc2.rar | 8,441,750,517 | 8,441,750,517 | yes | `e9d68507e10c882e…` | 13,501 | 13,501 | 13502 passed, 0 failed. | 2026-10-16 |
 
-Notes: every archive holds one top folder (`vript/`, `ms/`, `pika/`, `t2vz/`, `vc2/`) of `.mp4` only ("passed" counts include that folder entry). All counts match. `lsar -t` reports no CRC failure, so the 17 pika and 2 t2vz files the authors list as unreadable are intact in the archive (decodability of the video itself not tested).
+Notes: every archive holds one top folder (`vript/`, `ms/`, `pika/`, `t2vz/`, `vc2/`) of `.mp4` only ("passed" counts include that folder entry). All counts match. `lsar -t` reports no CRC failure. **Correction (2026-10-18, reports/m4-genvidbench-inventory.md):** the 17 pika files the authors list as unreadable are 0-byte members (they pass the CRC test only because they are empty), and the 2 t2vz files are 398,504 B and 262 B. They are not "intact".
 
 ## Stage 2: GenVidBench Pair2 fakes (2026-10-16)
 Expected 39,986,427,506 bytes (4 files). Downloaded 19:30:06 to 20:43:01 IST, 4,375 s, mean 9.1 MB/s (first GiB 435 s, 2.5 MB/s, because hf-xet writes in large chunks). No login, gate, quota or 429. Free disk after: 757.4 GiB.
