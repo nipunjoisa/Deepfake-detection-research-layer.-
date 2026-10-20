@@ -80,7 +80,7 @@ Stages 4 (6.7m) and 5 (DF40 train) are queued after `.004` in the same runner; n
 | archive | bytes | archive test | members | videos | note |
 |---|---|---|---|---|---|
 | 6.7m/OpenAI_Sora.zip | 490,403,474 | `lsar -t`: 52 passed, 0 failed | 51 files | 51 | folder `OpenAI_Sora/`, files named by prompt (e.g. `Amalfi Coast.mp4`) |
-| 6.7m/keling.zip | 1,378,908,258 | `lsar -t`: 543 passed, 0 failed | 540 files | 538 | subfolders `keling/I2V/` and `keling/T2V/`; 2 `.DS_Store` |
+| 6.7m/keling.zip | 1,378,908,258 | `lsar -t`: 543 passed, 0 failed | 543 zip entries | **269** (corrected 2026-10-20; first reported as 538) | subfolders `keling/I2V/` (47) and `keling/T2V/` (216 .mp4 + 6 .mov); every .mp4 has a `__MACOSX/._` AppleDouble twin, which lsar lists as a same-named resource fork, so the first count doubled the .mp4 files and missed the .mov |
 | 6.7m/OpenSora_13800.tar.gz | 3,133,786,450 | `lsar -t`: gzip container checksum correct; 13,800 tar members "unknown" (tar has no per-file CRC) | 13,800 | 13,800 | folder `train_OpenSora_13800/`; count equals the name |
 No label files exist for 6.7m (reports/genvidbench-pairs.md), so there is no expected count beyond the OpenSora file name. These are eval or audit only (CLAUDE.md: training data is DF40, GenVidBench-143k, CoCoVideo only).
 | ohjoonhee/DF40-Fake-Videos/train/mcnet.zip | 678287013 | 678287013 | yes | `487dc3f43ba4b54c…` | 2026-10-18 12:44:30 |

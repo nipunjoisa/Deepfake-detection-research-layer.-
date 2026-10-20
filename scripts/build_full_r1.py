@@ -67,7 +67,9 @@ def pixel_rel(dataset: str, sid: str) -> str:
 
 def lsar_members(path: Path):
     j = json.loads(subprocess.run(["lsar", "-j", str(path)], capture_output=True, text=True, check=True).stdout)
-    return [(e["XADFileName"], int(e.get("XADFileSize", 0))) for e in j["lsarContents"] if not e.get("XADIsDirectory")]
+    # skip macOS resource forks: lsar folds __MACOSX/._ AppleDouble twins into same-named XADIsResourceFork entries
+    return [(e["XADFileName"], int(e.get("XADFileSize", 0))) for e in j["lsarContents"]
+            if not e.get("XADIsDirectory") and not e.get("XADIsResourceFork")]
 
 
 # ---------------------------------------------------------------- jobs
