@@ -51,6 +51,15 @@ SCHEMA = pa.schema([
     ("in_label_file", pa.bool_()),
     ("pixel_path", pa.string()),
     ("pixel_bytes", pa.int64()),
+    # added 2026-10-20 (Prompt 16), nullable
+    ("label_source", pa.string()),        # "label_file" (GenVidBench Pair1/Pair2), "inferred_all_fake" (6.7m), "folder" (DF40 fakes)
+    ("eval_only", pa.bool_()),            # 6.7m and DF40 face-sized reenactment clips
+    ("framing", pa.string()),             # "full_frame" or "face_crop_native" (DF40 256x256 reenactment output)
+    ("needs_real_pair", pa.bool_()),      # DF40 fakes whose real side is still pending
+    ("video_id", pa.string()),
+    ("n_frames_decoded", pa.int64()),
+    ("nb_packets", pa.int64()),
+    ("n_constant_frames", pa.int64()),
 ])
 REQUIRED_NOW = ["sample_id", "source_dataset", "domain", "label", "generator_or_method",
                 "extraction_recipe_version", "degradation_variant"]
