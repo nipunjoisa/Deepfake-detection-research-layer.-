@@ -3,6 +3,7 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-20 22:25 Prompt 16 done: reports/m11-full-build.md. GenVidBench r1: 156,061 videos built (141,941 labelled + 14,120 6.7m), 54 documented failures (17 zero_byte Pika, 25 too_few_frames, 10 constant_pixels, 2 decode_error), 1.81 h, 89.9 GB pixels; DF40 r1: 14,622 (7,567 full frame + 7,055 face_crop_native eval_only), 0.21 h, 7.06 GB; split_iid in git (0 groups cross splits). Free 468.4 GiB.
 - 2026-10-20 15:10 Prompt 13 done: reports/m9-shortcut-anatomy.md. Embedding AUC N0/N1/N2 (i) 0.801/0.786/0.792, (ii) 0.822/0.818/0.810, (iii) 0.927/0.919/0.898 vs metadata 0.999-1.000; as-specified matched subset only 20 videos (7 of 8 generators unmatchable on fps x duration); visible-only match D' 1,080 videos, random AUC 0.923/0.914/0.899. N2 = 2,450 s wall on S1. Step E scratch (s1 extract 5.9 GB + re-encodes 5.4 GB) deleted after verification, 11.27 GiB freed.
 - 2026-10-20 13:05 Prompt 15 done: (1) R-1 RATIFIED as recipe r1 / baseline N0 (docs/corrections.md, configs/extraction.yaml); (2) contiguous attention is the default backbone (`dfd.models.build_backbone`, flag `contiguous_attn=False` for stock), 7/7 wrapper tests pass; the ASUS adopts it after its own CUDA tests; (3) 16 orphaned .incomplete partials deleted (14,945,170,746 B, 13.91 GiB freed; list in $DFD_DATA_ROOT/logs/partials_deleted_2026-10-20.txt); the earlier "16.0 GB" figure included a then-active blendface file; all archives untouched; (4) DF40 full-frame facts + open item (sadtalker/wav2lip real side) in corrections.md; (5) reports/m10-long-clips.md (seek decoder not worth building now).
 - 2026-10-20 12:50 Step 7: all Prompt 12 steps complete. Downloads 100% (watchdog DONE 12:49:30, 24/24 verified); DF40 probe 20/20 zips (14,622 videos, CRC OK, 0 errors); pytest 26 passed. Final summary given in the session.
@@ -17,10 +18,10 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Prompt 16: build script scripts/build_full_r1.py and splits script written; Step A dry run queued behind heavy_guard (Mac on battery).
+- Nothing.
 
 ## Next
-- Prompt 16 Steps A-F (dry run, full GenVidBench build, merge + validation, splits, DF40 build, m11 report).
+- Awaiting the next prompt. Open for rulings: the DF40 real side (FF++ originals; sadtalker/wav2lip driving sources), whether to drop the 494 videos with a constant frame, whether the 25 too-few-frame clips matter (r2), the main cross-generator hold-out.
 
 ## Blockers
 - RESOLVED 19:49: AC back; guard passed (battery waits logged at 19:31 and 19:42 in $DFD_DATA_ROOT/logs/heavy_guard_waits.log).
@@ -52,6 +53,8 @@ A new session must read this file first and continue from **Next**.
 - D16 (19:10): build chunking: RAR members in archive order, chunks <= 12 GB or 4,000 videos, the next chunk extracted while the current one is sampled (<= 2 chunks in scratch, under the 60 GB cap); zip/tar.gz extracted whole (largest 11.2 GB). Per-video timeout 900 s. The 2,800 S1 videos are re-verified and reused, not rebuilt (r1 frozen).
 - D17 (19:55) Step A dry run (200 videos per archive type, 6 workers; $DFD_DATA_ROOT/manifests/full_r1_dryrun.json). Extraction rates: vript 64 videos/s (100 MB/s), hd_vg inner RAR 23 videos/s (144 MB/s), pika 77/s, musev 73/s, ms 83/s, keling zip whole 0.75 s, OpenSora tar.gz whole 3.1 s. Pipeline rates (extract excluded): vript 22.0 videos/s, hd_vg 5.4, pika 42.1, musev 34.8, ms 99.7, keling 26.4, OpenSora 91.7. Extraction is faster than sampling everywhere, so with one chunk prefetched the 6 workers stay busy. PLAN: order Pair1 fakes -> vript -> Pair2 fakes -> hd_vg -> 6.7m -> DF40; RAR chunks <= 12 GB / 4,000 videos (vript ~9.8 GB per 4,000; hd_vg ~2,000 per 12 GB), <= 2 chunks in scratch (<= 24 GB, cap 60 GB). Projection: Pair1 fakes ~18 min, vript ~15, Pair2 fakes ~20, hd_vg ~41 (+ long-clip tail), 6.7m ~4, i.e. ~1.7 h for GenVidBench; DF40 14,622 videos ~10-15 min.
 - D18 (19:55) MISMATCH found in the dry run: keling.zip holds 269 videos (263 .mp4 + 6 .mov), not 538. lsar lists every `__MACOSX/._` AppleDouble twin as a same-named resource fork; the Stage 4 count doubled the .mp4 and missed the .mov. 6.7m total = 51 + 269 + 13,800 = 14,120, not the 14,389 in Prompt 16 (which came from my error). The build lister now skips resource forks; downloads-mac.md corrected. No other archive (RARs, DF40 zips, OpenSora tar.gz) has resource forks.
+- D19 (21:45): videos with fewer than 8 decoded frames are failures under r1 (too_few_frames, 25): the prompt's verification requires strictly increasing timestamps, which floor-linspace cannot give with < 8 frames. Recorded in failures.csv, not silently dropped.
+- D20 (22:05): wav2lip.zip has no top-level folder; unar wrapped it in an extra folder, so all 716 first failed extract_missing. Fixed with `unar -D`, rebuilt with --retry-failures, the 716 resolved failure rows pruned at merge.
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.

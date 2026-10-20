@@ -215,7 +215,8 @@ def extract(arc_path: Path, chunk: pd.DataFrame, dest: Path, whole: bool) -> dic
     t0 = time.time()
     names = [m for m, b in zip(chunk.member_path, chunk.member_bytes) if b > 0]
     if whole:
-        subprocess.run(["unar", "-q", "-f", "-o", str(dest), str(arc_path)], check=True)
+        # -D: never wrap the contents in an extra folder (archives with several top-level items, e.g. wav2lip.zip)
+        subprocess.run(["unar", "-q", "-f", "-D", "-o", str(dest), str(arc_path)], check=True)
     else:
         for i in range(0, len(names), 200):
             subprocess.run(["unar", "-q", "-f", "-o", str(dest), str(arc_path), *names[i:i + 200]], check=False)
@@ -310,6 +311,8 @@ def cmd_build(sources: str, retry: bool):
     scratch = ROOT / "scratch" / "extract" / f"build_{sources}"
     log_path = out_dir / "build_log.json"
     log = json.loads(log_path.read_text()) if log_path.exists() else {}
+    if names := os.environ.get("DFD_ONLY"):          # e.g. DFD_ONLY=train/wav2lip.zip to rebuild one source
+        it = [x for x in it if x[0] in names.split(",")]
     for arc, p, df, dataset in it:
         t0 = time.time()
         run_source(arc, p, df, dataset, out_dir, ROOT, scratch, log, retry, s1)
@@ -348,11 +351,24 @@ def cmd_dry_run(n: int):
     (MAN / "full_r1_dryrun.json").write_text(json.dumps(res, indent=1))
 
 
+def prune_failures(out_dir: Path):
+    """Drop failure rows whose sample_id was later built successfully (after --retry-failures)."""
+    fp = out_dir / "failures.csv"
+    if not fp.exists():
+        return 0
+    done, _ = ledger(out_dir)
+    f = pd.read_csv(fp)
+    keep = f[~f.sample_id.isin(done)]
+    keep.to_csv(fp, index=False)
+    return len(f) - len(keep)
+
+
 def cmd_merge():
     for name, d in (("genvidbench_r1", MAN / "genvidbench_r1"), ("df40_r1", MAN / "df40_r1")):
         files = sorted(d.glob("*.parquet")) if d.exists() else []
         if not files:
             continue
+        print(name, "failure rows resolved by a later successful build:", prune_failures(d))
         df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
         dup = int(df.sample_id.duplicated().sum())
         df = df.drop_duplicates("sample_id", keep="last")
