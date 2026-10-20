@@ -91,7 +91,7 @@ No label files exist for 6.7m (reports/genvidbench-pairs.md), so there is no exp
 
 <!-- DF40-PROBE-START -->
 
-### Stage 5 DF40 train/ probe tables (18 of 20 zips probed; MEASURED)
+### Stage 5 DF40 train/ probe tables (20 of 20 zips probed; MEASURED)
 Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8feeb3c) is **unofficial and shows no licence** (no dataset card, no licence tag); DF40's and FaceForensics++'s own terms apply and were not checked. Every video was probed inside its zip without extracting the zip (`scripts/probe_df40_zips.py`: ffprobe with `-count_packets`; frames = exact packet count). Per-video records: `$DFD_DATA_ROOT/manifests/df40_probe/<zip>.jsonl`.
 
 **Face reenactment (12 of 12 train zips)**
@@ -111,16 +111,18 @@ Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8
 | tpsm | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 701 / 1105 / 3593 | 6.90 / 16.64 / 53.57 | no: 256x256 face-sized output |
 | wav2lip | 716 | OK | 1280x720 (237), 640x480 (176), 1920x1080 (87), 854x480 (69), 656x480 (52), other (95) | 25.0 (349), 30.0 (344), 24.0 (16), 29.0 (2), other (5) | h264/yuv420p (716) | 92 / 159 / 349 | 5.10 / 6.10 / 6.38 | yes: native frame sizes |
 
-**Face swap (6 of 8 train zips)**
+**Face swap (8 of 8 train zips)**
 
 | zip | videos | CRC (7zz t) | resolution | fps | codec / pix_fmt | frames min / p50 / max | duration s min / p50 / max | full frame? |
 |---|---|---|---|---|---|---|---|---|
+| blendface | 712 | OK | 1280x720 (235), 640x480 (175), 1920x1080 (87), 854x480 (68), 656x480 (52), other (95) | 25.0 (347), 30.0 (342), 24.0 (16), 29.0 (2), other (5) | h264/yuv420p (712) | 292 / 459 / 1496 | 6.92 / 16.60 / 53.56 | yes: native frame sizes |
 | e4s | 718 | OK | 1280x720 (238), 640x480 (174), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 24.0 (718) | h264/yuv420p (718) | 292 / 460 / 1497 | 12.17 / 19.17 / 62.38 | yes: native frame sizes |
 | facedancer | 716 | OK | 1280x720 (235), 640x480 (173), 1920x1080 (89), 854x480 (70), 656x480 (52), other (97) | 25.0 (347), 30.0 (344), 24.0 (18), 60.0 (2), other (5) | h264/yuv420p (716) | 292 / 460 / 1981 | 6.90 / 16.64 / 82.54 | yes: native frame sizes |
 | faceswap | 720 | OK | 1280x720 (238), 640x480 (176), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 25.0 (349), 30.0 (348), 24.0 (16), 29.0 (2), other (5) | h264/yuv444p (720) | 292 / 375 / 861 | 6.90 / 13.80 / 30.04 | yes: native frame sizes |
 | fsgan | 686 | OK | 1280x720 (220), 640x480 (171), 1920x1080 (83), 854x480 (67), 656x480 (51), other (94) | 25.0 (341), 30.0 (322), 24.0 (16), 29.0 (2), other (5) | mpeg4/yuv420p (686) | 292 / 458 / 1496 | 6.90 / 16.65 / 53.56 | yes: native frame sizes |
 | inswap | 883 | OK | 1280x720 (275), 640x480 (226), 1920x1080 (117), 854x480 (89), 656x480 (62), other (114) | 30.0 (434), 25.0 (415), 24.0 (21), 60.0 (6), other (7) | h264/yuv420p (883) | 287 / 457 / 1814 | 5.07 / 16.63 / 72.56 | yes: native frame sizes |
 | mobileswap | 719 | OK | 1280x720 (238), 640x480 (175), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 25.0 (349), 30.0 (347), 24.0 (16), 29.0 (2), other (5) | mpeg4/yuv420p (719) | 292 / 460 / 1496 | 6.90 / 16.63 / 53.56 | yes: native frame sizes |
+| simswap | 989 | OK | 1280x720 (318), 640x480 (256), 1920x1080 (121), 854x480 (97), 656x480 (66), other (131) | 25.0 (476), 30.0 (472), 24.0 (25), 60.0 (7), other (9) | h264/yuv420p (989) | 287 / 457 / 1814 | 5.08 / 16.63 / 72.56 | yes: native frame sizes |
 
 <!-- DF40-PROBE-END -->
 | ohjoonhee/DF40-Fake-Videos/train/facedancer.zip | 1279299860 | 1279299860 | yes | `173eeba2ed31b201…` | 2026-10-18 13:10:27 |
@@ -132,3 +134,11 @@ Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8
 | ohjoonhee/DF40-Fake-Videos/train/mobileswap.zip | 3731975244 | 3731975244 | yes | `330bb9536a5b56ae…` | 2026-10-19 02:25:06 |
 | ohjoonhee/DF40-Fake-Videos/train/blendface.zip | 8280811669 | 8280811669 | yes | `ae4f63b217ef7a3f…` | 2026-10-20 12:36:22 |
 | ohjoonhee/DF40-Fake-Videos/train/simswap.zip | 11179351178 | 11179351178 | yes | `d46f0d3f35f42ed8…` | 2026-10-20 12:49:27 |
+
+## Stage 5 summary: DF40 mirror train/ (completed 2026-10-20 12:49 IST)
+- Expected 44,934,758,927 bytes (20 zips, from the HF listing); downloaded and verified **20 of 20**: size and SHA-256 equal to the HF LFS values (watchdog rows above), and `7zz t` "Everything is Ok" on all 20. The watchdog logged "DONE: all 24 files complete and verified" at 12:49:30 (Stage 3 .004, Stage 4 x3, Stage 5 x20).
+- Videos: **14,622** (face reenactment 12 zips, 8,479; face swap 8 zips, 6,143); ffprobe errors 0. Counts that reports/df40-hf-mirror.md measured on the ASUS match: faceswap 720, oneshot 719. No other expected per-zip counts exist.
+- Full frame or not (tables above): **10 of 12 reenactment zips are 256x256 face-sized output** (dagan, facevid2vid, fomm, hyperreenact, lia, mcnet, mraa, oneshot, pirender, tpsm). sadtalker and wav2lip are full frame (native FF++ resolutions, 5 to 6.4 s clips). **All 8 face-swap zips are full frame** (FF++ resolutions, 25/30 fps).
+- The download was interrupted by Mac sleep (lid closed on battery, 2026-10-18 13:25 to 2026-10-19) and a reboot (2026-10-20 12:17). wav2lip took 33 attempts, each restart beginning from zero. The last two zips (blendface + simswap, 19.46 GB) took 12:27:39 to 12:49:27, a mean of 14.9 MB/s.
+- Mirror licence: **unofficial, no licence shown** (no dataset card or licence tag). DF40's and FF++'s own terms apply and were not checked.
+- Orphaned partial files from interrupted attempts are kept (never deleted, per instructions): 16.0 GB in `raw/genvidbench/.cache/.../*.incomplete` (9.39 GB, old hd_vg .004) and `raw/df40_hf/.cache/.../*.incomplete` (blendface 5.28 + 1.02 GB, wav2lip leftovers). They can be deleted on your OK.
