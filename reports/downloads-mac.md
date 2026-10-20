@@ -91,10 +91,10 @@ No label files exist for 6.7m (reports/genvidbench-pairs.md), so there is no exp
 
 <!-- DF40-PROBE-START -->
 
-### Stage 5 DF40 train/ probe tables (11 of 20 zips probed; MEASURED)
+### Stage 5 DF40 train/ probe tables (18 of 20 zips probed; MEASURED)
 Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8feeb3c) is **unofficial and shows no licence** (no dataset card, no licence tag); DF40's and FaceForensics++'s own terms apply and were not checked. Every video was probed inside its zip without extracting the zip (`scripts/probe_df40_zips.py`: ffprobe with `-count_packets`; frames = exact packet count). Per-video records: `$DFD_DATA_ROOT/manifests/df40_probe/<zip>.jsonl`.
 
-**Face reenactment (10 of 12 train zips)**
+**Face reenactment (12 of 12 train zips)**
 
 | zip | videos | CRC (7zz t) | resolution | fps | codec / pix_fmt | frames min / p50 / max | duration s min / p50 / max | full frame? |
 |---|---|---|---|---|---|---|---|---|
@@ -102,18 +102,25 @@ Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8
 | facevid2vid | 717 | OK | 256x256 (717) | 24.0 (717) | h264/yuv420p (717) | 292 / 459 / 1497 | 12.17 / 19.12 / 62.38 | no: 256x256 face-sized output |
 | fomm | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 702 / 1105 / 3594 | 6.90 / 16.64 / 53.58 | no: 256x256 face-sized output |
 | hyperreenact | 587 | OK | 256x256 (587) | 25.0 (587) | mpeg4/yuv420p (587) | 701 / 1109 / 3593 | 28.04 / 44.36 / 143.72 | no: 256x256 face-sized output |
+| lia | 719 | OK | 256x256 (719) | 25.0 (719) | h264/yuv420p (719) | 292 / 460 / 1497 | 11.68 / 18.40 / 59.88 | no: 256x256 face-sized output |
 | mcnet | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 701 / 1105 / 3593 | 6.90 / 16.64 / 53.57 | no: 256x256 face-sized output |
 | mraa | 719 | OK | 256x256 (719) | 25.0 (719) | h264/yuv420p (719) | 292 / 460 / 1497 | 11.68 / 18.40 / 59.88 | no: 256x256 face-sized output |
 | oneshot | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 702 / 1105 / 3594 | 6.90 / 16.64 / 53.58 | no: 256x256 face-sized output |
 | pirender | 718 | OK | 256x256 (718) | 60.0 (349), 72.0 (346), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (718) | 73 / 1097 / 3594 | 1.22 / 16.61 / 53.58 | no: 256x256 face-sized output |
 | sadtalker | 708 | OK | 1280x720 (232), 640x480 (174), 1920x1080 (87), 854x480 (68), 656x480 (52), other (95) | 25.0 (708) | mpeg4/yuv420p (708) | 125 / 150 / 156 | 5.00 / 6.00 / 6.24 | yes: native frame sizes |
 | tpsm | 719 | OK | 256x256 (719) | 60.0 (349), 72.0 (347), 57.6 (16), 144.0 (2), other (5) | mpeg4/yuv420p (719) | 701 / 1105 / 3593 | 6.90 / 16.64 / 53.57 | no: 256x256 face-sized output |
+| wav2lip | 716 | OK | 1280x720 (237), 640x480 (176), 1920x1080 (87), 854x480 (69), 656x480 (52), other (95) | 25.0 (349), 30.0 (344), 24.0 (16), 29.0 (2), other (5) | h264/yuv420p (716) | 92 / 159 / 349 | 5.10 / 6.10 / 6.38 | yes: native frame sizes |
 
-**Face swap (1 of 8 train zips)**
+**Face swap (6 of 8 train zips)**
 
 | zip | videos | CRC (7zz t) | resolution | fps | codec / pix_fmt | frames min / p50 / max | duration s min / p50 / max | full frame? |
 |---|---|---|---|---|---|---|---|---|
+| e4s | 718 | OK | 1280x720 (238), 640x480 (174), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 24.0 (718) | h264/yuv420p (718) | 292 / 460 / 1497 | 12.17 / 19.17 / 62.38 | yes: native frame sizes |
+| facedancer | 716 | OK | 1280x720 (235), 640x480 (173), 1920x1080 (89), 854x480 (70), 656x480 (52), other (97) | 25.0 (347), 30.0 (344), 24.0 (18), 60.0 (2), other (5) | h264/yuv420p (716) | 292 / 460 / 1981 | 6.90 / 16.64 / 82.54 | yes: native frame sizes |
 | faceswap | 720 | OK | 1280x720 (238), 640x480 (176), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 25.0 (349), 30.0 (348), 24.0 (16), 29.0 (2), other (5) | h264/yuv444p (720) | 292 / 375 / 861 | 6.90 / 13.80 / 30.04 | yes: native frame sizes |
+| fsgan | 686 | OK | 1280x720 (220), 640x480 (171), 1920x1080 (83), 854x480 (67), 656x480 (51), other (94) | 25.0 (341), 30.0 (322), 24.0 (16), 29.0 (2), other (5) | mpeg4/yuv420p (686) | 292 / 458 / 1496 | 6.90 / 16.65 / 53.56 | yes: native frame sizes |
+| inswap | 883 | OK | 1280x720 (275), 640x480 (226), 1920x1080 (117), 854x480 (89), 656x480 (62), other (114) | 30.0 (434), 25.0 (415), 24.0 (21), 60.0 (6), other (7) | h264/yuv420p (883) | 287 / 457 / 1814 | 5.07 / 16.63 / 72.56 | yes: native frame sizes |
+| mobileswap | 719 | OK | 1280x720 (238), 640x480 (175), 1920x1080 (89), 854x480 (70), 656x480 (52), other (95) | 25.0 (349), 30.0 (347), 24.0 (16), 29.0 (2), other (5) | mpeg4/yuv420p (719) | 292 / 460 / 1496 | 6.90 / 16.63 / 53.56 | yes: native frame sizes |
 
 <!-- DF40-PROBE-END -->
 | ohjoonhee/DF40-Fake-Videos/train/facedancer.zip | 1279299860 | 1279299860 | yes | `173eeba2ed31b201…` | 2026-10-18 13:10:27 |
