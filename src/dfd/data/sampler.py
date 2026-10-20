@@ -62,7 +62,15 @@ def uniform_indices(n: int, k: int = N_FRAMES) -> np.ndarray:
     return np.linspace(0, n - 1, k, dtype=int)
 
 
-def resize224(rgb: np.ndarray) -> np.ndarray:
+def resize224(rgb: np.ndarray, pre_short_side: int | None = None) -> np.ndarray:
+    """r1: PIL bicubic stretch to 224x224. pre_short_side (variant N1/N2 only, NOT recipe r1): first scale the frame
+    so its short side equals that value with an area filter (cv2.INTER_AREA), keeping the aspect ratio."""
+    if pre_short_side:
+        import cv2
+        h, w = rgb.shape[:2]
+        k = pre_short_side / min(h, w)
+        if k != 1.0:
+            rgb = cv2.resize(rgb, (max(1, round(w * k)), max(1, round(h * k))), interpolation=cv2.INTER_AREA)
     return np.asarray(Image.fromarray(rgb).resize((SIDE, SIDE), Image.BICUBIC), dtype=np.uint8)
 
 
@@ -115,7 +123,7 @@ def sample_ffmpeg(path, meta: dict, n_total: int):
     return want, frames, ts
 
 
-def sample_video(path: str | Path, backend: str = "pyav") -> dict:
+def sample_video(path: str | Path, backend: str = "pyav", pre_short_side: int | None = None) -> dict:
     """-> {"pixels": (8,224,224,3) uint8, "frame_indices", "frame_timestamps", metadata..., "timing": {...}}"""
     t0 = time.perf_counter()
     meta = probe(path)
@@ -127,7 +135,7 @@ def sample_video(path: str | Path, backend: str = "pyav") -> dict:
         n_total = n_guess
         idx, frames, ts = sample_ffmpeg(path, meta, n_total)
     t2 = time.perf_counter()
-    pixels = np.stack([resize224(f) for f in frames])
+    pixels = np.stack([resize224(f, pre_short_side) for f in frames])
     t3 = time.perf_counter()
     assert pixels.shape == (N_FRAMES, SIDE, SIDE, 3) and pixels.dtype == np.uint8
     return {**meta, "n_decoded": n_total, "pixels": pixels, "frame_indices": [int(i) for i in idx],

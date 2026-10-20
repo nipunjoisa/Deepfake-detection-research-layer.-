@@ -1,4 +1,4 @@
-# Session state (MacBook; Prompt 12 + overrides, then Prompt 15)
+# Session state (MacBook; Prompt 12 + overrides, Prompt 15, Prompt 13)
 
 A new session must read this file first and continue from **Next**.
 
@@ -16,10 +16,10 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Nothing.
+- Prompt 13 (m9 shortcut anatomy): N0 and N1 embedded and probed; N2 build running (re-encode CRF 23 / medium); then N2 embed + probes, then m9 report.
 
 ## Next
-- Prompt 13 (not yet pasted). scratch/extract/s1 (5.9 GB S1 raw extract) is kept for Prompt 13 Step E.
+- Finish Prompt 13: N2 embeddings + probes (scripts/embed_pixels.py, scripts/probe_s1.py --variant N2 --manifest manifests/s1_N2.parquet), write reports/m9-shortcut-anatomy.md, delete scratch/extract/s1_reenc after N2 is verified.
 
 ## Blockers
 - RESOLVED 2026-10-20 12:17: the Mac rebooted; on AC, lid open. Between 2026-10-18 13:25 and 2026-10-19 02:25 the watchdog finished wav2lip (attempt 33 after sleep restarts), inswap, fsgan, mobileswap; blendface was then interrupted. The watchdog was not running after the reboot; restarted at 12:27:38 (PID 1506, nohup caffeinate) per the overrides.
@@ -41,6 +41,10 @@ A new session must read this file first and continue from **Next**.
 - D9 (12:46): Step 5 workers 0/2/4/6 only (the overrides' cap of 6 beats Prompt 12's list that includes 8).
 
 - D10 (2026-10-20): long-clip tail for the full set is estimated by scaling the S1 random sample, not by the bytes-duration fit (which underestimates the tail).
+- D11 (2026-10-20 13:20): Prompt 13 says "do NOT ratify R-1", but Prompt 15, given later and run first, ratified it as r1/N0. The later ruling stands; it does not affect Prompt 13 (N0 = the r1 pixel master either way).
+- D12 (13:50): N2 runs on all 2,800 videos: the 60-video trial extrapolates to about 8,540 re-encode worker-seconds, about 24 min wall with 6 workers, well under the 2 h limit. The S1 raw extract kept from Prompt 12 is used (no re-extraction needed).
+- D13 (13:45): Step D as specified (height x aspect x fps x duration bins) keeps only 20 videos (Pika/Vript); reported honestly. A supplementary D' matched on height x aspect only (the fields visible per frame) is reported alongside, clearly labelled.
+- D14 (13:40): probes: logistic regression, C chosen by inner 3-fold stratified CV from {1e-3,1e-2,1e-1,1} on AUC; Step C metadata classifiers use logistic regression C=0.1, evaluated on the same leave-one-generator-out folds as B(i) (strict) and on random stratified 5-fold. Seed 0 throughout.
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.
