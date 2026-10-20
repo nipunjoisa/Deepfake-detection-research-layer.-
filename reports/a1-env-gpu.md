@@ -6,6 +6,8 @@ Date: 2026-10-16. Machine: ASUS laptop (Windows 11), GTX 1660 Ti Max-Q. **All be
 
 > **Update (A3, 2026-10-20):** eports/a3-wrapper-bench.md re-runs the fp32 rows below with the contiguous-attention wrapper (src/dfd/models/clip_backbone.py). Training steps are about 1.8 to 2.1 times faster at 1 to 2 clips (fp32, no checkpointing: 0.54 to 0.30 s at 1 clip, 14.9 to 26.6 images/s), about 1.1 times at 4 clips, equal at 16 clips with checkpointing; the batch-8 checkpointing anomaly disappears (11.8 to 3.2 s). Largest batch with a 0.5 GB margin is unchanged: 4 clips without checkpointing, 16 clips (the largest tested) with it. The fp32 numbers in this report are the stock open_clip attention path.
 
+> **Update (2026-10-20): wrapper adopted as default on CUDA after tests.** dfd.models.build_backbone (contiguous attention) is now what scripts/bench_asus.py builds by default (--attn stock keeps plain open_clip for comparisons). PyAV v 18.1.0 (27.6 MB wheel; 19.x needs Python 3.12) was installed in the venv and added to pyproject.toml (v>=17). Full pytest tests: 26 passed, 0 failed (65 s for the wrapper tests plus the sampler tests). The fp32 benchmark rows below are the stock path; wrapper numbers are in eports/a3-wrapper-bench.md. Versions now: Python 3.11.5, torch 2.6.0+cu124, open_clip_torch 3.3.0, av 18.1.0, pytest 9.1.1.
+
 ## 1. Environment (MEASURED)
 | Item | Value |
 |---|---|

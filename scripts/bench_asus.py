@@ -75,13 +75,14 @@ def build_cache(celeb_root: Path) -> None:
 
 
 # ---------------------------------------------------------------- gpu
-def build_model(attn: str = "stock"):
-    """Vision tower via dfd.models.clip_backbone. attn='stock': open_clip MHA; 'contiguous': ContiguousMHA wrapper."""
+def build_model(attn: str = "contiguous"):
+    """Vision tower via dfd.models.build_backbone. Default attn='contiguous' (ContiguousMHA wrapper, adopted on CUDA after tests);
+    attn='stock' builds plain open_clip attention for comparisons."""
     import torch
 
-    from dfd.models.clip_backbone import build_visual, set_layernorm_trainable
+    from dfd.models import build_backbone, set_layernorm_trainable
 
-    visual = build_visual(contiguous_attn=(attn == "contiguous"), cache_dir=str(data_root() / "scratch" / "hf_cache"))
+    visual = build_backbone(contiguous_attn=(attn == "contiguous"), cache_dir=str(data_root() / "scratch" / "hf_cache"))
     total_visual = sum(p.numel() for p in visual.parameters())
     n_ln = set_layernorm_trainable(visual)
     head = torch.nn.Linear(512, 2)
@@ -172,7 +173,7 @@ def run_config(visual, head, batch: int, checkpointing: bool, precision: str, ba
     return res
 
 
-def gpu_one(precision: str, ckpt: bool, batch: int, attn: str = "stock") -> None:
+def gpu_one(precision: str, ckpt: bool, batch: int, attn: str = "contiguous") -> None:
     """One configuration in this (fresh) process; prints a single JSON line."""
     import torch
 
@@ -195,7 +196,7 @@ def gpu_one(precision: str, ckpt: bool, batch: int, attn: str = "stock") -> None
     print("RESULT " + json.dumps(r), flush=True)
 
 
-def gpu_bench(attn: str = "stock", precisions: tuple = ("fp16", "fp32"), tag: str = "") -> None:
+def gpu_bench(attn: str = "contiguous", precisions: tuple = ("fp16", "fp32"), tag: str = "") -> None:
     """Sweep: every configuration runs in its own process, so an over-subscribed run cannot slow the next one."""
     import subprocess
     import sys
@@ -307,7 +308,7 @@ if __name__ == "__main__":
     ap.add_argument("--precision", default="fp16")
     ap.add_argument("--batch", type=int, default=1)
     ap.add_argument("--ckpt", action="store_true")
-    ap.add_argument("--attn", default="stock", choices=["stock", "contiguous"])
+    ap.add_argument("--attn", default="contiguous", choices=["stock", "contiguous"], help="contiguous = wrapper (default); stock = plain open_clip, for comparisons")
     ap.add_argument("--precisions", default="fp16,fp32")
     ap.add_argument("--tag", default="")
     ap.add_argument("--celeb-root", default=r"C:\Users\nipun\Desktop\Nipun\projects\Deepfake detection project\Celeb-DF-v2")
