@@ -9,6 +9,11 @@ checkpoints and state_dicts are interchangeable with stock open_clip.
 
 Mathematically identical to `nn.MultiheadAttention` self-attention without dropout, mask-free (the vision tower
 uses no attention mask). Differences are floating-point reordering only (see tests/test_clip_backbone.py).
+
+DEFAULT (ruling 2026-10-20, Prompt 15): `build_visual()` / `dfd.models.build_backbone()` returns the contiguous-attention
+backbone. Pass `contiguous_attn=False` to get stock open_clip for comparisons. The MacBook (MPS) uses it now
+(reports/m3-attn-layout.md). The ASUS adopts it only after its own CUDA equivalence and speed tests
+(tests/test_clip_backbone.py on CUDA, plus the a2 benchmark with this module instead of the scratch script).
 """
 from __future__ import annotations
 

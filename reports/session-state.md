@@ -1,8 +1,9 @@
-# Session state (MacBook, Prompt 12 + overrides)
+# Session state (MacBook; Prompt 12 + overrides, then Prompt 15)
 
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-20 13:05 Prompt 15 done: (1) R-1 RATIFIED as recipe r1 / baseline N0 (docs/corrections.md, configs/extraction.yaml); (2) contiguous attention is the default backbone (`dfd.models.build_backbone`, flag `contiguous_attn=False` for stock), 7/7 wrapper tests pass; the ASUS adopts it after its own CUDA tests; (3) 16 orphaned .incomplete partials deleted (14,945,170,746 B, 13.91 GiB freed; list in $DFD_DATA_ROOT/logs/partials_deleted_2026-10-20.txt); the earlier "16.0 GB" figure included a then-active blendface file; all archives untouched; (4) DF40 full-frame facts + open item (sadtalker/wav2lip real side) in corrections.md; (5) reports/m10-long-clips.md (seek decoder not worth building now).
 - 2026-10-20 12:50 Step 7: all Prompt 12 steps complete. Downloads 100% (watchdog DONE 12:49:30, 24/24 verified); DF40 probe 20/20 zips (14,622 videos, CRC OK, 0 errors); pytest 26 passed. Final summary given in the session.
 - 2026-10-20 12:29 DF40 probe of facedancer, lia, e4s, wav2lip, inswap, fsgan, mobileswap (all CRC OK, 0 probe errors); tables refreshed (18 of 20 zips).
 - 13:00 DF40 face-swap sampler test done (m5 updated); DF40 probe tables for 11 zips written into downloads-mac.md.
@@ -18,7 +19,7 @@ A new session must read this file first and continue from **Next**.
 - Nothing.
 
 ## Next
-- Prompt 12 is complete. Open items for your ruling: recipe note R-1 (corrections.md), the contiguous attention as the default backbone (m3), deleting 16.0 GB of orphaned .incomplete partials and the 5.9 GB S1 raw extract (scratch/extract/s1), a seek-based decoder for long real clips (m5), and duration/fps/resolution normalisation given m8.
+- Prompt 13 (not yet pasted). scratch/extract/s1 (5.9 GB S1 raw extract) is kept for Prompt 13 Step E.
 
 ## Blockers
 - RESOLVED 2026-10-20 12:17: the Mac rebooted; on AC, lid open. Between 2026-10-18 13:25 and 2026-10-19 02:25 the watchdog finished wav2lip (attempt 33 after sleep restarts), inswap, fsgan, mobileswap; blendface was then interrupted. The watchdog was not running after the reboot; restarted at 12:27:38 (PID 1506, nohup caffeinate) per the overrides.
@@ -38,6 +39,8 @@ A new session must read this file first and continue from **Next**.
 - D8 (12:50): the in-zip ffprobe tool is now scripts/probe_df40_zips.py (repo), outputs in $DFD_DATA_ROOT/manifests/df40_probe/.
 
 - D9 (12:46): Step 5 workers 0/2/4/6 only (the overrides' cap of 6 beats Prompt 12's list that includes 8).
+
+- D10 (2026-10-20): long-clip tail for the full set is estimated by scaling the S1 random sample, not by the bytes-duration fit (which underestimates the tail).
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.

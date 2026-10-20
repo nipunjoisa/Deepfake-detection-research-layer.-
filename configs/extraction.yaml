@@ -3,3 +3,8 @@ recipe_version: r1   # must change whenever the extraction recipe changes (frame
 frames_per_video: 8
 resolution: 224
 sampling: uniform
+# recipe r1 = baseline N0, RATIFIED 2026-10-20 (docs/corrections.md R-1). Frozen: changes => recipe r2, r1 outputs never overwritten.
+resize: stretch              # whole frame to 224x224; no letterbox, no crop
+resize_kernel: pil_bicubic_stretch   # PIL Image.BICUBIC (antialiased on downscale), uint8 RGB
+index_rule: linspace_floor_decoded   # np.linspace(0, N-1, 8, dtype=int), N = decoded frame count; sequential decode
+timestamps: pts_minus_video_stream_start_sec
