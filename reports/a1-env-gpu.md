@@ -4,6 +4,8 @@ Date: 2026-10-16. Machine: ASUS laptop (Windows 11), GTX 1660 Ti Max-Q. **All be
 
 > **Update (A2, 2026-10-16):** eports/a2-fp16-diagnosis.md finds that the fp16 slowdown is not a power or thermal limit (fp16 ran unthrottled at 1,830 MHz), that fp16 GEMM runs at only about 0.55 TFLOPS (library path, root cause unknown), and that open_clip's attention runs the QKV projection as 197 tiny batched GEMMs outside the eval fast path, which inflates the training steps measured below (fp32 batch 1 would be 0.30 s instead of 0.50 s with a contiguous layout). The remark below that the GPU is 'power-capped by Max-Q' was my inference, not a measurement of the cause.
 
+> **Update (A3, 2026-10-20):** eports/a3-wrapper-bench.md re-runs the fp32 rows below with the contiguous-attention wrapper (src/dfd/models/clip_backbone.py). Training steps are about 1.8 to 2.1 times faster at 1 to 2 clips (fp32, no checkpointing: 0.54 to 0.30 s at 1 clip, 14.9 to 26.6 images/s), about 1.1 times at 4 clips, equal at 16 clips with checkpointing; the batch-8 checkpointing anomaly disappears (11.8 to 3.2 s). Largest batch with a 0.5 GB margin is unchanged: 4 clips without checkpointing, 16 clips (the largest tested) with it. The fp32 numbers in this report are the stock open_clip attention path.
+
 ## 1. Environment (MEASURED)
 | Item | Value |
 |---|---|

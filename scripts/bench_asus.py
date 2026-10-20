@@ -75,31 +75,18 @@ def build_cache(celeb_root: Path) -> None:
 
 
 # ---------------------------------------------------------------- gpu
-def build_model():
-    import open_clip
+def build_model(attn: str = "stock"):
+    """Vision tower via dfd.models.clip_backbone. attn='stock': open_clip MHA; 'contiguous': ContiguousMHA wrapper."""
     import torch
 
-    model, _, _ = open_clip.create_model_and_transforms(
-        "ViT-B-16-quickgelu", pretrained="openai", cache_dir=str(data_root() / "scratch" / "hf_cache")
-    )
-    total_full = sum(p.numel() for p in model.parameters())
-    visual = model.visual
-    del model
-    visual.requires_grad_(False)
-    for m in visual.modules():
-        if isinstance(m, torch.nn.LayerNorm):
-            m.requires_grad_(True)
+    from dfd.models.clip_backbone import build_visual, set_layernorm_trainable
+
+    visual = build_visual(contiguous_attn=(attn == "contiguous"), cache_dir=str(data_root() / "scratch" / "hf_cache"))
+    total_visual = sum(p.numel() for p in visual.parameters())
+    n_ln = set_layernorm_trainable(visual)
     head = torch.nn.Linear(512, 2)
-    n_ln = sum(p.numel() for p in visual.parameters() if p.requires_grad)
-    n_visual = sum(p.numel() for p in visual.parameters())
-    counts = {
-        "full_clip_params": total_full,
-        "visual_params": n_visual,
-        "layernorm_trainable": n_ln,
-        "head_trainable": sum(p.numel() for p in head.parameters()),
-        "trainable_total": n_ln + sum(p.numel() for p in head.parameters()),
-        "total_trained_model": n_visual + sum(p.numel() for p in head.parameters()),
-    }
+    n_head = sum(p.numel() for p in head.parameters())
+    counts = {"attn": attn, "visual_params": total_visual, "layernorm_trainable": n_ln, "head_trainable": n_head, "trainable_total": n_ln + n_head}
     return visual, head, counts
 
 
@@ -185,19 +172,20 @@ def run_config(visual, head, batch: int, checkpointing: bool, precision: str, ba
     return res
 
 
-def gpu_one(precision: str, ckpt: bool, batch: int) -> None:
+def gpu_one(precision: str, ckpt: bool, batch: int, attn: str = "stock") -> None:
     """One configuration in this (fresh) process; prints a single JSON line."""
     import torch
 
     free0, total0 = torch.cuda.mem_get_info()
-    visual, head, counts = build_model()
+    visual, head, counts = build_model(attn)
     visual.to("cuda")
     head.to("cuda")
     baseline = (total0 - free0) / 2**20
-    base = {"precision": precision, "batch_clips": batch, "images_per_step": batch * FRAMES, "grad_checkpointing": ckpt, "baseline_used_MiB": round(baseline, 1)}
+    base = {"attn": attn, "precision": precision, "batch_clips": batch, "images_per_step": batch * FRAMES, "grad_checkpointing": ckpt, "baseline_used_MiB": round(baseline, 1)}
     try:
         r = run_config(visual, head, batch, ckpt, precision, baseline, total0 / 2**20)
         r["baseline_used_MiB"] = round(baseline, 1)
+        r["attn"] = attn
     except Aborted as e:
         r = {**base, "ABORTED": e.reason, **e.info}
     except Exception as e:  # noqa: BLE001
@@ -207,16 +195,16 @@ def gpu_one(precision: str, ckpt: bool, batch: int) -> None:
     print("RESULT " + json.dumps(r), flush=True)
 
 
-def gpu_bench() -> None:
+def gpu_bench(attn: str = "stock", precisions: tuple = ("fp16", "fp32"), tag: str = "") -> None:
     """Sweep: every configuration runs in its own process, so an over-subscribed run cannot slow the next one."""
     import subprocess
     import sys
 
     results = []
-    for precision in ("fp16", "fp32"):
+    for precision in precisions:
         for ckpt in (False, True):
             for batch in (1, 2, 4, 8, 16):
-                cmd = [sys.executable, "-u", str(Path(__file__).resolve()), "gpu-one", "--precision", precision, "--batch", str(batch)] + (["--ckpt"] if ckpt else [])
+                cmd = [sys.executable, "-u", str(Path(__file__).resolve()), "gpu-one", "--precision", precision, "--batch", str(batch), "--attn", attn] + (["--ckpt"] if ckpt else [])
                 out = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "HF_HUB_DISABLE_SYMLINKS_WARNING": "1"})
                 line = [ln for ln in out.stdout.splitlines() if ln.startswith("RESULT ")]
                 if not line:
@@ -224,10 +212,10 @@ def gpu_bench() -> None:
                 r = json.loads(line[0][7:])
                 print(json.dumps(r), flush=True)
                 results.append(r)
-                (bench_dir() / "gpu_results_partial.json").write_text(json.dumps(results, indent=1))
+                (bench_dir() / f"gpu_results_partial{tag}.json").write_text(json.dumps(results, indent=1))
                 if r.get("ABORTED") or r.get("OOM"):
                     break  # stop this sweep at the first failure
-    (bench_dir() / "gpu_results.json").write_text(json.dumps({"results": results}, indent=1))
+    (bench_dir() / f"gpu_results{tag}.json").write_text(json.dumps({"results": results}, indent=1))
 
 # ---------------------------------------------------------------- cpu
 class ClipCache:
@@ -319,13 +307,16 @@ if __name__ == "__main__":
     ap.add_argument("--precision", default="fp16")
     ap.add_argument("--batch", type=int, default=1)
     ap.add_argument("--ckpt", action="store_true")
+    ap.add_argument("--attn", default="stock", choices=["stock", "contiguous"])
+    ap.add_argument("--precisions", default="fp16,fp32")
+    ap.add_argument("--tag", default="")
     ap.add_argument("--celeb-root", default=r"C:\Users\nipun\Desktop\Nipun\projects\Deepfake detection project\Celeb-DF-v2")
     a = ap.parse_args()
     if a.what == "cache":
         build_cache(Path(a.celeb_root))
     elif a.what == "gpu":
-        gpu_bench()
+        gpu_bench(a.attn, tuple(a.precisions.split(",")), a.tag)
     elif a.what == "gpu-one":
-        gpu_one(a.precision, a.ckpt, a.batch)
+        gpu_one(a.precision, a.ckpt, a.batch, a.attn)
     else:
         cpu_bench()
