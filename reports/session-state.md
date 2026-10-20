@@ -3,6 +3,7 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-20 12:50 Step 7: all Prompt 12 steps complete. Downloads 100% (watchdog DONE 12:49:30, 24/24 verified); DF40 probe 20/20 zips (14,622 videos, CRC OK, 0 errors); pytest 26 passed. Final summary given in the session.
 - 2026-10-20 12:29 DF40 probe of facedancer, lia, e4s, wav2lip, inswap, fsgan, mobileswap (all CRC OK, 0 probe errors); tables refreshed (18 of 20 zips).
 - 13:00 DF40 face-swap sampler test done (m5 updated); DF40 probe tables for 11 zips written into downloads-mac.md.
 - 12:57 Step 6 done: reports/m8-audit-s1.md. Metadata-only probe AUC 0.98-1.00 on every split (logreg); single features fps/height/duration AUC >= 0.98; motion proxy at native fps is fps-confounded (pooled AUC 0.653).
@@ -14,10 +15,10 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- DF40 probe tables for the remaining 9 zips as they arrive (scripts/probe_df40_zips.py, then scripts/df40_probe_tables.py), then the final summary (Step 7).
+- Nothing.
 
 ## Next
-- When blendface and simswap are verified: probe them, refresh the tables, write the final summary (Step 7).
+- Prompt 12 is complete. Open items for your ruling: recipe note R-1 (corrections.md), the contiguous attention as the default backbone (m3), deleting 16.0 GB of orphaned .incomplete partials and the 5.9 GB S1 raw extract (scratch/extract/s1), a seek-based decoder for long real clips (m5), and duration/fps/resolution normalisation given m8.
 
 ## Blockers
 - RESOLVED 2026-10-20 12:17: the Mac rebooted; on AC, lid open. Between 2026-10-18 13:25 and 2026-10-19 02:25 the watchdog finished wav2lip (attempt 33 after sleep restarts), inswap, fsgan, mobileswap; blendface was then interrupted. The watchdog was not running after the reboot; restarted at 12:27:38 (PID 1506, nohup caffeinate) per the overrides.
@@ -38,7 +39,8 @@ A new session must read this file first and continue from **Next**.
 
 - D9 (12:46): Step 5 workers 0/2/4/6 only (the overrides' cap of 6 beats Prompt 12's list that includes 8).
 
-## Download progress (watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
+## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
+- 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.
 - 2026-10-20 12:29 Stage 5: 18 of 20 verified; blendface downloading (restarted from zero), simswap queued (about 19.5 GB left). On AC, lid open. Free 559 GiB.
 - 15:07 Stage 5: 14 of 20 verified (+ facedancer, lia, e4s); wav2lip restarting after sleep; remaining wav2lip, inswap, fsgan, mobileswap, blendface, simswap (about 33.3 GB). On BATTERY. Free 576 GiB.
 - 13:00 Stage 5: 11 of 20 verified (mraa, facevid2vid, sadtalker, fomm, oneshot, tpsm, mcnet, hyperreenact, dagan, pirender, faceswap); facedancer downloading; 9 remaining (about 37.9 GB, roughly 1.3 h at about 8 MB/s). Stages 3-4 100% verified. Free 580 GiB.
