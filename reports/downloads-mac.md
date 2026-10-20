@@ -131,3 +131,4 @@ Mirror `ohjoonhee/DF40-Fake-Videos` (revision 0f9e21e80fec2f8ef78cc105569b1f39b8
 | ohjoonhee/DF40-Fake-Videos/train/fsgan.zip | 3544516110 | 3544516110 | yes | `d62b13a0068c4cc6…` | 2026-10-19 02:14:15 |
 | ohjoonhee/DF40-Fake-Videos/train/mobileswap.zip | 3731975244 | 3731975244 | yes | `330bb9536a5b56ae…` | 2026-10-19 02:25:06 |
 | ohjoonhee/DF40-Fake-Videos/train/blendface.zip | 8280811669 | 8280811669 | yes | `ae4f63b217ef7a3f…` | 2026-10-20 12:36:22 |
+| ohjoonhee/DF40-Fake-Videos/train/simswap.zip | 11179351178 | 11179351178 | yes | `d46f0d3f35f42ed8…` | 2026-10-20 12:49:27 |
