@@ -23,7 +23,7 @@ A new session must read this file first and continue from **Next**.
 - Prompt 16 Steps A-F (dry run, full GenVidBench build, merge + validation, splits, DF40 build, m11 report).
 
 ## Blockers
-- 2026-10-20 15:40: Mac on battery; heavy_guard blocks the dry run (it re-checks every 60 s). Light work done meanwhile: split script + tests.
+- 2026-10-20 19:11: Mac on battery; heavy_guard blocks the dry run (it re-checks every 60 s). Light work done meanwhile: split script + tests.
 - RESOLVED 2026-10-20 12:17: the Mac rebooted; on AC, lid open. Between 2026-10-18 13:25 and 2026-10-19 02:25 the watchdog finished wav2lip (attempt 33 after sleep restarts), inswap, fsgan, mobileswap; blendface was then interrupted. The watchdog was not running after the reboot; restarted at 12:27:38 (PID 1506, nohup caffeinate) per the overrides.
 - 13:21-15:07 (and possibly ongoing): AC unplugged at about 13:21, lid closed at 13:25 (pmset: 'Clamshell Sleep' on battery). The Mac slept; the watchdog detected gaps of 4,774 s and 1,234 s and restarted wav2lip.zip from zero (attempts 19, 20). Downloads cannot progress while the lid is closed. Needs: AC power and lid open.
 
@@ -47,8 +47,8 @@ A new session must read this file first and continue from **Next**.
 - D12 (13:50): N2 runs on all 2,800 videos: the 60-video trial extrapolates to about 8,540 re-encode worker-seconds, about 24 min wall with 6 workers, well under the 2 h limit. The S1 raw extract kept from Prompt 12 is used (no re-extraction needed).
 - D13 (13:45): Step D as specified (height x aspect x fps x duration bins) keeps only 20 videos (Pika/Vript); reported honestly. A supplementary D' matched on height x aspect only (the fields visible per frame) is reported alongside, clearly labelled.
 - D14 (13:40): probes: logistic regression, C chosen by inner 3-fold stratified CV from {1e-3,1e-2,1e-1,1} on AUC; Step C metadata classifiers use logistic regression C=0.1, evaluated on the same leave-one-generator-out folds as B(i) (strict) and on random stratified 5-fold. Seed 0 throughout.
-- D15 (15:35): Vript reals are grouped by YouTube source video (scene clips `<YouTubeID>-Scene-NNN` cut from one video stay in the same split), not split randomly per clip as the prompt allows: random assignment would leak near-duplicate scenes of one source video across train/test. Pair1 fakes are grouped by VidProM prompt UUID, Pair2 by pair_id; each pool assigned 80/10/10 by cumulative count, seed 20261020 (+0/+1/+2 per pool).
-- D16 (15:30): build chunking: RAR members in archive order, chunks <= 12 GB or 4,000 videos, the next chunk extracted while the current one is sampled (<= 2 chunks in scratch, under the 60 GB cap); zip/tar.gz extracted whole (largest 11.2 GB). Per-video timeout 900 s. The 2,800 S1 videos are re-verified and reused, not rebuilt (r1 frozen).
+- D15 (19:10): Vript reals are grouped by YouTube source video (scene clips `<YouTubeID>-Scene-NNN` cut from one video stay in the same split), not split randomly per clip as the prompt allows: random assignment would leak near-duplicate scenes of one source video across train/test. Pair1 fakes are grouped by VidProM prompt UUID, Pair2 by pair_id; each pool assigned 80/10/10 by cumulative count, seed 20261020 (+0/+1/+2 per pool).
+- D16 (19:10): build chunking: RAR members in archive order, chunks <= 12 GB or 4,000 videos, the next chunk extracted while the current one is sampled (<= 2 chunks in scratch, under the 60 GB cap); zip/tar.gz extracted whole (largest 11.2 GB). Per-video timeout 900 s. The 2,800 S1 videos are re-verified and reused, not rebuilt (r1 frozen).
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.
