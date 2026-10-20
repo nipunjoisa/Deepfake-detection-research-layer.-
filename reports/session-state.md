@@ -3,6 +3,7 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-20 15:10 Prompt 13 done: reports/m9-shortcut-anatomy.md. Embedding AUC N0/N1/N2 (i) 0.801/0.786/0.792, (ii) 0.822/0.818/0.810, (iii) 0.927/0.919/0.898 vs metadata 0.999-1.000; as-specified matched subset only 20 videos (7 of 8 generators unmatchable on fps x duration); visible-only match D' 1,080 videos, random AUC 0.923/0.914/0.899. N2 = 2,450 s wall on S1. Step E scratch (s1 extract 5.9 GB + re-encodes 5.4 GB) deleted after verification, 11.27 GiB freed.
 - 2026-10-20 13:05 Prompt 15 done: (1) R-1 RATIFIED as recipe r1 / baseline N0 (docs/corrections.md, configs/extraction.yaml); (2) contiguous attention is the default backbone (`dfd.models.build_backbone`, flag `contiguous_attn=False` for stock), 7/7 wrapper tests pass; the ASUS adopts it after its own CUDA tests; (3) 16 orphaned .incomplete partials deleted (14,945,170,746 B, 13.91 GiB freed; list in $DFD_DATA_ROOT/logs/partials_deleted_2026-10-20.txt); the earlier "16.0 GB" figure included a then-active blendface file; all archives untouched; (4) DF40 full-frame facts + open item (sadtalker/wav2lip real side) in corrections.md; (5) reports/m10-long-clips.md (seek decoder not worth building now).
 - 2026-10-20 12:50 Step 7: all Prompt 12 steps complete. Downloads 100% (watchdog DONE 12:49:30, 24/24 verified); DF40 probe 20/20 zips (14,622 videos, CRC OK, 0 errors); pytest 26 passed. Final summary given in the session.
 - 2026-10-20 12:29 DF40 probe of facedancer, lia, e4s, wav2lip, inswap, fsgan, mobileswap (all CRC OK, 0 probe errors); tables refreshed (18 of 20 zips).
@@ -16,10 +17,10 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Prompt 13 (m9 shortcut anatomy): N0 and N1 embedded and probed; N2 build running (re-encode CRF 23 / medium); then N2 embed + probes, then m9 report.
+- Nothing.
 
 ## Next
-- Finish Prompt 13: N2 embeddings + probes (scripts/embed_pixels.py, scripts/probe_s1.py --variant N2 --manifest manifests/s1_N2.parquet), write reports/m9-shortcut-anatomy.md, delete scratch/extract/s1_reenc after N2 is verified.
+- Awaiting the next prompt. Kept: pixels/GenVidBench/{r1,N1,N2} (1.5 GB each), embeddings/s1_{N0,N1,N2}.npy (132 MB). Small sampler-test extracts remain in scratch/extract (ms30, df40_*30, fixture).
 
 ## Blockers
 - RESOLVED 2026-10-20 12:17: the Mac rebooted; on AC, lid open. Between 2026-10-18 13:25 and 2026-10-19 02:25 the watchdog finished wav2lip (attempt 33 after sleep restarts), inswap, fsgan, mobileswap; blendface was then interrupted. The watchdog was not running after the reboot; restarted at 12:27:38 (PID 1506, nohup caffeinate) per the overrides.
