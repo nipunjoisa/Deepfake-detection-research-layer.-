@@ -120,11 +120,15 @@ class ClipDataset(Dataset):
         return decode_pixels(path.read_bytes(), path.suffix.lstrip("."))
 
     def __getitem__(self, i: int) -> dict:
+        return self.get(i, self.epoch)
+
+    def get(self, i: int, epoch: int) -> dict:
+        """Item i as seen in `epoch` (the epoch only changes the live-degradation seed)."""
         r = self.df.iloc[i]
         px = self._load(r.sample_id, r.pixel_path)
         seed, info = 0, {"variant": self.variant, "applied": False}
         if self.train_degrade is not None:
-            seed = make_seed(self.base_seed, self.epoch, sample_int(r.sample_id))
+            seed = make_seed(self.base_seed, int(epoch), sample_int(r.sample_id))
             info.update(variant="train_live", seed=seed)
             if np.random.default_rng([seed, 7]).random() < self.train_degrade.p:
                 px, params = degrade_clip(px, seed, self.train_degrade.cfg)
