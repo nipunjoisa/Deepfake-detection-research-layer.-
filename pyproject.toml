@@ -10,7 +10,13 @@ requires-python = ">=3.10"
 dependencies = [
     "torch",                    # unpinned on purpose: ASUS 2.6.0+cu124, Mac 2.14.1 (see README)
     "open_clip_torch==3.3.0",   # CLIP library, same version on both machines
-    "numpy",\n    "pandas",\n    "pyarrow",\n    "pillow",\n    "pyyaml",\n    "opencv-python-headless",   # ASUS pins 4.11.0.86\n    "av>=17",                   # PyAV video decoding (dfd.data.sampler); ASUS Python 3.11 has av 18.1.0 (19.x needs Python >=3.12)
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pillow",
+    "pyyaml",
+    "opencv-python-headless",   # ASUS pins 4.11.0.86
+    "av>=17",                   # PyAV video decoding (dfd.data.sampler); ASUS Python 3.11 has av 18.1.0 (19.x needs Python >=3.12)
 ]
 
 [project.optional-dependencies]
