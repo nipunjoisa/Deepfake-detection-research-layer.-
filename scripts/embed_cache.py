@@ -11,7 +11,7 @@ Layout ($DFD_DATA_ROOT/embeddings/clip_vitb16_frozen_r1/, not in git):
   shard_NNNNN.npy   float16 (n_videos, 8, 512), rows in sidecar order
   shard_NNNNN.json  {"sample_ids": [...], "sha256": ..., "shape": [...], "dataset": ...}
 A shard is skipped on restart only if the .npy exists, its shape matches and its SHA-256 equals the sidecar's.
-Shard manifest (in git): reports/data/clip_vitb16_frozen_r1_shards.json (shard -> sample_ids, sha256, shape).
+Shard manifest (in git, gzipped JSON): reports/data/clip_vitb16_frozen_r1_shards.json.gz (shard -> sample_ids, sha256, shape).
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from dfd.models import build_backbone  # noqa: E402
 
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
 OUT = ROOT / "embeddings" / "clip_vitb16_frozen_r1"
-REPO_MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "data" / "clip_vitb16_frozen_r1_shards.json"
+REPO_MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "data" / "clip_vitb16_frozen_r1_shards.json.gz"
 SHARD = 2000
 BATCH_VIDEOS = 8
 MEAN = torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1)
@@ -122,7 +122,9 @@ def cmd_manifest():
     total = sum(s["shape"][0] for s in shards.values())
     size = sum((OUT / s["file"]).stat().st_size for s in shards.values())
     REPO_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    REPO_MANIFEST.write_text(json.dumps({"cache_dir": "$DFD_DATA_ROOT/embeddings/clip_vitb16_frozen_r1", "backbone": "dfd.models.build_backbone() "
+    import gzip
+    with gzip.open(REPO_MANIFEST, "wt") as fz:
+        fz.write(json.dumps({"cache_dir": "$DFD_DATA_ROOT/embeddings/clip_vitb16_frozen_r1", "backbone": "dfd.models.build_backbone() "
                                          "ViT-B-16-quickgelu openai, contiguous attention, fp32 MPS, eval", "embedding": "per-frame image embedding, "
                                          "not L2-normalised, float16", "recipe": "r1", "videos": total, "bytes": size, "shards": shards}))
     print("manifest:", len(shards), "shards,", total, "videos,", size, "bytes ->", REPO_MANIFEST)
