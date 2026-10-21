@@ -41,7 +41,7 @@ DEFAULTS = {
     "deterministic": True,
     "machine": None,                     # label for the logs; default = hostname
     "data": {"manifest": "manifests/local_v1_slice.parquet", "split_csv": None, "split_column": "split",
-             "train_splits": ["train"], "eval_splits": ["val", "test"], "recipe": "r1"},
+             "train_splits": ["train"], "eval_splits": ["val", "test"], "recipe": "r1", "max_train": None},  # max_train: overfit/debug subset size
     "degrade": {"p": 0.5, "min_ops": 1},  # live training degradation; p = probability a sample is degraded
     "eval": {"variants": ["clean", "jpeg", "blur", "noise", "resize"], "seed": 20261021, "every": 0, "final": True,
              "max_per_split": None, "batch_clips": 4,
@@ -196,6 +196,8 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
     split_csv = (Path(d["split_csv"]) if Path(str(d["split_csv"])).is_absolute() else Path(__file__).resolve().parents[3] / d["split_csv"]) if d["split_csv"] else None
     all_df = load_manifest(d["manifest"], None, split_csv, d["split_column"], root)
     train_df = all_df[all_df.split.isin(d["train_splits"])].reset_index(drop=True)
+    if d.get("max_train"):
+        train_df = train_df.sample(n=min(int(d["max_train"]), len(train_df)), random_state=cfg["seed"]).reset_index(drop=True)
     eval_df = eval_subset(all_df[all_df.split.isin(d["eval_splits"])].reset_index(drop=True), d["eval_splits"], cfg["eval"]["max_per_split"], cfg["seed"])
 
     model, report = build_classifier(cfg["model"])
