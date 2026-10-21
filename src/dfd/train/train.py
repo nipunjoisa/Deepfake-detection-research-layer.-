@@ -64,7 +64,9 @@ DEFAULTS = {
               "resume": None, "device": "auto",
               "time_budget_s": None,            # with max_steps: auto, total steps are set after `probe_steps` from the measured rate
               "probe_steps": 100, "auto_cap": 100000,
-              "eval_s_estimate": None},          # seconds per periodic evaluation used by the plan (None = measured)
+              "eval_s_estimate": None,           # seconds per periodic evaluation used by the plan (None = measured)
+              # max_seconds: stop after this wall time; pause_every/pause_s: sleep pause_s every pause_every steps (thermal tests)
+              "max_seconds": None, "pause_every": 0, "pause_s": 0},
 }
 
 
@@ -323,6 +325,8 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
     t_wall = time.perf_counter()
     step = start
     while step < (loop_end if auto else max_steps):
+        if t["max_seconds"] and time.perf_counter() - t_wall >= t["max_seconds"]:
+            break
         if auto and step >= int(t.get("probe_steps", 100)):
             secs = step_secs
             if len(secs) < 10 and (run_dir / "log.jsonl").exists():   # resumed past the probe: use the logged step times
@@ -361,7 +365,7 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         losses.append(lv); ips.append(n_img / dt); step_secs.append(dt); vram.append(vram_mib(device))
         log.write(json.dumps({"step": step + 1, "epoch": int(batch["epoch"][0]), "loss": lv, "images_per_s": round(n_img / dt, 2),
                               "step_s": round(dt, 4), "data_wait_s": round(t_wait, 4), "vram_peak_mib": vram[-1],
-                              "lr": {g["name"]: g["lr"] for g in opt.param_groups}, "n_fake": int(y.sum().item()),
+                              "lr": {g["name"]: g["lr"] for g in opt.param_groups}, "n_fake": int(y.sum().item()), "t": round(time.time(), 3),
                               **info}) + "\n")
         log.flush()
         for sid, sd, dg in zip(batch["sample_id"], batch["seed"].tolist(), batch["degradation"]):
@@ -369,6 +373,9 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         slog.flush()
         done = step + 1
         step = done
+        if t["pause_every"] and done % t["pause_every"] == 0:
+            log.write(json.dumps({"event": "pause", "after_step": done, "seconds": t["pause_s"], "t": round(time.time(), 3)}) + "\n"); log.flush()
+            time.sleep(t["pause_s"])
         is_last = (not auto) and done == max_steps
         if ev["every"] and (done % ev["every"] == 0 or is_last) and len(val_df):
             te = time.perf_counter()
