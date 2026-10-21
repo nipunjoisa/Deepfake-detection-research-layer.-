@@ -1,0 +1,24 @@
+{
+ "videos": [
+  "035",
+  "044",
+  "071",
+  "183",
+  "252",
+  "288",
+  "479",
+  "630",
+  "835",
+  "876"
+ ],
+ "pixels_identical_on_resample": true,
+ "pixels_identical_png_roundtrip": true,
+ "embedding_rerun_max_abs_diff_fp32": 0.0,
+ "embedding_rerun_bitwise_equal_fp32": true,
+ "embedding_batch1_vs_batch4_max_abs_diff_fp32": 1.0013580322265625e-05,
+ "stored_fp16_equals_rerun_cast_to_fp16": false,
+ "fp16_storage_max_abs_error": 0.0018763542175292969,
+ "embedding_abs_max_value": 6.3830366134643555,
+ "cpu_vs_device_max_abs_diff_fp32_(3_videos)": 8.404254913330078e-06,
+ "cpu_vs_device_min_cosine": 0.9999998807907104
+}
