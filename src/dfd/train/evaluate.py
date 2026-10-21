@@ -36,8 +36,9 @@ def _summarise(pred: pd.DataFrame, meta: pd.DataFrame) -> dict:
 
 
 def evaluate(model: torch.nn.Module, manifest: pd.DataFrame, root: Path, splits: list[str], variants: list[str],
-             device: torch.device, batch_clips: int = 4, num_workers: int = 0, recipe: str = "r1") -> dict:
-    """-> {split: {variant: {n, n_real, n_fake, auc, balanced_accuracy, recall_by_generator}}}.
+             device: torch.device, batch_clips: int = 4, num_workers: int = 0, recipe: str = "r1", meta_model=None) -> dict:
+    """-> {split: {variant: {n, n_real, n_fake, auc, balanced_accuracy, recall_by_generator}, "metadata_auc": float}}.
+    metadata_auc is the metadata-only reference (dfd.train.metadata_ref) of the split when `meta_model` is given.
 
     'clean' reads the master pixels untouched. Other variants read the fixed degraded copies made once by
     `build_eval_copies`; a sample without a copy for a variant is an error (the copies must exist before evaluating).
@@ -48,6 +49,9 @@ def evaluate(model: torch.nn.Module, manifest: pd.DataFrame, root: Path, splits:
         if sub.empty:
             continue
         result[sp] = {}
+        if meta_model is not None:
+            from dfd.train.metadata_ref import metadata_auc
+            result[sp]["metadata_auc"] = metadata_auc(meta_model, sub)
         for v in variants:
             if v != "clean":
                 missing = [s for s in sub.sample_id if not variant_path(Path(root), recipe, v, s).exists()]

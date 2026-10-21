@@ -92,12 +92,40 @@ def load_manifest(manifest: str | Path | pd.DataFrame, splits: list[str] | None 
             p = root / p
         df = pd.read_parquet(p)
     if split_csv is not None:
-        sp = pd.read_csv(split_csv, usecols=["sample_id", split_column]).rename(columns={split_column: "split"})
+        sp = pd.read_csv(split_csv)
+        if "sample_id" not in sp.columns and "video_id" in sp.columns:   # split files keyed by video_id (= manifest sample_id)
+            sp = sp.rename(columns={"video_id": "sample_id"})
+        sp = sp[["sample_id", split_column]].rename(columns={split_column: "split"})
         df = df.drop(columns=["split"], errors="ignore").merge(sp, on="sample_id", how="inner")
     df = df[df.label.notna() & df.pixel_path.notna()]
     if splits is not None:
         df = df[df.split.isin(splits)]
     return df.reset_index(drop=True)
+
+
+def filter_rows(df: pd.DataFrame, root: Path | None = None, exclusions: str | Path | None = None, drop_eval_only: bool = True,
+                drop_blank: bool = False) -> tuple[pd.DataFrame, dict]:
+    """Remove rows that must not be used. eval_only rows (6.7m, DF40 face-sized clips) and rows listed in an exclusions CSV
+    (column sample_id; reports/data/exclusions.csv) are always removed when asked; videos with any constant frame
+    (n_constant_frames > 0) only when drop_blank (training only: they stay in evaluation). Returns (df, counts)."""
+    n0, counts = len(df), {}
+    if drop_eval_only and "eval_only" in df.columns:
+        m = df.eval_only.fillna(False).astype(bool)
+        counts["eval_only"] = int(m.sum()); df = df[~m]
+    if exclusions:
+        p = Path(exclusions)
+        if not p.is_absolute() and not p.exists() and root is not None:
+            p = Path(root) / p
+        if not p.exists():
+            p = Path(__file__).resolve().parents[3] / str(exclusions)
+        ex = set(pd.read_csv(p, usecols=["sample_id"]).sample_id)
+        m = df.sample_id.isin(ex)
+        counts["excluded"] = int(m.sum()); df = df[~m]
+    if drop_blank and "n_constant_frames" in df.columns:
+        m = df.n_constant_frames.fillna(0) > 0
+        counts["blank_frame"] = int(m.sum()); df = df[~m]
+    counts["kept"], counts["input"] = len(df), n0
+    return df.reset_index(drop=True), counts
 
 
 class ClipDataset(Dataset):
