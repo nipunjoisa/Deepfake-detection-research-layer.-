@@ -75,12 +75,17 @@ def predict(model, paths, device, batch=8, workers=6):
     return np.concatenate(out) if out else np.zeros(0)
 
 
+DRY = 0
+
+
 def cached(run_dir, model, device, name, df, path_col="path"):
-    p = run_dir / "preds" / f"{name}.parquet"
+    if DRY:
+        df = df.sample(n=min(DRY, len(df)), random_state=SEED) if len(df) > DRY else df
+    p = run_dir / ("preds_dry" if DRY else "preds") / f"{name}.parquet"
     if p.exists():
         c = pd.read_parquet(p)
         if set(df.sample_id) <= set(c.sample_id):
-            return c.set_index("sample_id").loc[df.sample_id].reset_index()
+            return c[c.sample_id.isin(df.sample_id)].reset_index(drop=True)
     t0 = time.time()
     logit = predict(model, df[path_col], device)
     c = pd.DataFrame({"sample_id": df.sample_id.values, "label": (df.label == "fake").astype(int).values, "logit": logit})
@@ -129,7 +134,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True); ap.add_argument("--split", required=True); ap.add_argument("--gen", required=True)
     ap.add_argument("--real", required=True); ap.add_argument("--n2set", required=True)
+    ap.add_argument("--dry", type=int, default=0, help="debug: N videos per set, cache/results in preds_dry/, eval_p20_dry.json")
     a = ap.parse_args()
+    global DRY
+    DRY = a.dry
     device = torch.device("mps")
     run_dir = ROOT / "runs" / a.run
     model, best_step = load_model(run_dir, device)
@@ -151,11 +159,11 @@ def main():
     iid_test = m[m.split_iid == "test"]
     p_iid = add("a_iid_test", iid_test, "iid_test")
     seen = m[m.role == "test_seen"]
-    R["b_test_seen"] = summary(p_iid.set_index("sample_id").loc[seen.sample_id].reset_index(), seen)
+    R["b_test_seen"] = summary(p_iid[p_iid.sample_id.isin(seen.sample_id)], seen)
     ho = m[m.in_test_holdout.fillna(False).astype(bool)]
     p_ho = add("c_holdout", ho, "holdout")
     hc = ho[ho.holdout_clean.fillna(False).astype(bool)]
-    R["c_holdout_clean"] = summary(p_ho.set_index("sample_id").loc[hc.sample_id].reset_index(), hc)
+    R["c_holdout_clean"] = summary(p_ho[p_ho.sample_id.isin(hc.sample_id)], hc)
     # N2-eval paired comparison
     n2 = pd.read_parquet(ROOT / "manifests" / "n2eval.parquet")
     n2["path"] = [str(ROOT / p) for p in n2.pixel_path]
@@ -168,7 +176,7 @@ def main():
     s3 = n2[in_set(n2["set"], "sub3k")]
     add("c_sub3k_n2", s3, "sub3k_n2", meta_df=s3)
     s3o = m.set_index("sample_id").loc[s3.sample_id].reset_index()
-    R["c_sub3k_orig"] = summary(p_iid.set_index("sample_id").loc[s3o.sample_id].reset_index(), s3o)
+    R["c_sub3k_orig"] = summary(p_iid[p_iid.sample_id.isin(s3o.sample_id)], s3o)
     # (d) open world
     vt = m[(m.generator_or_method == "Vript") & (m.split_iid == "test")]
     six = m[m.pair == "6.7m"]
@@ -178,7 +186,7 @@ def main():
     valsub = m[m.role == "val"].sample(n=min(int(cfg_val["eval"]["val_subset"]), int((m.role == "val").sum())), random_state=cfg_val["seed"])
     pv = cached(run_dir, model, device, "val_subset", valsub)
     thr = float(np.quantile(pv[pv.label == 0].logit, 0.95))
-    pvt = p_iid.set_index("sample_id").loc[vt.sample_id].reset_index()
+    pvt = p_iid[p_iid.sample_id.isin(vt.sample_id)]
     ow = {"threshold_logit_95pct_real_tpr_on_val": thr, "val_real_tpr_at_thr": float((pv[pv.label == 0].logit <= thr).mean()),
           "vript_test_false_positive_rate_at_thr": float((pvt.logit > thr).mean()), "per_generator": {}}
     six_p = p6.merge(six[["sample_id", "generator_or_method"]], on="sample_id")
@@ -193,16 +201,16 @@ def main():
     te = iid_test
     rob = pd.concat([te[te.label == "real"].sample(250, random_state=SEED), te[te.label == "fake"].sample(250, random_state=SEED)])
     rep = build_eval_copies(rob, ROOT, ("jpeg", "blur", "noise", "resize"), 20261021, None, "r1")
-    R["e_robust_clean"] = summary(p_iid.set_index("sample_id").loc[rob.sample_id].reset_index(), rob, with_meta=False)
+    R["e_robust_clean"] = summary(p_iid[p_iid.sample_id.isin(rob.sample_id)], rob, with_meta=False)
     for v in ("jpeg", "blur", "noise", "resize"):
         rv = rob.copy(); rv["path"] = [str(variant_path(ROOT, "r1", v, s)) for s in rv.sample_id]
         R[f"e_robust_{v}"] = summary(cached(run_dir, model, device, f"robust_{v}", rv), rv, with_meta=False)
     # (f) blank-frame videos
     for key, df, pr in (("iid_test", iid_test, p_iid), ("holdout", ho, p_ho)):
         keep = df[~df.blank]
-        R[f"f_{key}_without_blank"] = summary(pr.set_index("sample_id").loc[keep.sample_id].reset_index(), keep, with_meta=False)
+        R[f"f_{key}_without_blank"] = summary(pr[pr.sample_id.isin(keep.sample_id)], keep, with_meta=False)
         R[f"f_{key}_n_blank"] = int(df.blank.sum())
-    (run_dir / "eval_p20.json").write_text(json.dumps(res, indent=1, default=float))
+    (run_dir / ("eval_p20_dry.json" if DRY else "eval_p20.json")).write_text(json.dumps(res, indent=1, default=float))
     print(json.dumps({k: {kk: (round(vv, 4) if isinstance(vv, float) else vv) for kk, vv in v.items()} if isinstance(v, dict) else v
                       for k, v in R.items() if k != "d_openworld"}, indent=1, default=float))
     print(json.dumps(R["d_openworld"], indent=1))
