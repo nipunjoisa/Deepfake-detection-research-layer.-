@@ -63,7 +63,8 @@ DEFAULTS = {
     "train": {"batch_clips": 4, "max_steps": 200, "ckpt_every": 100, "num_workers": 4, "runs_dir": "runs",
               "resume": None, "device": "auto",
               "time_budget_s": None,            # with max_steps: auto, total steps are set after `probe_steps` from the measured rate
-              "probe_steps": 100, "auto_cap": 100000},
+              "probe_steps": 100, "auto_cap": 100000,
+              "eval_s_estimate": None},          # seconds per periodic evaluation used by the plan (None = measured)
 }
 
 
@@ -220,6 +221,8 @@ def plan_total(cfg, step_secs, model, val_df, val_deg_df, root, device, nw, reci
     fwd_img_s = len(probe) * 8 / (time.perf_counter() - t0)
     n_deg_variants = len([v for v in ev["variants"] if v != "clean"])
     eval_s = (len(val_df) + n_deg_variants * len(val_deg_df)) * 8 / fwd_img_s
+    if t.get("eval_s_estimate"):            # override when the probe is distorted (CPU contention, worker start-up)
+        eval_s = float(t["eval_s_estimate"])
     elapsed = sum(step_secs)
     remain = budget - elapsed
     every = ev["every"] or 10**9
@@ -229,7 +232,7 @@ def plan_total(cfg, step_secs, model, val_df, val_deg_df, root, device, nw, reci
     total = (total // every) * every if ev["every"] and total >= every else total      # end on an evaluation step
     plan = {"max_steps": int(total), "budget_s": budget, "probe_steps": len(step_secs), "median_step_s": round(step_s, 4),
             "train_img_s": round(cfg["train"]["batch_clips"] * 8 / step_s, 2), "eval_fwd_img_s": round(fwd_img_s, 2),
-            "eval_s_each": round(eval_s, 1), "n_evals": int(total // every) if ev["every"] else 0,
+            "eval_s_each": round(eval_s, 1), "eval_s_source": "config" if t.get("eval_s_estimate") else "measured", "n_evals": int(total // every) if ev["every"] else 0,
             "projected_s": round(total * step_s + (total // every) * eval_s, 1), "time": time.strftime("%F %T")}
     (run_dir / "plan.json").write_text(json.dumps(plan, indent=1))
     print("PLAN", json.dumps(plan), flush=True)
@@ -320,8 +323,16 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
     t_wall = time.perf_counter()
     step = start
     while step < (loop_end if auto else max_steps):
-        if auto and step == int(t.get("probe_steps", 100)):
-            max_steps = plan_total(cfg, step_secs, model, val_df, val_deg_df, root, device, nw, d["recipe"], run_dir)
+        if auto and step >= int(t.get("probe_steps", 100)):
+            secs = step_secs
+            if len(secs) < 10 and (run_dir / "log.jsonl").exists():   # resumed past the probe: use the logged step times
+                logged = {}
+                for line in (run_dir / "log.jsonl").read_text().splitlines():
+                    e = json.loads(line)
+                    if e["step"] <= step:
+                        logged[e["step"]] = e["step_s"]
+                secs = [logged[k] for k in sorted(logged)] + step_secs
+            max_steps = plan_total(cfg, secs, model, val_df, val_deg_df, root, device, nw, d["recipe"], run_dir)
             auto = False
             if step >= max_steps:
                 break
