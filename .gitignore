@@ -7,7 +7,8 @@ __pycache__/
 .pytest_cache/
 
 # data, caches, checkpoints never go in git (anchored to repo root so src/dfd/data/ is NOT matched)
-/data/
+/data/*
+!/data/ff_originals_r1_embeddings.npz   # committed so the Mac can run the DF40 pairing match
 /cache/
 /checkpoints/
 /runs/
