@@ -19,12 +19,13 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Nothing.
+- Prompt 22 (m15 CoCoVideo-26K, terminal B): BLOCKED at step 2, Drive quota exceeded (2026-10-21 18:31, re-checked 18:32). File facts in reports/m15-cocovideo.md (CoCoVideo-26K.zip, 56,292,293,251 B). Resume command is in that report; steps 3-8 not started.
 
 ## Next
 - Awaiting rulings: main cross-generator hold-out given that every single-generator hold-out is metadata-degenerate (m12 s.3); blank-frame videos (all real); DF40 pairing needs the FF++ originals copied from the ASUS.
 
 ## Blockers
+- 2026-10-21 18:31 CoCoVideo-26K: Google Drive 'Quota exceeded' (too many downloads; up to 24 h). Not bypassed. The 0 B resume target and the two 2,040 B quota pages are in $DFD_DATA_ROOT/raw/cocovideo/.
 - m12 item 5 (DF40 pairing): the 124 FF++ originals are on the ASUS; nothing on this Mac to match against.
 - RESOLVED 19:49: AC back; guard passed (battery waits logged at 19:31 and 19:42 in $DFD_DATA_ROOT/logs/heavy_guard_waits.log).
 - 2026-10-20 19:11: Mac on battery; heavy_guard blocks the dry run (it re-checks every 60 s). Light work done meanwhile: split script + tests.
