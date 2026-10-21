@@ -2,11 +2,11 @@
 
 ## Current Architecture — Detailed Explanation
 
-**Companion document to:** Layer 1 Project Context Document (v4.3), Section 8. That section states the architecture as a labelled diagram; this document explains **why each component is what it is** — the evidence behind each choice, what was considered and rejected, and exactly what remains open.
+**Companion document to:** Layer 1 Project Context Document (v4.4), Section 8. That section states the architecture as a labelled diagram; this document explains **why each component is what it is** — the evidence behind each choice, what was considered and rejected, and exactly what remains open.
 
 **Team:** Nipun Joisa · Prathyush Rao · Rahul R · Rajath Maiya — RNS Institute of Technology, Dept. of CSE (AI & ML) · Guide: Dr. Ramesh Babu H. S.
 
-**Date:** 14 October 2026 (v1.2; v1.1 earlier the same day; originally 19 September 2026)
+**Date: 20 October 2026 (v1.3; v1.2 14 October 2026; originally 19 September 2026)**
 
 # Correction C-1 (v1.1)
 
@@ -24,7 +24,7 @@ Video from three training sources — DF40 (face-forgery), GenVidBench-143k (ful
 
 # 2. Preprocessing
 
-**Status: structure locked, exact normalisation method still open.**
+Status: structure locked; the normalisation question is resolved in v4.4 — no pixel-level normalisation, shortcut controlled by the audit.
 
 ## 2.1 Full-frame input, not face crops
 
@@ -40,7 +40,7 @@ Frames are stored as an ordered sequence with timestamps, not as an unordered se
 
 ## 2.4 Duration/resolution/watermark normalisation — corrective, not cosmetic
 
-This step exists because of two specific findings, not general good practice. VidGuard-R1 documented that GenVideo and GenVidBench contain duration and resolution differences that correlate with the real/fake label strongly enough that a classifier using *only* that metadata reaches over 96% accuracy — meaning an unnormalised pipeline risks a model that has learned nothing about visual content. RobustSora documented a second, independent shortcut: commercial generators’ visible watermarks, which a detector can key on instead of any visual forgery evidence. This preprocessing step is the direct countermeasure to both.
+This step exists because of two specific findings, not general good practice. VidGuard-R1 documented that GenVideo and GenVidBench contain duration and resolution differences that correlate with the real/fake label strongly enough that a classifier using *only* that metadata reaches over 96% accuracy — meaning an unnormalised pipeline risks a model that has learned nothing about visual content. RobustSora documented a second, independent shortcut: commercial generators’ visible watermarks, which a detector can key on instead of any visual forgery evidence. This preprocessing step is the direct countermeasure to both. Measured in October 2026 on a 2,800-video slice (Context Document Section 5.7): container metadata alone separates real from fake with AUC 0.98 to 1.00 on every split, but frame rate and duration cannot be seen in a single frame, and re-scaling every video to a common resolution or re-encoding it with a common codec changed the frozen-CLIP signal by only 0.01 to 0.05.
 
 ## 2.5 Face detection retained as metadata only
 
@@ -50,7 +50,7 @@ A face detector still runs on every frame, but its output — a bounding box —
 
 The NTIRE 2026 degradations — JPEG compression, blur, noise, resize — are applied to pixels *before* the backbone sees them. v1.0 resolved this by precomputing five cached variants per sample, on the premise that training would run on cached embeddings and so could not apply live augmentation. Correction C-1 withdraws that premise: PEFT training runs the live backbone on cached pixel tensors every step, so degradation can equally be applied to the clean cached pixels at load time. The two options — precompute five variants, or keep a clean master and degrade live — and their storage consequences are set out in the Data Preparation Specification, Section 5. The team ruled on 14 October 2026 for live degradation (Option 2): the clean pixel cache is the only stored master, the degradations run in the dataloader on the CPU, and the CPU cost on the ASUS is measured on the slice before the full cache is built (contingency if it starves the GPU: a small precomputed variant set for the ASUS working subset only). Fixed degraded copies of the evaluation sets are kept so robustness numbers are exactly reproducible.
 
-**What remains open:** the exact normalisation method for Section 2.4 — the specific technique used to neutralise duration/resolution/watermark correlation with the label, as opposed to the decision that some such normalisation must exist, which is settled.
+Resolved in v4.4: the exact normalisation method is no pixel-level normalisation. Recipe r1 (a whole-frame 224×224 stretch) stays, and the duration / frame-rate / resolution / watermark correlation is controlled through the audit rather than by re-processing pixels: the metadata-only AUC is reported as a reference line next to every result, hold-outs are reported separately within and across GenVidBench’s pairs, and a fixed sampling window plus relative timestamps for any temporal module are candidates for a later recipe r2 (Phase 2). A common re-encode is kept only as an optional re-encoded evaluation axis.
 
 # 3. Backbone — CLIP ViT-B/16
 
@@ -129,7 +129,7 @@ The **energy score** — the negative log-sum-exp of raw, pre-softmax logits —
 
 **Status: CORE tier.**
 
-Five controls run against the manifest and embeddings extracted with the model under test (frozen CLIP first, then re-extracted for every trained checkpoint), not once at the end: a duration/resolution/frame-rate distribution comparison between splits; a trivial classifier trained on metadata alone, to quantify what a shortcut-only model could achieve; a watermark-presence correlation check via RobustSora; the VidAudit six-control protocol including leave-one-generator-out folds; and a representation-origin probe — a linear classifier trained on the model’s own embeddings to predict which dataset a sample came from, which catches shortcuts that live in pixel statistics rather than any metadata field. This is drawn in the architecture diagram as a component with the same weight as the classification head deliberately: a result from this pipeline is not considered trustworthy until it has passed this audit, so the audit is part of what the architecture *is*, not a separate validation step bolted on afterward.
+Five controls run against the manifest and embeddings extracted with the model under test (frozen CLIP first, then re-extracted for every trained checkpoint), not once at the end: a duration/resolution/frame-rate distribution comparison between splits; a trivial classifier trained on metadata alone, to quantify what a shortcut-only model could achieve; a watermark-presence correlation check via RobustSora; the VidAudit six-control protocol including leave-one-generator-out folds; and a representation-origin probe — a linear classifier trained on the model’s own embeddings to predict which dataset a sample came from, which catches shortcuts that live in pixel statistics rather than any metadata field. This is drawn in the architecture diagram as a component with the same weight as the classification head deliberately: a result from this pipeline is not considered trustworthy until it has passed this audit, so the audit is part of what the architecture *is*, not a separate validation step bolted on afterward. Measured reference values from the first run of the audit on slice S1 are in Context Document Section 5.7.
 
 # 10. Exported Output Contract
 
@@ -143,8 +143,9 @@ Named here for completeness, not as an oversight list: no CLIP-vs-DINOv3 compari
 
 # Change Log
 
-| Version | Date       | Change                                                                                                                                                                                                                                                                |
-|---------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 1.0     | 2026-09-19 | Initial detailed architecture explanation, expanding Context Document Section 8’s diagram into a full stage-by-stage justification: evidence behind each locked decision, what was considered and rejected, and the precise scope of what remains open at each stage. |
-| 1.1     | 2026-10-14 | **Correction C-1.** Architecture redrawn around a pixel-tensor cache and a live backbone: PEFT cannot train on cached embeddings. Section 2.6 (degradation) placed under review; Sections 4, 5, 6 and 9 corrected; embeddings are derived per checkpoint.             |
-| 1.2     | 2026-10-14 | **Ruling on 6A.3: Option 2, live degradation on cached clean pixels, LOCKED. Section 2.6 rewritten; architecture figure redrawn with the degradation node marked LOCKED. References moved to Context Document v4.3.**                                                 |
+| Version | Date       | Change                                                                                                                                                                                                                                                                                               |
+|---------|------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.0     | 2026-09-19 | Initial detailed architecture explanation, expanding Context Document Section 8’s diagram into a full stage-by-stage justification: evidence behind each locked decision, what was considered and rejected, and the precise scope of what remains open at each stage.                                |
+| 1.1     | 2026-10-14 | **Correction C-1.** Architecture redrawn around a pixel-tensor cache and a live backbone: PEFT cannot train on cached embeddings. Section 2.6 (degradation) placed under review; Sections 4, 5, 6 and 9 corrected; embeddings are derived per checkpoint.                                            |
+| 1.2     | 2026-10-14 | **Ruling on 6A.3: Option 2, live degradation on cached clean pixels, LOCKED. Section 2.6 rewritten; architecture figure redrawn with the degradation node marked LOCKED. References moved to Context Document v4.3.**                                                                                |
+| 1.3     | 2026-10-20 | **Normalisation question closed (no pixel-level normalisation; audit-controlled) after measurement on slice S1; Section 2.4 and the status line updated; references moved to Context Document v4.4; backbone is the contiguous-attention CLIP wrapper (numerically equivalent to stock open_clip).** |
