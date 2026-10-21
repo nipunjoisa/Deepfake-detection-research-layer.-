@@ -1,4 +1,4 @@
-# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12)
+# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12, P20)
 
 A new session must read this file first and continue from **Next**.
 
@@ -19,10 +19,10 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Prompt 22 (m15 CoCoVideo-26K, terminal B): BLOCKED at step 2, Drive quota exceeded (2026-10-21 18:31, re-checked 18:32). File facts in reports/m15-cocovideo.md (CoCoVideo-26K.zip, 56,292,293,251 B). Resume command is in that report; steps 3-8 not started.
+- P20: Run A (Pika held out) training, resumed bit-exact at step 500, plan 3,000 steps (runs/p20_A_pika); Run B (SVD) chained to start after it (logs/chain_runB.sh). Then scripts/eval_p20.py for both, then reports/m14-baseline.md.
 
 ## Next
-- Awaiting rulings: main cross-generator hold-out given that every single-generator hold-out is metadata-degenerate (m12 s.3); blank-frame videos (all real); DF40 pairing needs the FF++ originals copied from the ASUS.
+- After Run B: `python scripts/eval_p20.py --run p20_A_pika --split splits/p20/holdout_pika.csv.gz --gen Pika --real Vript --n2set pika` and the same for p20_B_svd (SVD, HD-VG-130M, svd); write m14.
 
 ## Blockers
 - 2026-10-21 18:31 CoCoVideo-26K: Google Drive 'Quota exceeded' (too many downloads; up to 24 h). Not bypassed. The 0 B resume target and the two 2,040 B quota pages are in $DFD_DATA_ROOT/raw/cocovideo/.
@@ -61,6 +61,11 @@ A new session must read this file first and continue from **Next**.
 
 - D21 (2026-10-21 17:19): cache and its exclusion list live under $DFD_DATA_ROOT (CLAUDE.md: large data under the data root), read as the meaning of the prompt's data/embeddings and data/manifests; the shard manifest is committed gzipped (2.4 MB vs 10.6 MB JSON).
 - D22 (17:21): LOGO probe C fixed at 0.01 (m9 inner-CV choice), class_weight balanced; metadata references are seeded HistGradientBoosting. item 5 mapping file not written (no data), to avoid an empty file reading as a negative result.
+
+- D23 (2026-10-21 18:50): periodic validation = full 3,000-clip clean val subset + the 4 degraded variants on a fixed 500-clip part of it (not all 3,000 x 5: that is ~25 min per evaluation at ~80 img/s and would not fit the 3.5 h budget); total steps set from measured throughput so training + evaluations fit the budget (Run A 3,000 steps, not ~6,000: at 2.5-2.8 s per 8-clip step, 6,000 steps alone exceed 3.5 h).
+- D24 (18:44): P20 split files live in splits/p20/ (gzipped; data/ is gitignored); test-split reals belong to both test_seen and the hold-out, so the files carry a `role` column plus `in_test_holdout` and a leak-free `holdout_clean` flag.
+- D25 (19:15): final evaluation uses a uint8 fast predictor, caches logits per set, robustness on a fixed balanced 500-video test subsample, open-world on all Sora + Kling + a seeded 2,000 OpenSora; metadata-only AUC per set = 5-fold CV GBT on the set's own metadata.
+- D26 (19:06, 19:34): Run A stopped by hand twice and resumed bit-exact: at step ~260 (inside warmup) to re-plan (the first plan, 2,000 steps, used an eval-rate probe distorted by the concurrent N2-eval build), and after ckpt_500 to switch periodic validation to the uint8 fast path (898 s -> 669 s per validation).
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.
