@@ -3,6 +3,7 @@
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-22 03:00 P20 done: reports/m14-baseline.md. Run A (Pika held out) 3,000 steps, Run B (SVD held out) 2,000 steps; Pika hold-out AUC 1.000 (trivial), SVD hold-out 0.549 (below frozen floor 0.645; 0.382 on N2-eval); random-test subsample drops 0.10-0.13 AUC under the N2-eval re-encode; DF40 pairing 0 confirmed by the cosine rule (names strongly supported).
 - 2026-10-21 17:21 m12 done: frozen-CLIP cache (170,683 videos, 1.40 GB fp16, 80.6 img/s, 4.71 h); LOGO floor table reports/m12-logo-floor.md: all 8 single-generator hold-outs metadata-degenerate (>= 0.994), only whole-pair hold-outs not; blank frames all real (493 labelled); DF40 pairing BLOCKED (FF++ originals on the ASUS); exclusions (54) written; bench_mps_forward uses build_backbone.
 - 2026-10-20 22:23 Prompt 16 done: reports/m11-full-build.md. GenVidBench r1: 156,061 videos built (141,941 labelled + 14,120 6.7m), 54 documented failures (17 zero_byte Pika, 25 too_few_frames, 10 constant_pixels, 2 decode_error), 1.81 h, 89.9 GB pixels; DF40 r1: 14,622 (7,567 full frame + 7,055 face_crop_native eval_only), 0.21 h, 7.06 GB; split_iid in git (0 groups cross splits). Free 468.4 GiB.
 - 2026-10-20 15:10 Prompt 13 done: reports/m9-shortcut-anatomy.md. Embedding AUC N0/N1/N2 (i) 0.801/0.786/0.792, (ii) 0.822/0.818/0.810, (iii) 0.927/0.919/0.898 vs metadata 0.999-1.000; as-specified matched subset only 20 videos (7 of 8 generators unmatchable on fps x duration); visible-only match D' 1,080 videos, random AUC 0.923/0.914/0.899. N2 = 2,450 s wall on S1. Step E scratch (s1 extract 5.9 GB + re-encodes 5.4 GB) deleted after verification, 11.27 GiB freed.
@@ -19,10 +20,10 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- P20: Run A (Pika held out) training, resumed bit-exact at step 500, plan 3,000 steps (runs/p20_A_pika); Run B (SVD) chained to start after it (logs/chain_runB.sh). Then scripts/eval_p20.py for both, then reports/m14-baseline.md.
+- Nothing.
 
 ## Next
-- After Run B: `python scripts/eval_p20.py --run p20_A_pika --split splits/p20/holdout_pika.csv.gz --gen Pika --real Vript --n2set pika` and the same for p20_B_svd (SVD, HD-VG-130M, svd); write m14.
+- Awaiting rulings: hold-out choice given Pika is trivial and SVD fails; whether to add an N2-style normalised recipe (r2) for training; DF40 pairing rule (cosine on same index cannot confirm manipulated videos).
 
 ## Blockers
 - 2026-10-21 18:31 CoCoVideo-26K: Google Drive 'Quota exceeded' (too many downloads; up to 24 h). Not bypassed. The 0 B resume target and the two 2,040 B quota pages are in $DFD_DATA_ROOT/raw/cocovideo/.
