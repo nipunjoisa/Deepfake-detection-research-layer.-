@@ -1,8 +1,9 @@
-# Session state (MacBook; Prompts 12, 15, 13, 16)
+# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12)
 
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-21 17:35 m12 done: frozen-CLIP cache (170,683 videos, 1.40 GB fp16, 80.6 img/s, 4.71 h); LOGO floor table reports/m12-logo-floor.md: all 8 single-generator hold-outs metadata-degenerate (>= 0.994), only whole-pair hold-outs not; blank frames all real (493 labelled); DF40 pairing BLOCKED (FF++ originals on the ASUS); exclusions (54) written; bench_mps_forward uses build_backbone.
 - 2026-10-20 22:23 Prompt 16 done: reports/m11-full-build.md. GenVidBench r1: 156,061 videos built (141,941 labelled + 14,120 6.7m), 54 documented failures (17 zero_byte Pika, 25 too_few_frames, 10 constant_pixels, 2 decode_error), 1.81 h, 89.9 GB pixels; DF40 r1: 14,622 (7,567 full frame + 7,055 face_crop_native eval_only), 0.21 h, 7.06 GB; split_iid in git (0 groups cross splits). Free 468.4 GiB.
 - 2026-10-20 15:10 Prompt 13 done: reports/m9-shortcut-anatomy.md. Embedding AUC N0/N1/N2 (i) 0.801/0.786/0.792, (ii) 0.822/0.818/0.810, (iii) 0.927/0.919/0.898 vs metadata 0.999-1.000; as-specified matched subset only 20 videos (7 of 8 generators unmatchable on fps x duration); visible-only match D' 1,080 videos, random AUC 0.923/0.914/0.899. N2 = 2,450 s wall on S1. Step E scratch (s1 extract 5.9 GB + re-encodes 5.4 GB) deleted after verification, 11.27 GiB freed.
 - 2026-10-20 13:05 Prompt 15 done: (1) R-1 RATIFIED as recipe r1 / baseline N0 (docs/corrections.md, configs/extraction.yaml); (2) contiguous attention is the default backbone (`dfd.models.build_backbone`, flag `contiguous_attn=False` for stock), 7/7 wrapper tests pass; the ASUS adopts it after its own CUDA tests; (3) 16 orphaned .incomplete partials deleted (14,945,170,746 B, 13.91 GiB freed; list in $DFD_DATA_ROOT/logs/partials_deleted_2026-10-20.txt); the earlier "16.0 GB" figure included a then-active blendface file; all archives untouched; (4) DF40 full-frame facts + open item (sadtalker/wav2lip real side) in corrections.md; (5) reports/m10-long-clips.md (seek decoder not worth building now).
@@ -21,9 +22,10 @@ A new session must read this file first and continue from **Next**.
 - Nothing.
 
 ## Next
-- Awaiting the next prompt. Open for rulings: the DF40 real side (FF++ originals; sadtalker/wav2lip driving sources), whether to drop the 494 videos with a constant frame, whether the 25 too-few-frame clips matter (r2), the main cross-generator hold-out.
+- Awaiting rulings: main cross-generator hold-out given that every single-generator hold-out is metadata-degenerate (m12 s.3); blank-frame videos (all real); DF40 pairing needs the FF++ originals copied from the ASUS.
 
 ## Blockers
+- m12 item 5 (DF40 pairing): the 124 FF++ originals are on the ASUS; nothing on this Mac to match against.
 - RESOLVED 19:49: AC back; guard passed (battery waits logged at 19:31 and 19:42 in $DFD_DATA_ROOT/logs/heavy_guard_waits.log).
 - 2026-10-20 19:11: Mac on battery; heavy_guard blocks the dry run (it re-checks every 60 s). Light work done meanwhile: split script + tests.
 - RESOLVED 2026-10-20 12:17: the Mac rebooted; on AC, lid open. Between 2026-10-18 13:25 and 2026-10-19 02:25 the watchdog finished wav2lip (attempt 33 after sleep restarts), inswap, fsgan, mobileswap; blendface was then interrupted. The watchdog was not running after the reboot; restarted at 12:27:38 (PID 1506, nohup caffeinate) per the overrides.
@@ -55,6 +57,9 @@ A new session must read this file first and continue from **Next**.
 - D18 (19:55) MISMATCH found in the dry run: keling.zip holds 269 videos (263 .mp4 + 6 .mov), not 538. lsar lists every `__MACOSX/._` AppleDouble twin as a same-named resource fork; the Stage 4 count doubled the .mp4 and missed the .mov. 6.7m total = 51 + 269 + 13,800 = 14,120, not the 14,389 in Prompt 16 (which came from my error). The build lister now skips resource forks; downloads-mac.md corrected. No other archive (RARs, DF40 zips, OpenSora tar.gz) has resource forks.
 - D19 (21:45): videos with fewer than 8 decoded frames are failures under r1 (too_few_frames, 25): the prompt's verification requires strictly increasing timestamps, which floor-linspace cannot give with < 8 frames. Recorded in failures.csv, not silently dropped.
 - D20 (22:05): wav2lip.zip has no top-level folder; unar wrapped it in an extra folder, so all 716 first failed extract_missing. Fixed with `unar -D`, rebuilt with --retry-failures, the 716 resolved failure rows pruned at merge.
+
+- D21 (2026-10-21 17:20): cache and its exclusion list live under $DFD_DATA_ROOT (CLAUDE.md: large data under the data root), read as the meaning of the prompt's data/embeddings and data/manifests; the shard manifest is committed gzipped (2.4 MB vs 10.6 MB JSON).
+- D22 (17:30): LOGO probe C fixed at 0.01 (m9 inner-CV choice), class_weight balanced; metadata references are seeded HistGradientBoosting. item 5 mapping file not written (no data), to avoid an empty file reading as a negative result.
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.

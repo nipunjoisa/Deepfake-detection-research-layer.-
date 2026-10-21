@@ -1,0 +1,20 @@
+row,held_out,test_reals,n_train,n_test,n_test_fake,n_test_real,clip_auc,clip_bal_acc,metadata_auc,metadata_bal_acc,resolution_auc,resolution_bal_acc,fps_auc,fps_bal_acc,metadata_degenerate,pair
+(a) random split,-,both pairs,113545,14215,10847,3368,0.9555,0.8920,1.0000,1.0000,1.0000,1.0000,0.9969,0.9660,True,
+(b) LOGO ModelScope,ModelScope,same pair (Pair1),102747,3378,1351,2027,0.8992,0.7989,1.0000,1.0000,1.0000,1.0000,1.0000,0.9440,True,Pair1
+(b) LOGO ModelScope,ModelScope,other pair (Pair2),102747,2692,1351,1341,0.8502,0.7659,1.0000,1.0000,1.0000,1.0000,1.0000,0.9993,True,Pair1
+(b) LOGO Pika,Pika,same pair (Pair1),102756,3375,1348,2027,0.9965,0.9544,0.9937,0.6291,0.9956,0.9711,0.6366,0.6372,True,Pair1
+(b) LOGO Pika,Pika,other pair (Pair2),102756,2689,1348,1341,0.9925,0.9191,0.9997,0.6291,0.9997,0.9711,0.6118,0.6372,True,Pair1
+(b) LOGO Text2Video-Zero,Text2Video-Zero,same pair (Pair1),102747,3378,1351,2027,0.9651,0.9023,1.0000,1.0000,1.0000,1.0000,1.0000,0.9440,True,Pair1
+(b) LOGO Text2Video-Zero,Text2Video-Zero,other pair (Pair2),102747,2692,1351,1341,0.9412,0.8655,1.0000,1.0000,1.0000,1.0000,1.0000,0.9993,True,Pair1
+(b) LOGO VideoCrafter2,VideoCrafter2,same pair (Pair1),102745,3378,1351,2027,0.9902,0.9426,1.0000,1.0000,1.0000,1.0000,1.0000,0.9440,True,Pair1
+(b) LOGO VideoCrafter2,VideoCrafter2,other pair (Pair2),102745,2692,1351,1341,0.9817,0.9054,1.0000,1.0000,1.0000,1.0000,1.0000,0.9993,True,Pair1
+(b) LOGO CogVideo,CogVideo,same pair (Pair2),102469,2731,1390,1341,0.8327,0.7397,1.0000,0.5000,1.0000,1.0000,1.0000,0.9993,True,Pair2
+(b) LOGO CogVideo,CogVideo,other pair (Pair1),102469,3417,1390,2027,0.8947,0.7837,0.9995,0.5000,1.0000,1.0000,1.0000,0.9440,True,Pair2
+(b) LOGO Mora,Mora,same pair (Pair2),102469,2731,1390,1341,0.9623,0.8945,1.0000,1.0000,1.0000,1.0000,1.0000,0.9993,True,Pair2
+(b) LOGO Mora,Mora,other pair (Pair1),102469,3417,1390,2027,0.9792,0.9279,1.0000,1.0000,1.0000,1.0000,1.0000,0.9440,True,Pair2
+(b) LOGO MuseV,MuseV,same pair (Pair2),102843,2674,1333,1341,0.6820,0.6207,1.0000,1.0000,1.0000,1.0000,1.0000,0.9993,True,Pair2
+(b) LOGO MuseV,MuseV,other pair (Pair1),102843,3360,1333,2027,0.7090,0.6278,1.0000,1.0000,1.0000,1.0000,1.0000,0.9440,True,Pair2
+(b) LOGO SVD,SVD,same pair (Pair2),102843,2674,1333,1341,0.6450,0.5670,1.0000,0.5075,1.0000,0.5075,1.0000,0.9993,True,Pair2
+(b) LOGO SVD,SVD,other pair (Pair1),102843,3360,1333,2027,0.7237,0.5906,1.0000,0.5075,1.0000,0.5075,1.0000,0.9440,True,Pair2
+(c) train Pair1 -> test Pair2,Pair2,Pair2,59260,6787,5446,1341,0.7880,0.6906,0.9470,0.8896,0.8924,0.6467,1.0000,0.9993,False,
+(c) train Pair2 -> test Pair1,Pair1,Pair1,54285,7428,5401,2027,0.8919,0.8274,0.9611,0.9611,0.9676,0.9611,0.9095,0.9095,False,
