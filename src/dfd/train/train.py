@@ -214,7 +214,7 @@ def plan_total(cfg, step_secs, model, val_df, val_deg_df, root, device, nw, reci
     t, ev = cfg["train"], cfg["eval"]
     budget = float(t["time_budget_s"])
     step_s = statistics.median(step_secs[5:] if len(step_secs) > 10 else step_secs) + 0.02   # + data/log overhead
-    probe = val_df.head(min(48, len(val_df)))
+    probe = val_df.head(min(160, len(val_df)))           # large enough to amortise DataLoader worker start-up
     t0 = time.perf_counter()
     predict(model, ClipDataset(probe, root, recipe=recipe), device, ev["batch_clips"], nw)
     fwd_img_s = len(probe) * 8 / (time.perf_counter() - t0)

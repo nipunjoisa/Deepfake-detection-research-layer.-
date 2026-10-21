@@ -1,0 +1,47 @@
+# Prompt 20 Claim A baseline: LayerNorm-only CLIP ViT-B/16 + linear head, one generator (or pair) held out.
+# Run A (Pika): --set name=p20_A_pika --set data.split_csv=splits/p20/holdout_pika.csv.gz --set train.time_budget_s=12300
+# Run B (SVD):  --set name=p20_B_svd  --set data.split_csv=splits/p20/holdout_svd.csv.gz  --set train.time_budget_s=8700
+# Launch: scripts/train_with_retries.sh configs/train/p20_holdout.yaml --set ...   (auto-resume, up to 3 retries)
+name: p20_holdout
+seed: 0
+data:
+  manifest: manifests/genvidbench_r1.parquet
+  split_csv: splits/p20/holdout_pika.csv.gz      # keyed by video_id; role in {train, val, test_seen, excluded_blank, none}
+  split_column: role
+  train_splits: [train]
+  eval_splits: [val]                             # model selection on seen-distribution val ONLY; hold-out never touched here
+  exclusions: reports/data/exclusions.csv
+  drop_eval_only: true
+  drop_blank_from_train: true
+  balanced: true                                 # 4 real + 4 fake per 8-clip batch, fakes uniform over training generators
+  recipe: r1
+degrade: {p: 0.5, min_ops: 1}
+eval:
+  variants: [clean, jpeg, blur, noise, resize]
+  seed: 20261021
+  every: 500
+  final: false
+  batch_clips: 8
+  val_split: val
+  val_subset: 3000                               # fixed seeded clean val subset
+  val_degraded_subset: 500                       # fixed seeded part of it for the 4 degraded variants (time budget, D23)
+  metadata_reference: true
+  strengths: {jpeg_quality: 50, blur_sigma: 1.5, noise_sigma: 10.0, resize_scale: 0.5}
+model: {contiguous_attn: true, pretrained: openai, peft: layernorm, grad_checkpointing: false}
+optim:
+  lr: 1.0e-4
+  lr_backbone: 1.0e-4                            # LayerNorm gains/biases
+  lr_head: 1.0e-3                                # linear head
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  grad_clip: null
+  schedule: {kind: cosine, warmup_steps: 300, min_ratio: 0.0}
+train:
+  batch_clips: 8                                 # 64 images per step
+  max_steps: auto                                # set after probe_steps from the measured rate to fit time_budget_s (plan.json)
+  time_budget_s: 12300
+  probe_steps: 100
+  ckpt_every: 250
+  num_workers: 4
+  runs_dir: runs
+  device: mps
