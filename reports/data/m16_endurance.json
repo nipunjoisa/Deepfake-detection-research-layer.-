@@ -1,0 +1,24 @@
+{
+ "run": "m16_c5_endurance",
+ "records": 1063,
+ "last_step_before_kill": 565,
+ "first_step_after_resume": 501,
+ "resumed_from_ckpt_step": 500,
+ "steps_rerun_after_resume": 65,
+ "max_abs_loss_diff_on_rerun_steps": 0.0,
+ "tolerance": 1e-05,
+ "within_tolerance": true,
+ "n_steps_bitwise_equal": 65,
+ "unique_steps": 998,
+ "rerun_steps_same_samples_seeds_degradations": true,
+ "median_img_s_compute": 6.02,
+ "mean_img_s_compute": 8.760451552210725,
+ "ckpt_files": [
+  "ckpt_250.pt",
+  "ckpt_500.pt",
+  "ckpt_750.pt"
+ ],
+ "train_wall_min_before_kill": 44.4,
+ "train_wall_min_after_resume": 45.0,
+ "sustained_img_s_over_run": 6.34
+}

@@ -1,0 +1,97 @@
+{
+ "c1_baseline": {
+  "n_fast_to_slow": 5,
+  "T_before_fast_to_slow": [
+   80,
+   80.0,
+   80
+  ],
+  "n_slow_to_fast": 4,
+  "T_before_slow_to_fast": [
+   73,
+   73.0,
+   74
+  ],
+  "T_slow_mean": 74.7,
+  "T_fast_mean": 76.7,
+  "zone_mean_slow": 77.6,
+  "zone_mean_fast": 89.6,
+  "cpu_mean_slow": 16.9
+ },
+ "c2_bestperf": {
+  "n_fast_to_slow": 31,
+  "T_before_fast_to_slow": [
+   79,
+   80.0,
+   81
+  ],
+  "n_slow_to_fast": 31,
+  "T_before_slow_to_fast": [
+   72,
+   73.0,
+   74
+  ],
+  "T_slow_mean": 74.7,
+  "T_fast_mean": 78.3,
+  "zone_mean_slow": 78.3,
+  "zone_mean_fast": 90.1,
+  "cpu_mean_slow": 17.1
+ },
+ "c3_duty": {
+  "n_fast_to_slow": 25,
+  "T_before_fast_to_slow": [
+   77,
+   80.0,
+   81
+  ],
+  "n_slow_to_fast": 24,
+  "T_before_slow_to_fast": [
+   73,
+   74.0,
+   80
+  ],
+  "T_slow_mean": 74.9,
+  "T_fast_mean": 77.9,
+  "zone_mean_slow": 78.2,
+  "zone_mean_fast": 90.3,
+  "cpu_mean_slow": 17.0
+ },
+ "c4_batch2": {
+  "n_fast_to_slow": 2,
+  "T_before_fast_to_slow": [
+   80,
+   80.0,
+   80
+  ],
+  "n_slow_to_fast": 1,
+  "T_before_slow_to_fast": [
+   73,
+   73.0,
+   73
+  ],
+  "T_slow_mean": 75.3,
+  "T_fast_mean": 76.4,
+  "zone_mean_slow": 77.9,
+  "zone_mean_fast": 90.3,
+  "cpu_mean_slow": 16.4
+ },
+ "c5_endurance": {
+  "n_fast_to_slow": 5,
+  "T_before_fast_to_slow": [
+   79,
+   80.0,
+   81
+  ],
+  "n_slow_to_fast": 4,
+  "T_before_slow_to_fast": [
+   73,
+   74.0,
+   75
+  ],
+  "T_slow_mean": 74.8,
+  "T_fast_mean": 76.9,
+  "zone_mean_slow": 77.4,
+  "zone_mean_fast": 89.2,
+  "cpu_mean_slow": 16.7
+ }
+}
