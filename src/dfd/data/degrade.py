@@ -29,6 +29,7 @@ class DegradeConfig:
     resize_scale: tuple[float, float] = (0.25, 0.9)  # down factor before scaling back up
     noise_sigma: tuple[float, float] = (1.0, 25.0)  # on the 0-255 scale
     jpeg_quality: tuple[int, int] = (30, 95)
+    min_ops: int = 0  # if fewer ops were drawn, add random missing ones (same seed => same result)
 
     @classmethod
     def always(cls) -> "DegradeConfig":
@@ -49,16 +50,26 @@ def sample_params(seed: int, cfg: DegradeConfig) -> dict:
     """Deterministic parameter draw for one clip. Contains only JSON-friendly values."""
     rng = np.random.default_rng(seed)
     p = {"seed": int(seed)}
-    if rng.random() < cfg.p_blur:
-        p["blur_sigma"] = float(rng.uniform(*cfg.blur_sigma))
-    if rng.random() < cfg.p_resize:
-        p["resize_scale"] = float(rng.uniform(*cfg.resize_scale))
-        p["resize_down"] = int(rng.integers(len(_INTERP_DOWN)))
-        p["resize_up"] = int(rng.integers(len(_INTERP_UP)))
-    if rng.random() < cfg.p_noise:
-        p["noise_sigma"] = float(rng.uniform(*cfg.noise_sigma))
-    if rng.random() < cfg.p_jpeg:
-        p["jpeg_quality"] = int(rng.integers(cfg.jpeg_quality[0], cfg.jpeg_quality[1] + 1))
+
+    def draw(op: str) -> None:
+        if op == "blur":
+            p["blur_sigma"] = float(rng.uniform(*cfg.blur_sigma))
+        elif op == "resize":
+            p["resize_scale"] = float(rng.uniform(*cfg.resize_scale))
+            p["resize_down"] = int(rng.integers(len(_INTERP_DOWN)))
+            p["resize_up"] = int(rng.integers(len(_INTERP_UP)))
+        elif op == "noise":
+            p["noise_sigma"] = float(rng.uniform(*cfg.noise_sigma))
+        else:
+            p["jpeg_quality"] = int(rng.integers(cfg.jpeg_quality[0], cfg.jpeg_quality[1] + 1))
+
+    for op, prob in zip(OPS, (cfg.p_blur, cfg.p_resize, cfg.p_noise, cfg.p_jpeg)):
+        if rng.random() < prob:
+            draw(op)
+    present = lambda op: {"blur": "blur_sigma", "resize": "resize_scale", "noise": "noise_sigma", "jpeg": "jpeg_quality"}[op] in p  # noqa: E731
+    while sum(present(o) for o in OPS) < min(cfg.min_ops, len(OPS)):
+        missing = [o for o in OPS if not present(o)]
+        draw(missing[int(rng.integers(len(missing)))])
     return p
 
 
