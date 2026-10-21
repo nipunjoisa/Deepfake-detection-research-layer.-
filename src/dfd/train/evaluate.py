@@ -12,6 +12,39 @@ from dfd.data.clip_dataset import ClipDataset, variant_path
 from dfd.train.metrics import auc, balanced_accuracy
 
 
+class _U8Clips(torch.utils.data.Dataset):
+    """Clean or fixed-degraded master pixels as uint8 [8,224,224,3] (1.2 MB per clip instead of 4.8 MB of float32 through the
+    DataLoader pipes); CLIP normalisation is done on the device. Same values as ClipDataset up to float rounding (~1e-7)."""
+
+    def __init__(self, ds: ClipDataset):
+        self.ds = ds
+
+    def __len__(self):
+        return len(self.ds)
+
+    def __getitem__(self, i):
+        r = self.ds.df.iloc[i]
+        return torch.from_numpy(np.ascontiguousarray(self.ds._load(r.sample_id, r.pixel_path))), r.sample_id, 1.0 if r.label == "fake" else 0.0
+
+
+@torch.no_grad()
+def predict_fast(model: torch.nn.Module, ds: ClipDataset, device: torch.device, batch_clips: int = 8, num_workers: int = 4) -> pd.DataFrame:
+    """Like predict() but ships uint8 and normalises on the device (about 2.5x faster evaluation on MPS)."""
+    from dfd.data.clip_dataset import CLIP_MEAN, CLIP_STD
+    was_training = model.training
+    model.eval()
+    mean, std = CLIP_MEAN.to(device), CLIP_STD.to(device)
+    dl = DataLoader(_U8Clips(ds), batch_size=batch_clips, shuffle=False, num_workers=num_workers, persistent_workers=False,
+                    prefetch_factor=4 if num_workers else None)
+    rows = []
+    for x, sid, y in dl:
+        x = x.to(device).permute(0, 1, 4, 2, 3).float().div_(255)
+        logit = model((x - mean) / std).float().cpu().numpy()
+        rows += [{"sample_id": s, "label": float(l), "logit": float(z)} for s, l, z in zip(sid, y, logit)]
+    model.train(was_training)
+    return pd.DataFrame(rows)
+
+
 @torch.no_grad()
 def predict(model: torch.nn.Module, ds: ClipDataset, device: torch.device, batch_clips: int = 4, num_workers: int = 0) -> pd.DataFrame:
     """One logit per video (clips are mean-pooled inside the model). Model is put in eval mode and restored."""

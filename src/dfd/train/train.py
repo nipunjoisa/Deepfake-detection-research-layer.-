@@ -32,7 +32,7 @@ from torch.utils.data import DataLoader, Dataset  # noqa: E402
 
 from dfd.data.clip_dataset import ClipDataset, TrainDegrade, build_eval_copies, filter_rows, load_manifest  # noqa: E402
 from dfd.models.classifier import build_classifier  # noqa: E402
-from dfd.train.evaluate import evaluate, predict  # noqa: E402
+from dfd.train.evaluate import evaluate, predict, predict_fast  # noqa: E402
 from dfd.train.metadata_ref import fit_metadata_model, metadata_auc  # noqa: E402
 from dfd.train.sampling import BalancedStream  # noqa: E402
 from dfd.train.schedule import lr_factor  # noqa: E402
@@ -203,7 +203,7 @@ def val_eval(model, val_df, val_deg_df, root, variants, device, batch_clips, nw,
     out = {}
     for v in variants:
         sub = val_df if v == "clean" else val_deg_df
-        pr = predict(model, ClipDataset(sub, root, variant=v, recipe=recipe), device, batch_clips, nw)
+        pr = predict_fast(model, ClipDataset(sub, root, variant=v, recipe=recipe), device, batch_clips, nw)
         out[v] = {"n": len(pr), "auc": auc(pr.label, pr.logit), "balanced_accuracy": balanced_accuracy(pr.label, pr.logit)}
     out["metadata_auc"] = metadata_auc(meta_model, val_df) if meta_model is not None else None
     return out
