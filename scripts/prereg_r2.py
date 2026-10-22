@@ -63,6 +63,7 @@ def main():
                       "holdout_clean": (holdout & s.group_id.isin(test_groups)).values, "group_id": s.group_id, "split_iid": s.split_iid,
                       "label": s.label, "generator_or_method": s.generator_or_method, "pair": s.pair})
     f.loc[f.role == "holdout_only", "role"] = "none"
+    f.loc[f.role == "test", "role"] = "test_seen"                 # Prompt 20 role names
     f.to_csv(REPO / "splits" / "holdout_r2_primary.csv.gz", index=False, compression="gzip")
     out["split_file"] = {"roles": f.role.value_counts().to_dict(), "holdout": int(f.in_test_holdout.sum()),
                          "holdout_fake": int((f.in_test_holdout & (f.label == "fake")).sum()), "holdout_real": int((f.in_test_holdout & (f.label == "real")).sum()),

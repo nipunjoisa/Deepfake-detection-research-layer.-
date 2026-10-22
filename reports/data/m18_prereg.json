@@ -1,0 +1,96 @@
+{
+ "rule": "python scripts/prereg_r2.py      -> reports/data/m18_prereg.json and splits/holdout_r2_primary.csv.gz\nInput: reports/data/m18_n2_floor.csv (frozen-CLIP N2 floor table) and splits/s_n2.csv.gz.\nGate 1: N2 metadata-only AUC of the held-out generator vs same-pair reals < 0.99.\nGate 2: N2 frozen-CLIP leave-one-generator-out AUC vs same-pair reals within [0.65, 0.95].\nCandidates pass both. Primary: Pika if it is a candidate (the closed-source generator); otherwise the candidate most\narchitecturally distinct from the remaining training generators (families: {ModelScope, VideoCrafter2} same family;\n{CogVideo, Mora} transformer-based; {MuseV, SVD} image-to-video; {Text2Video-Zero} training-free; {Pika} closed source):\na candidate with no other member of its family left in training is more distinct than one whose family partner stays;\nties broken by the lower Gate-2 AUC. Secondary: the best candidate from the other pair by the same ordering.\nIf no generator passes both gates: the primary hold-outs are the two whole-pair stress tests; single-generator hold-outs are\nexploratory, and the split file then holds the Pair2 hold-out (train Pair1, test Pair2) as the primary stress test.\n",
+ "gates": [
+  {
+   "held_out": "ModelScope",
+   "pair": "Pair1",
+   "meta_auc_n2": 1.0,
+   "clip_auc": 0.957,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "Pika",
+   "pair": "Pair1",
+   "meta_auc_n2": 0.9722,
+   "clip_auc": 0.9563,
+   "gate1": true,
+   "gate2": false
+  },
+  {
+   "held_out": "Text2Video-Zero",
+   "pair": "Pair1",
+   "meta_auc_n2": 1.0,
+   "clip_auc": 0.9821,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "VideoCrafter2",
+   "pair": "Pair1",
+   "meta_auc_n2": 0.9915,
+   "clip_auc": 0.9671,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "CogVideo",
+   "pair": "Pair2",
+   "meta_auc_n2": 0.4981,
+   "clip_auc": 0.9815,
+   "gate1": true,
+   "gate2": false
+  },
+  {
+   "held_out": "Mora",
+   "pair": "Pair2",
+   "meta_auc_n2": 0.5807,
+   "clip_auc": 0.9003,
+   "gate1": true,
+   "gate2": true
+  },
+  {
+   "held_out": "MuseV",
+   "pair": "Pair2",
+   "meta_auc_n2": 0.9993,
+   "clip_auc": 0.6185,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "SVD",
+   "pair": "Pair2",
+   "meta_auc_n2": 0.9989,
+   "clip_auc": 0.6006,
+   "gate1": false,
+   "gate2": false
+  }
+ ],
+ "candidates": [
+  "Mora"
+ ],
+ "outcome": "single-generator primary",
+ "primary": "Mora",
+ "secondary": null,
+ "ordering": [
+  {
+   "held_out": "Mora",
+   "closed_source": false,
+   "family_partner_in_training": true,
+   "clip_auc": 0.9003
+  }
+ ],
+ "split_file": {
+  "roles": {
+   "train": 36221,
+   "test_seen": 6953,
+   "val": 4588,
+   "none": 4000,
+   "excluded_blank": 238
+  },
+  "holdout": 5341,
+  "holdout_fake": 4000,
+  "holdout_real": 1341,
+  "holdout_clean": 1870
+ }
+}
