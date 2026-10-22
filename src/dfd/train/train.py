@@ -355,8 +355,11 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         opt.zero_grad(set_to_none=True)
         loss = F.binary_cross_entropy_with_logits(model(x), y)
         aux = getattr(model, "peft_aux_loss", None)           # Effort regularisers / DevFD orthogonality + balancing (None for LayerNorm)
+        aux_v = 0.0
         if aux is not None:
-            loss = loss + aux(y)
+            a = aux(y)
+            loss = loss + a
+            aux_v = float(a.detach())                          # logged separately: "loss" is BCE + aux for these modes
         loss.backward()
         if o["grad_clip"]:
             torch.nn.utils.clip_grad_norm_(params, o["grad_clip"])
@@ -368,7 +371,7 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         losses.append(lv); ips.append(n_img / dt); step_secs.append(dt); vram.append(vram_mib(device))
         log.write(json.dumps({"step": step + 1, "epoch": int(batch["epoch"][0]), "loss": lv, "images_per_s": round(n_img / dt, 2),
                               "step_s": round(dt, 4), "data_wait_s": round(t_wait, 4), "vram_peak_mib": vram[-1],
-                              "lr": {g["name"]: g["lr"] for g in opt.param_groups}, "n_fake": int(y.sum().item()), "t": round(time.time(), 3),
+                              "lr": {g["name"]: g["lr"] for g in opt.param_groups}, "n_fake": int(y.sum().item()), "t": round(time.time(), 3), "aux_loss": round(aux_v, 6),
                               **info}) + "\n")
         log.flush()
         for sid, sd, dg in zip(batch["sample_id"], batch["seed"].tolist(), batch["degradation"]):
