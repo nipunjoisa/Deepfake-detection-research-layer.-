@@ -3,6 +3,7 @@ never train PEFT on these). Resumable and checkpointed.
 
 python scripts/embed_cache.py build          # GenVidBench r1 (labelled + 6.7m) then DF40 r1 (full frame + 256x256)
 python scripts/embed_cache.py manifest       # write the shard manifest (in git) from the shard sidecars
+r2 / other caches (env overrides): DFD_EMB_MANIFEST=manifests/n2.parquet DFD_EMB_NAME=clip_vitb16_frozen_n2 python scripts/embed_cache.py build
 
 Backbone: dfd.models.build_backbone() (contiguous attention, OpenAI weights), fp32, MPS, eval, no_grad.
 Input: stored uint8 224x224 RGB / 255, CLIP mean/std. Output per video: the 8 per-frame image embeddings
@@ -32,8 +33,10 @@ from dfd.data.sampler import decode_pixels  # noqa: E402
 from dfd.models import build_backbone  # noqa: E402
 
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
-OUT = ROOT / "embeddings" / "clip_vitb16_frozen_r1"
-REPO_MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "data" / "clip_vitb16_frozen_r1_shards.json.gz"
+NAME = os.environ.get("DFD_EMB_NAME", "clip_vitb16_frozen_r1")
+SRC_MANIFEST = os.environ.get("DFD_EMB_MANIFEST")          # one manifest instead of the r1 GenVidBench + DF40 pair
+OUT = ROOT / "embeddings" / NAME
+REPO_MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "data" / f"{NAME}_shards.json.gz"
 SHARD = 2000
 BATCH_VIDEOS = 8
 MEAN = torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1)
@@ -49,6 +52,9 @@ def sha(p: Path) -> str:
 
 
 def videos() -> pd.DataFrame:
+    if SRC_MANIFEST:
+        v = pd.read_parquet(ROOT / SRC_MANIFEST, columns=["sample_id", "pixel_path", "source_dataset"]).rename(columns={"source_dataset": "dataset"})
+        return v.sort_values(["dataset", "sample_id"]).reset_index(drop=True)      # fixed order for resumable shards
     g = pd.read_parquet(ROOT / "manifests" / "genvidbench_r1.parquet", columns=["sample_id", "pixel_path"]); g["dataset"] = "GenVidBench"
     d = pd.read_parquet(ROOT / "manifests" / "df40_r1.parquet", columns=["sample_id", "pixel_path"]); d["dataset"] = "DF40"
     return pd.concat([g, d], ignore_index=True)       # fixed order: shard k always holds the same videos
@@ -70,7 +76,7 @@ def cmd_build():
     v = videos()
     n_shards = (len(v) + SHARD - 1) // SHARD
     n_img = len(v) * 8
-    print(f"videos {len(v):,} ({(v.dataset == 'GenVidBench').sum():,} GenVidBench + {(v.dataset == 'DF40').sum():,} DF40), images {n_img:,}, "
+    print(f"videos {len(v):,} ({v.dataset.value_counts().to_dict()}), images {n_img:,}, "
           f"shards {n_shards}; expected cache size {len(v) * 8 * 512 * 2 / 1e9:.2f} GB fp16; at 80-87 img/s about "
           f"{n_img / 87 / 3600:.1f}-{n_img / 80 / 3600:.1f} h", flush=True)
     dev = torch.device("mps")
@@ -124,9 +130,9 @@ def cmd_manifest():
     REPO_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     import gzip
     with gzip.open(REPO_MANIFEST, "wt") as fz:
-        fz.write(json.dumps({"cache_dir": "$DFD_DATA_ROOT/embeddings/clip_vitb16_frozen_r1", "backbone": "dfd.models.build_backbone() "
+        fz.write(json.dumps({"cache_dir": f"$DFD_DATA_ROOT/embeddings/{NAME}", "source_manifest": SRC_MANIFEST or "genvidbench_r1 + df40_r1", "backbone": "dfd.models.build_backbone() "
                                          "ViT-B-16-quickgelu openai, contiguous attention, fp32 MPS, eval", "embedding": "per-frame image embedding, "
-                                         "not L2-normalised, float16", "recipe": "r1", "videos": total, "bytes": size, "shards": shards}))
+                                         "not L2-normalised, float16", "recipe": "r2" if "n2" in NAME else "r1", "videos": total, "bytes": size, "shards": shards}))
     print("manifest:", len(shards), "shards,", total, "videos,", size, "bytes ->", REPO_MANIFEST)
 
 
