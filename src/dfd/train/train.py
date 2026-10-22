@@ -84,7 +84,13 @@ def apply_overrides(cfg: dict, items: list[str]) -> dict:
         parts = key.split(".")
         for p in parts[:-1]:
             d = d.setdefault(p, {})
-        d[parts[-1]] = yaml.safe_load(val)
+        v = yaml.safe_load(val)
+        if isinstance(v, str):                      # YAML 1.1 reads "1e-3" as a string; numbers given on the command line should be numbers
+            try:
+                v = float(v)
+            except ValueError:
+                pass
+        d[parts[-1]] = v
     return cfg
 
 

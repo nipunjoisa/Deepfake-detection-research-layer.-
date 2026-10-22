@@ -1,0 +1,103 @@
+{
+ "n_videos": 2079,
+ "groups": {
+  "cdf_real": 589,
+  "cdf_syn": 606,
+  "cdf_yt": 300,
+  "ff_df": 142,
+  "ff_fs": 148,
+  "ff_nt": 144,
+  "ff_orig": 150
+ },
+ "ffpp_originals_consistency": {
+  "n_matched": 124,
+  "min_cosine": 0.9999997615814209,
+  "median_cosine": 1.0,
+  "max_abs_diff": 0.0009317398071289062,
+  "note": "npz is fp16 per-frame; the slice embeddings here are fp32 mean-pooled"
+ },
+ "calibration": {
+  "head": "sklearn LogisticRegression C=100 on frozen mean embeddings (stand-in for a trained head), Celeb-DF train",
+  "n_train": 1174,
+  "n_calibration": 92,
+  "n_ood_fit": 93,
+  "n_test": 136,
+  "temperature": 19.684705889115726,
+  "fit_on_calibration_set": {
+   "ece_before": 0.3398219227385159,
+   "ece_after": 0.14452359436809636,
+   "nll_before": 3.466008106687197,
+   "nll_after": 0.6382186094562866,
+   "acc": 0.6413043478260869
+  },
+  "test": {
+   "acc": 0.7279411764705882,
+   "ece_before": 0.27731379715006915,
+   "ece_after": 0.14862172238734025,
+   "ece_before_ci_note": "single split, 15 equal-width bins; with ~200 test videos ECE has a sampling error of a few points"
+  }
+ },
+ "ood": {
+  "mahalanobis_shrinkage": 0.2305785692914379,
+  "sets": {
+   "fit_set (Celeb-DF val half)": {
+    "n": 93,
+    "mahalanobis_median": 80.5799364181455,
+    "mahalanobis_mean": 82.88554187238144,
+    "energy_median": -0.10665053634210603,
+    "energy_mean": -4.621403186476162
+   },
+   "seen_test (Celeb-DF test)": {
+    "n": 136,
+    "mahalanobis_median": 1304.675643236862,
+    "mahalanobis_mean": 1374.2260492547678,
+    "energy_median": -0.0016441499545747844,
+    "energy_mean": -3.444960315605733
+   },
+   "unseen FF++ videos of the slice (all splits)": {
+    "n": 584,
+    "mahalanobis_median": 1694.6854282942377,
+    "mahalanobis_mean": 1754.9987057282033,
+    "energy_median": -1.06920337930844e-05,
+    "energy_mean": -3.0621160413891695
+   },
+   "unseen FF++ originals npz (124)": {
+    "n": 124,
+    "mahalanobis_median": 1762.8028000876982,
+    "mahalanobis_mean": 1803.2435658404884,
+    "energy_median": -4.961357770434398e-07,
+    "energy_mean": -1.7328934716595845
+   }
+  },
+  "auroc_unseen_slice_vs_seen_test": {
+   "mahalanobis": 0.7283440773569703,
+   "energy": 0.5552100120870266
+  },
+  "auroc_unseen_npz_vs_seen_test": {
+   "mahalanobis": 0.7484582542694497,
+   "energy": 0.6253557874762808
+  },
+  "auroc_unseen_slice_vs_fit_set": {
+   "mahalanobis": 1.0,
+   "energy": 0.6082817793489469
+  },
+  "unseen_exceeds_fit_set_median": {
+   "mahalanobis": true,
+   "energy": true
+  },
+  "fit_on_train_split": {
+   "n_fit": 1174,
+   "shrinkage": 0.04324631311783278,
+   "mahalanobis_median": {
+    "fit_set (train, in-sample)": 329.10003739097397,
+    "seen val+test (held out)": 780.7298730279226,
+    "unseen FF++ slice videos": 1374.3221277428204,
+    "unseen FF++ originals npz": 1390.0694397231227
+   },
+   "auroc_unseen_slice_vs_seen_val_test": 0.8109023599197711,
+   "auroc_unseen_npz_vs_seen_val_test": 0.8192895186413426,
+   "auroc_unseen_slice_vs_fit_set": 0.9965038738885907,
+   "energy_auroc_unseen_slice_vs_seen_val_test": 0.6102878419323177
+  }
+ }
+}
