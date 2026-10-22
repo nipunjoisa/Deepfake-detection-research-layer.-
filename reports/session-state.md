@@ -1,8 +1,9 @@
-# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12, P20)
+# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12, P20, P24 r2)
 
 A new session must read this file first and continue from **Next**.
 
 ## Done
+- 2026-10-23 04:15 P24 done: recipe r2 (PROPOSED R-2); S-N2 52,000; r2 build 62,884 (3 failures); N2 cache 515 MB; m18 N2 floor table; PRE-REGISTRATION e0d55f5 (primary Mora, no secondary); Run C 2,000 steps: Mora hold-out 0.942 r2 / 0.934 r1 (frozen floor 0.900); balanced subsample r2 0.885 / r1 0.869 (gap closed); test_seen 0.887. reports/m18-n2-floor.md, reports/m19-run-c.md.
 - 2026-10-22 02:59 P20 done: reports/m14-baseline.md. Run A (Pika held out) 3,000 steps, Run B (SVD held out) 2,000 steps; Pika hold-out AUC 1.000 (trivial), SVD hold-out 0.549 (below frozen floor 0.645; 0.382 on N2-eval); random-test subsample drops 0.10-0.13 AUC under the N2-eval re-encode; DF40 pairing 0 confirmed by the cosine rule (names strongly supported).
 - 2026-10-21 17:21 m12 done: frozen-CLIP cache (170,683 videos, 1.40 GB fp16, 80.6 img/s, 4.71 h); LOGO floor table reports/m12-logo-floor.md: all 8 single-generator hold-outs metadata-degenerate (>= 0.994), only whole-pair hold-outs not; blank frames all real (493 labelled); DF40 pairing BLOCKED (FF++ originals on the ASUS); exclusions (54) written; bench_mps_forward uses build_backbone.
 - 2026-10-20 22:23 Prompt 16 done: reports/m11-full-build.md. GenVidBench r1: 156,061 videos built (141,941 labelled + 14,120 6.7m), 54 documented failures (17 zero_byte Pika, 25 too_few_frames, 10 constant_pixels, 2 decode_error), 1.81 h, 89.9 GB pixels; DF40 r1: 14,622 (7,567 full frame + 7,055 face_crop_native eval_only), 0.21 h, 7.06 GB; split_iid in git (0 groups cross splits). Free 468.4 GiB.
@@ -23,7 +24,7 @@ A new session must read this file first and continue from **Next**.
 - Nothing.
 
 ## Next
-- Awaiting rulings: hold-out choice given Pika is trivial and SVD fails; whether to add an N2-style normalised recipe (r2) for training; DF40 pairing rule (cosine on same index cannot confirm manipulated videos).
+- Awaiting rulings: duration normalisation (the remaining metadata cue under r2); a Pair1 hold-out (none passed the gates); face-side evaluation of Run C.
 
 ## Blockers
 - 2026-10-21 18:31 CoCoVideo-26K (m15, Prompt 22): Google Drive 'Quota exceeded'; still refused 2026-10-22 08:33-10:37 (5 polls, then the Mac slept lid-closed on battery) and at 20:50. Not bypassed. The 0 B resume target and the quota pages are in $DFD_DATA_ROOT/raw/cocovideo/. EULA read: use permitted (non-commercial research), no redistribution, citation required. Resume command in reports/m15-cocovideo.md.
@@ -67,6 +68,9 @@ A new session must read this file first and continue from **Next**.
 - D24 (18:44): P20 split files live in splits/p20/ (gzipped; data/ is gitignored); test-split reals belong to both test_seen and the hold-out, so the files carry a `role` column plus `in_test_holdout` and a leak-free `holdout_clean` flag.
 - D25 (19:15): final evaluation uses a uint8 fast predictor, caches logits per set, robustness on a fixed balanced 500-video test subsample, open-world on all Sora + Kling + a seeded 2,000 OpenSora; metadata-only AUC per set = 5-fold CV GBT on the set's own metadata.
 - D26 (19:06, 19:34): Run A stopped by hand twice and resumed bit-exact: at step ~260 (inside warmup) to re-plan (the first plan, 2,000 steps, used an eval-rate probe distorted by the concurrent N2-eval build), and after ckpt_500 to switch periodic validation to the uint8 fast path (898 s -> 669 s per validation).
+
+- D27 (2026-10-22 20:30): r2 paths: split files in splits/ (gzipped), pixels in $DFD_DATA_ROOT/pixels_n2/ (Prompt 20 copies reused from pixels_n2eval/), manifest manifests/n2.parquet, cache embeddings/clip_vitb16_frozen_n2.
+- D28 (2026-10-23 00:54): Run C uses data.recipe=r2 so its fixed degraded val copies (eval_degraded/r2/) do not collide with r1 copies of the same sample ids.
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.
