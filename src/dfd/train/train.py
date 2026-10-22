@@ -354,6 +354,9 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         t0 = time.perf_counter()
         opt.zero_grad(set_to_none=True)
         loss = F.binary_cross_entropy_with_logits(model(x), y)
+        aux = getattr(model, "peft_aux_loss", None)           # Effort regularisers / DevFD orthogonality + balancing (None for LayerNorm)
+        if aux is not None:
+            loss = loss + aux(y)
         loss.backward()
         if o["grad_clip"]:
             torch.nn.utils.clip_grad_norm_(params, o["grad_clip"])

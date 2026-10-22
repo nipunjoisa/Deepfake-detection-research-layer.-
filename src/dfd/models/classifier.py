@@ -32,10 +32,11 @@ class VideoClassifier(nn.Module):
 
 def build_classifier(model_cfg: dict | None = None):
     """-> (model, peft_report). model_cfg keys: contiguous_attn (True), pretrained ('openai' or null), peft ('layernorm'),
-    grad_checkpointing (False)."""
+    grad_checkpointing (False), peft_kwargs ({}: options of the PEFT mode, e.g. effort_svd residual_rank, devfd n_fake / rank).
+    A PEFT mode may attach `model.peft_aux_loss(labels)`; the trainer adds it to the BCE loss."""
     c = {"contiguous_attn": True, "pretrained": "openai", "peft": "layernorm", "grad_checkpointing": False, **(model_cfg or {})}
     backbone = build_visual(contiguous_attn=c["contiguous_attn"], pretrained=c["pretrained"])
     model = VideoClassifier(backbone)
-    report = apply_peft(model, backbone, model.head, mode=c["peft"])
+    report = apply_peft(model, backbone, model.head, mode=c["peft"], **(c.get("peft_kwargs") or {}))
     model.set_grad_checkpointing(bool(c["grad_checkpointing"]))
     return model, report
