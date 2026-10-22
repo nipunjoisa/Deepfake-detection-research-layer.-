@@ -17,6 +17,7 @@ dependencies = [
     "pyyaml",
     "opencv-python-headless",   # ASUS pins 4.11.0.86
     "av>=17",                   # PyAV video decoding (dfd.data.sampler); ASUS Python 3.11 has av 18.1.0 (19.x needs Python >=3.12)
+    "scikit-learn",             # dfd.train.metadata_ref, scripts/probe_s1.py; 1.9.1 on both machines
 ]
 
 [project.optional-dependencies]

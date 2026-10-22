@@ -58,7 +58,7 @@ FaceForensics++ Terms of Use apply: no video, no download-script output and not 
   - Same format as the Prompt 18 cache: `$DFD_DATA_ROOT/embeddings/clip_vitb16_frozen_r1_ffpp/shard_00000.npy`, float16 (1000, 8, 512), not L2-normalised, with a `.json` sidecar.
   - Shard manifest in git: `reports/data/clip_vitb16_frozen_r1_ffpp_shards.json.gz`.
   - Speed: 8,000 images in 168 s (47.6 img/s, shared machine).
-- Code: `scripts/ffpp_originals.py` (build / embed / pair). It is **not committed**, because the task said to commit manifests and reports only.
+- Code: `scripts/ffpp_originals.py` (build / embed / pair / verify / apply / split). Committed in the follow-up (section 9), as instructed.
 
 ## 5. DF40 pairing check (step 6)
 **Scope.** The full-frame DF40 fakes number 7,567. The 8 face-swap methods give 6,143 of them:
@@ -103,7 +103,7 @@ The other two full-frame methods are sadtalker (708) and wav2lip (716).
   - Why (INFERRED): a face-swap fake differs from its original in the face region, so its frozen-CLIP frame embedding cannot equal the original's. Cosine > 0.999 is the right test for identical files, not for a fake against its source.
   - Prompt 20 step 6 reached the same result on 997 candidates (0 confirmed; name-matched median 0.962 vs random 0.514).
 - **The name mapping itself is strongly supported.** For all 300 of 300 sampled fakes, the per-method rule picks the original whose pixels match: the matched median PSNR is never below 20.1 dB, and the other id's median PSNR is never above 14.7 dB.
-- **MISMATCH (task text vs data): fsgan names are `source_target`.** fsgan's background video is the **second** id (37 of 37). The task assumed "real = original of the first (target) id" for all methods. For fsgan that maps 686 fakes to the wrong video. Prompt 20's 94 fsgan rows used the first id; they are kept and annotated as wrong (`note`).
+- **MISMATCH (task text vs data): fsgan names are `source_target`.** fsgan's background video is the **second** id (37 of 37). The task assumed "real = original of the first (target) id" for all methods. For fsgan that maps 686 fakes to the wrong video. Prompt 20's 94 fsgan rows used the first id; they were annotated first, then **fixed in the follow-up** (section 9).
 - **SHA-256 identity check: not applicable here.** The per-id list of the 95 DF40 faceswap videos that are SHA-identical to local FaceSwap c23 copies (reports/df40-hf-mirror.md) is not recorded anywhere on this Mac or in git. Prompt 20 also found `sha_identical=False` for all its rows. So no pair is verified by SHA identity in this task.
 - **Split leak risk (surprising).** The mapped originals follow the official FF++ split as follows:
   - blendface, e4s, facedancer, faceswap, fsgan and mobileswap map only to FF++ **train** originals.
@@ -119,8 +119,8 @@ The other two full-frame methods are sadtalker (708) and wav2lip (716).
 - `verified = Y` for 0 rows under the stated criterion.
 - Per-sample detail: `reports/data/df40_pair_check.csv`. Per-method summary: `reports/data/df40_pair_check_summary.csv`.
 
-**Manifest update: none made.** The task allows `needs_real_pair=False` only for verified pairs, and 0 are verified under the stated criterion. So `df40_r1.parquet` is unchanged and all 14,622 rows stay `True`. (The manifest is a gitignored parquet in the data root anyway, so a "manifest update commit" could only carry the CSV.)
-- **Ruling needed.** One option is to accept the pixel test as verification: matched-id PSNR ≥ 20 dB and other-id PSNR ≤ 15 dB on the compared frames, which 300 of 300 pass. Then either flip `needs_real_pair` on the 300 checked fakes, or run the same test on all 6,143 (about 1 h on 2 workers) and flip those that pass.
+**Manifest update (first pass): none made.** Superseded by the follow-up ruling and the manifest update in section 9. The task allowed `needs_real_pair=False` only for verified pairs, and 0 are verified under the stated criterion. So `df40_r1.parquet` is unchanged and all 14,622 rows stay `True`. (The manifest is a gitignored parquet in the data root anyway, so a "manifest update commit" could only carry the CSV.)
+- (Proposed at the time, since ruled on; see section 9.) One option was to accept the pixel test as verification: matched-id PSNR ≥ 20 dB and other-id PSNR ≤ 15 dB on the compared frames, which 300 of 300 pass. Then either flip `needs_real_pair` on the 300 checked fakes, or run the same test on all 6,143 (about 1 h on 2 workers) and flip those that pass.
 
 ## 6. sadtalker and wav2lip (step 7)
 - **Names:** `<FF++ id>_<11-char YouTube id>_<5xxxx>`, for example `451_avuhY7D71sQ_50035`.
@@ -140,35 +140,113 @@ The other two full-frame methods are sadtalker (708) and wav2lip (716).
   - Nothing was downloaded for these methods.
   - Not added to `df40_real_pairs.csv` beyond Prompt 20's rows; the task limits the flag work to face-swap methods.
 
-## 7. Face-side Claim B data now held
+## 7. Face-side Claim B data now held (after the follow-up)
 - **Real (face domain):** all 1,000 FF++ c23 originals, verified, as an r1 pixel master, manifest and frozen-CLIP embeddings, with the official split. Previously 124.
 - **Fake (face domain, full frame):** the DF40 full-frame methods, 7,567 videos:
-  - 6,143 face-swap videos, every one name-mapped to its original (fsgan by the second id), 300 checked by pixels.
-  - 1,424 sadtalker/wav2lip videos, mapped by first id. wav2lip is frame-aligned; sadtalker is identity-aligned only.
-  - The 7,055 face-sized reenactment clips stay framing-confounded and `eval_only`.
+  - 6,143 face-swap videos, every one mapped to its original (fsgan by the second id). **6,113 verified by rule psnr20_margin5** and now `needs_real_pair=False`.
+  - 1,424 sadtalker/wav2lip videos, mapped by first id. wav2lip is frame-aligned; sadtalker is identity-aligned only. Not verified by rule (outside its scope), so still `needs_real_pair=True`.
+  - The 7,055 face-sized reenactment clips stay framing-confounded and `eval_only`. Their original is the first id by naming (INFERRED).
+- **Split:** `splits/face_side_by_original_id.csv`. Every FF++-domain fake inherits its original's official FF++ role, and no id crosses roles (section 9).
 - **Remaining gap:**
-  1. **Verification ruling.** `needs_real_pair` is still True for all 14,622 DF40 rows, because the stated cosine criterion cannot pass for face-swap fakes. A ruling on the pixel criterion is needed before the paired loader can use these pairs.
-  2. **Split ruling.** inswap/simswap fakes map to FF++ val/test originals, so the split must be grouped by original id, or the FF++ split followed for fakes too.
-  3. **Unchecked fakes.** 5,843 face-swap fakes are mapped by rule but not individually checked.
-  4. **Other data.** No Celeb-DF-domain data and no LRS3 audio.
-  5. **SHA list.** The 95-video SHA identity list is not on record.
+  1. **30 unverified face-swap fakes.** 28 e4s fakes have matched PSNR below 20 dB with a clear margin. 2 facedancer fakes are 512x512 face-sized clips inside the full-frame zip (section 9).
+  2. **sadtalker and wav2lip.** No verification rule covers them yet. wav2lip would pass the face-swap rule on the 20-video sample (PSNR median 28 dB); sadtalker would not (18.9 dB, drifting).
+  3. **Other data.** No Celeb-DF-domain data and no LRS3 audio.
+  4. **SHA list.** The 95-video SHA identity list is not on record.
+  5. **pair_id.** `pair_id` is still null for DF40 fakes. The mapping lives in `df40_real_pairs.csv`, and the paired loader would need `pair_id` (or a join on that CSV) to use it. Not changed, because it was not asked for.
 
 ## 8. Files
-- **In git (this commit):**
+- **In git:**
   - this report
   - `reports/data/ffpp_originals_inventory.csv`
   - `reports/data/clip_vitb16_frozen_r1_ffpp_shards.json.gz`
-  - `reports/data/df40_real_pairs.csv` (extended)
+  - `reports/data/df40_real_pairs.csv`
   - `reports/data/df40_pair_check.csv`
   - `reports/data/df40_pair_check_summary.csv`
+  - from the follow-up: `splits/face_side_by_original_id.csv`, `tests/test_face_side_split.py`, `scripts/ffpp_originals.py`, `pyproject.toml` (scikit-learn)
 - **Not in git:**
   - raw videos (1.94 GB)
+  - the authors' download script and its output
   - `manifests/ffpp_originals_sha256.csv`
   - `manifests/ffpp_r1.parquet`
+  - `manifests/df40_r1.parquet` (gitignored `*.parquet`)
   - pixels (`pixels/ffpp/`)
   - embeddings
-  - the download script
-  - `scripts/ffpp_originals.py`
-  - logs `logs/m17_ffpp_{download,build,embed,pair}.log`
-- **Kept as a backup:** Prompt 20's CSV, `scratch/df40_real_pairs.P20.backup.csv`.
-- **Test leftover:** 3 test PNGs in `scratch/m17_test/`. Nothing was deleted.
+  - logs `logs/m17_ffpp_{download,build,embed,pair,verify}.log`
+- **Backups (data root, nothing deleted):**
+  - `manifests/df40_r1.before_m17_apply.parquet` (manifest before the flag update)
+  - `scratch/df40_real_pairs.P20.backup.csv` (Prompt 20's CSV)
+  - `scratch/df40_real_pairs.e28f8f7.backup.csv` (CSV before the follow-up)
+- **Test leftover:** 3 test PNGs in `scratch/m17_test/`.
+
+## 9. Follow-up (2026-10-22): verification rule, manifest update, split policy
+**Rule `psnr20_margin5` (ruled by the user).** A face-swap fake is verified when, at the fake's own r1 frame indices:
+- PSNR(matched original) ≥ 20 dB, and
+- that PSNR exceeds the best PSNR among the other candidate originals by ≥ 5 dB.
+
+How it was applied:
+- **Mapping:** fsgan = second id; the other seven methods = first id.
+- **PSNR:** pooled over the compared frames, i.e. PSNR of the mean MSE of the 224x224 r1 pixels.
+- **Candidates:** the **two originals named in the fake's id**. Interpretation: these are the only candidates a name can point to. The other 998 originals were not scanned.
+- **Frame count:** where the fake is 1-2 frames longer than its original, the out-of-range r1 frame cannot be compared, so 7 frames were used (column `n_frames_compared`). This affects e4s 402, facedancer 146, simswap 9 and blendface 3 fakes. Among the 6,113 verified fakes, 544 were verified on 7 frames, not 8 (blendface 3, e4s 388, facedancer 144, simswap 9); 5,569 on all 8. This is a reading of "over 8 frames", flagged here for the user.
+- **Run:** all 6,143 fakes, 12,286 comparisons. Each original was decoded once (1,000 decodes) in 120 s with 2 workers under nice, much faster than the 1 h estimate.
+
+| method | fakes | verified | unverified | PSNR matched min / median | best other max | margin min |
+|---|---|---|---|---|---|---|
+| blendface | 712 | 712 | 0 | 23.1 / 27.6 | 14.1 | 11.3 |
+| e4s | 718 | **690** | 28 | 14.8 / 28.1 | 14.8 | 5.8 |
+| facedancer | 716 | **714** | 2 | 6.6 / 35.2 | 14.5 | -2.0 |
+| faceswap | 720 | 720 | 0 | 23.3 / 35.8 | 14.4 | 14.9 |
+| fsgan | 686 | 686 | 0 | 21.2 / 34.3 | 14.6 | 14.4 |
+| inswap | 883 | 883 | 0 | 20.4 / 33.9 | 14.3 | 12.8 |
+| mobileswap | 719 | 719 | 0 | 27.5 / 37.6 | 14.4 | 20.3 |
+| simswap | 989 | 989 | 0 | 23.7 / 27.9 | 13.9 | 11.5 |
+| **total** | **6,143** | **6,113** | **30** | | | |
+
+**Why the 30 are unverified (MEASURED):**
+- **e4s, 28 fakes:** they fail only the 20 dB floor, with matched PSNR 14.8-20.0 dB. All have margin ≥ 5.8 dB over the other id (other-id PSNR 6.3-11.1 dB), the same resolution as the matched original, and frame counts equal to the original's or 1-2 more. The mapping is very likely right (INFERRED); e4s changes more of the frame in these clips.
+- **facedancer, 2 fakes (`604_703`, `281_474`):** 512x512 at 24 fps with 1,981 / 743 frames, against 1280x720 30 fps originals with 825 / 309 frames. These are face-sized clips inside the full-frame zip. Only 3 of 8 indices exist in the original, and PSNR is 6.6 / 9.8 dB. They are not full-frame and should probably be marked `face_crop_native` (not changed; needs a ruling).
+
+**Other findings from the full run (MEASURED):**
+- **e4s fps shortcut.** **e4s writes every fake at 24 fps** whatever its original's rate: 702 of 718 differ from the original (25→24: 349, 30→24: 346, others 7), with frame counts kept. So fps alone identifies e4s, which is a shortcut-audit item.
+- **faceswap fps.** faceswap differs from its original's fps in 12 fakes, in mirrored pairs (29↔30, 15↔18, 25↔30).
+- **Resolution.** Every other fake has its original's resolution.
+
+**`reports/data/df40_real_pairs.csv`:** one row per face-swap fake (6,143) plus Prompt 20's 188 sadtalker/wav2lip rows, 6,331 in total.
+- **fsgan fix.** The 94 Prompt 20 fsgan rows were **fixed**: `ff_original` / `real_video_id` set to the second id, `name_role` updated, and a `note` saying their P20 `cos_*` values were measured against the wrong (first) id. The 94 m17 rows that duplicated them were dropped.
+- **New columns:** `psnr_matched`, `psnr_best_other`, `margin`, `n_frames_compared`, `rule_version=psnr20_margin5`.
+- **`verified`.** For face-swap rows, `verified` now follows this rule (6,113 Y). Prompt 20's own cosine outcome stays in its `confirmed` column.
+
+**Manifest update.**
+- `python scripts/ffpp_originals.py apply` sets `needs_real_pair=False` for exactly the 6,113 verified `df40_sample_id`s and True for every other row of `$DFD_DATA_ROOT/manifests/df40_r1.parquet`:
+  - before: 14,622 True
+  - after: 8,509 True and 6,113 False (simswap 989, inswap 883, faceswap 720, mobileswap 719, facedancer 714, blendface 712, e4s 690, fsgan 686)
+  - All other columns and the row order are unchanged (checked against the backup). The write is atomic.
+- **The manifest is gitignored** (`*.parquet`, data root). The commit therefore carries the CSV and the script that regenerates the update (`verify` then `apply`), not the parquet.
+- Code that reads `needs_real_pair`: only `scripts/build_full_r1.py`, which writes it. A rerun of `build_full_r1.py merge` would reset the flag to True, so rerun `apply` after any rebuild.
+
+**Split policy: `splits/face_side_by_original_id.csv`.** It lives in the repo's `splits/` (committed, next to the other split files), not `data/splits/`, which is gitignored (`/data/*`).
+- **Rows:** 1,000 originals plus 14,622 DF40 fakes.
+- **Columns:** `video_id, original_id, role`, plus `method, sample_id, basis, other_id, other_id_role, df40_split`.
+- **Rule:** each fake takes the official FF++ role of its original id (train 720 / val 140 / test 140), not DF40's.
+- **`basis`:**
+  - face-swap = `measured_psnr_all`
+  - sadtalker/wav2lip = `measured_sample_first_id`
+  - the 10 reenactment methods = `inferred_first_id` (not measurable on 256x256 crops)
+- **Test:** `tests/test_face_side_split.py` (4 tests, all pass) checks that:
+  - no original id appears in two roles
+  - the originals give 720/140/140
+  - every fake has its original's role
+  - the other named id never crosses roles
+
+| method | train | val | test |
+|---|---|---|---|
+| blendface, e4s, facedancer, faceswap, fsgan, mobileswap | 712, 718, 716, 720, 686, 719 | 0 | 0 |
+| **inswap** | 664 | **101** | **118** |
+| **simswap** | 714 | **135** | **140** |
+| sadtalker, wav2lip | 708, 716 | 0 | 0 |
+| 10 reenactment methods (eval_only) | 7,055 | 0 | 0 |
+| **all DF40 fakes** | **14,128** | **236** | **258** |
+
+- **Moves.** All 14,622 DF40 fakes come from DF40's `train/` zips. Under this policy **494 move from DF40-train to FF++ val/test: inswap 219 (101 val + 118 test) and simswap 275 (135 val + 140 test)**. None move the other way, because we hold no DF40 val/test zips.
+- **No identity leak.** No fake has its other named id (the swapped-in identity or driver) in a different role than its original (0 of 14,622). The official FF++ split keeps each id pair together, so identity does not leak across roles either.
+- **Manifest split column.** The manifest's `split` column for DF40 is still null; this file is the split source. Not written into the manifest, because it was not asked for.
