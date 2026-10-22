@@ -53,11 +53,8 @@ def test_forward_shape_and_mean_pooling(built):
     assert out.shape == (2,) and torch.allclose(out, per_frame.mean(1), atol=1e-5)
 
 
-def test_stub_modes_raise_not_implemented(built):
+def test_unknown_mode_raises_and_modes_registered(built):
     model, _ = built
-    for mode in ("effort_svd", "devfd"):
-        with pytest.raises(NotImplementedError):
-            apply_peft(model, model.backbone, model.head, mode=mode)
     with pytest.raises(ValueError):
         apply_peft(model, model.backbone, model.head, mode="full")
     assert set(PEFT_MODES) == {"layernorm", "effort_svd", "devfd"}
