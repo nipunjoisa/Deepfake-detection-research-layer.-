@@ -2,7 +2,7 @@
 
 Machine: MacBook (MPS), terminal B, alongside Prompt 20 in terminal A. AC power, lid open; jobs under `caffeinate -i -s` and `nice -n 10`.
 
-**Status: BLOCKED at step 2 (Google Drive quota). Steps 3-8 not started.**
+**Status: BLOCKED at step 2 (Google Drive quota, still in force about 26 h after the first refusal). Steps 3-8 not started; the licence was read from the signed EULA (see Licence).**
 
 ## Step 1 — file facts (measured, no download)
 Source: the authors' Drive share, id `1PTBOO5ckPHPf0GX4Gnjc_FLEL6_u2FwW`.
@@ -27,6 +27,23 @@ Source: the authors' Drive share, id `1PTBOO5ckPHPf0GX4Gnjc_FLEL6_u2FwW`.
   - `.confirm_page.html`: the confirmation page.
 - Log: `$DFD_DATA_ROOT/logs/dl_gdrive_CoCoVideo-26K.zip.log`.
 
+## Step 2 retry window (Prompt 22 update, 2026-10-22)
+- `scripts/dl_gdrive_poll.sh` (new): every 30 min, checks `~/Downloads/CoCoVideo-26K*.zip` for an exact-size manual copy (if found: stops retries, renames any partial aside, moves the copy, checks size, writes SHA-256), otherwise starts one guarded `dl_gdrive.sh` attempt. Deadline 12 h. Run under `caffeinate -i -s nice -n 10`.
+- Started 2026-10-22 08:33:13, deadline 20:33:13. Attempts at 08:33, 09:04, 09:35, 10:06 and 10:37 all returned the quota page, and each was rolled back to 0 B (exit 3).
+- **Only 5 of the planned 24 attempts ran.** At 10:38:16 the Mac entered `Clamshell Sleep` on battery (pmset log: "Using Batt (Charge:99%)"). `caffeinate -s` only prevents system sleep on AC, so the poller was frozen until the Mac woke; its next tick (20:50:14) was past the deadline and it exited 2 (gave up). No manual copy appeared in ~/Downloads.
+- 20:50:47: one more guarded attempt on AC, about 26 h after the first refusal: same quota page, rolled back to 0 B.
+- Lesson: an unattended retry window on this Mac needs AC power with the lid open; caffeinate cannot stop lid-closed sleep on battery.
+
+## Licence (read from the signed EULA, not from the archive)
+Source: `~/Downloads/CoCoVideo_User_License.pdf` (Xiamen University "End User License Agreement (EULA), CoCoVideo Dataset"; signed by the user 14/10/2026, agreement box checked). It is not copied into the repo because it holds the signer's personal details. Any licence or README inside the zip still has to be checked once the archive is extracted.
+- **Training use: permitted.** Clause 1: "strictly for non-commercial academic research and educational purposes only." This is an undergraduate research project. Clause 3 bans developing technology for malicious purposes, such as creating deceptive deepfakes; a detector is not that.
+- **Redistribution: prohibited.** Clause 2: may not "host, distribute, or publish the Database" or put it on public servers or repositories. Consequence: videos, frames, pixel caches and embeddings never go in git. The repo `nipunjoisa/dfd-v2` is PRIVATE (checked with `gh repo view`), so a manifest of names, labels and metadata is internal use. Making the repo public would need that manifest reviewed first.
+- **Sharing:** clause 6 allows sharing within the immediate team only if each person first agrees to the terms. Copying the cache to the ASUS (same researcher) is fine; a teammate needs their own agreement.
+- **Termination:** clause 7: access can be revoked at any time, and then all copies must be deleted (raw, pixels, embeddings).
+- **Citation required:** Feng, Chen, Chen, Cai, Ma, Zheng, Lin, Zeng, "CoCoVideo: The High-Quality Commercial-Model-Based Contrastive Benchmark for AI-Generated Video Detection", CVPR 2026 (`feng2026cocovideo`).
+- Other clauses: no warranty (4), indemnification (5), corporate-employer clause (8, not applicable), PRC law (9).
+- Verdict: our use is permitted. Nothing in the EULA blocks steps 3-7.
+
 ## To resume (after the quota resets, up to 24 h per Drive)
 ```
 cd ~/projects/dfd-v2 && nohup caffeinate -i -s nice -n 10 scripts/dl_gdrive.sh \
@@ -35,4 +52,4 @@ cd ~/projects/dfd-v2 && nohup caffeinate -i -s nice -n 10 scripts/dl_gdrive.sh \
 At an earlier measured about 8 MB/s this is roughly 2 h. Drive quota can trip again mid-file; the script then stops with the partial intact and resumes from that byte.
 
 ## Steps 3-7
-Not started: extraction, licence and terms (corrections.md: a signed licence was emailed to the authors on 14 Oct; the Drive share is read as their response, but the terms files have not been read), inventory, metadata-only AUC, r1 pixel master, embedding cache.
+Not started: extraction, check of any in-archive terms files, inventory, metadata-only AUC, r1 pixel master, embedding cache.

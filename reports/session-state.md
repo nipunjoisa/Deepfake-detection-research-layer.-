@@ -26,7 +26,7 @@ A new session must read this file first and continue from **Next**.
 - Awaiting rulings: hold-out choice given Pika is trivial and SVD fails; whether to add an N2-style normalised recipe (r2) for training; DF40 pairing rule (cosine on same index cannot confirm manipulated videos).
 
 ## Blockers
-- 2026-10-21 18:31 CoCoVideo-26K: Google Drive 'Quota exceeded' (too many downloads; up to 24 h). Not bypassed. The 0 B resume target and the two 2,040 B quota pages are in $DFD_DATA_ROOT/raw/cocovideo/.
+- 2026-10-21 18:31 CoCoVideo-26K (m15, Prompt 22): Google Drive 'Quota exceeded'; still refused 2026-10-22 08:33-10:37 (5 polls, then the Mac slept lid-closed on battery) and at 20:50. Not bypassed. The 0 B resume target and the quota pages are in $DFD_DATA_ROOT/raw/cocovideo/. EULA read: use permitted (non-commercial research), no redistribution, citation required. Resume command in reports/m15-cocovideo.md.
 - m12 item 5 (DF40 pairing): the 124 FF++ originals are on the ASUS; nothing on this Mac to match against.
 - RESOLVED 19:49: AC back; guard passed (battery waits logged at 19:31 and 19:42 in $DFD_DATA_ROOT/logs/heavy_guard_waits.log).
 - 2026-10-20 19:11: Mac on battery; heavy_guard blocks the dry run (it re-checks every 60 s). Light work done meanwhile: split script + tests.
