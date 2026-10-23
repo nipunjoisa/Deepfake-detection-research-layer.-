@@ -128,3 +128,18 @@ def test_periodic_val_selects_best_and_auto_steps(root):
     run = root / "runs" / "f"
     plan = json.loads((run / "plan.json").read_text())
     assert plan["max_steps"] >= 2 and (run / "best.pt").exists() and json.loads((run / "best.json").read_text())["step"] is not None
+
+
+def test_mixed_stream_domains_balance_and_resume(root):
+    from dfd.train.sampling import MixedStream, domain_key
+    df = pd.read_parquet(root / "manifests" / "m.parquet")
+    df["source_dataset"] = ["GenVidBench" if i < 12 else "DF40" for i in range(len(df))]   # both domains have reals (i % 4 == 0)
+    base = ClipDataset(df, root, base_seed=0)
+    s = MixedStream(base, {"scene": 5, "face": 3}, seed=1, start_step=0, n_steps=600)
+    dom = domain_key(df)
+    idx = [[s.index_of(st, k) for k in range(8)] for st in range(600)]
+    assert all(dom[i] == "scene" for b in idx for i in b[:5]) and all(dom[i] == "face" for b in idx for i in b[5:])
+    fake = np.mean([df.label.values[i] == "fake" for b in idx for i in b])
+    assert 0.45 < fake < 0.55
+    r = MixedStream(base, {"scene": 5, "face": 3}, seed=1, start_step=200, n_steps=5)
+    assert [r[j]["sample_id"] for j in range(8)] == [df.sample_id.values[i] for i in idx[200]]

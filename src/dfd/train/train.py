@@ -34,7 +34,7 @@ from dfd.data.clip_dataset import ClipDataset, TrainDegrade, build_eval_copies, 
 from dfd.models.classifier import build_classifier  # noqa: E402
 from dfd.train.evaluate import evaluate, predict, predict_fast  # noqa: E402
 from dfd.train.metadata_ref import fit_metadata_model, metadata_auc  # noqa: E402
-from dfd.train.sampling import BalancedStream  # noqa: E402
+from dfd.train.sampling import BalancedStream, MixedStream, domain_key  # noqa: E402
 from dfd.train.schedule import lr_factor  # noqa: E402
 from dfd.utils.config import data_root, load_yaml  # noqa: E402
 
@@ -48,7 +48,9 @@ DEFAULTS = {
              "exclusions": None,                # CSV with sample_id (e.g. reports/data/exclusions.csv): removed everywhere
              "drop_eval_only": True,            # eval_only rows (6.7m, DF40 face-sized) never trained or validated on
              "drop_blank_from_train": False,    # videos with a constant frame: removed from TRAINING only, kept in evaluation
-             "balanced": False},                # generator- and class-balanced batches (dfd.train.sampling.BalancedStream)
+             "balanced": False,                 # generator- and class-balanced batches (dfd.train.sampling.BalancedStream)
+             "train_domains": None,             # e.g. [face]: train only on that domain (scene = GenVidBench, face = FF++/DF40)
+             "domain_mix": None},               # e.g. {scene: 5, face: 3}: fixed per-domain slots per batch (MixedStream)
     "degrade": {"p": 0.5, "min_ops": 1},  # live training degradation; p = probability a sample is degraded
     "eval": {"variants": ["clean", "jpeg", "blur", "noise", "resize"], "seed": 20261021, "every": 0, "final": True,
              "max_per_split": None, "batch_clips": 4,
@@ -56,7 +58,8 @@ DEFAULTS = {
              "val_split": "val",                # periodic evaluation / model selection uses only this split
              "val_subset": None,                # fixed seeded subset size for the clean periodic evaluation (None = all)
              "val_degraded_subset": None,       # fixed seeded subset (of the clean subset) for the degraded variants
-             "metadata_reference": True},       # report a metadata-only GBT AUC next to every evaluated split
+             "metadata_reference": True,        # report a metadata-only GBT AUC next to every evaluated split
+             "val_domains": None},              # e.g. {scene: 1500, face: 1000}: fixed per-domain val subsets; best = mean domain AUC
     "model": {"contiguous_attn": True, "pretrained": "openai", "peft": "layernorm", "grad_checkpointing": False},
     "optim": {"lr": 1.0e-3, "lr_backbone": None, "lr_head": None, "weight_decay": 0.0, "betas": [0.9, 0.999], "grad_clip": None,
               "schedule": {"kind": "constant", "warmup_steps": 0, "min_ratio": 0.0}},
@@ -214,6 +217,14 @@ def val_eval(model, val_df, val_deg_df, root, variants, device, batch_clips, nw,
         pr = predict_fast(model, ClipDataset(sub, root, variant=v, recipe=recipe), device, batch_clips, nw)
         out[v] = {"n": len(pr), "auc": auc(pr.label, pr.logit), "balanced_accuracy": balanced_accuracy(pr.label, pr.logit)}
     out["metadata_auc"] = metadata_auc(meta_model, val_df) if meta_model is not None else None
+    doms = domain_key(val_df)
+    if len(set(doms)) > 1:                                  # per-domain clean AUC; selection metric = their mean
+        pr = predict_fast(model, ClipDataset(val_df, root, variant="clean", recipe=recipe), device, batch_clips, nw)
+        pr = pr.merge(pd.DataFrame({"sample_id": val_df.sample_id, "dom": doms}), on="sample_id")
+        out["domain_auc"] = {k: auc(g.label, g.logit) for k, g in pr.groupby("dom")}
+        out["select_auc"] = float(np.mean(list(out["domain_auc"].values())))
+    else:
+        out["select_auc"] = out["clean"]["auc"]
     return out
 
 
@@ -264,13 +275,22 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
     all_df, filt_counts = filter_rows(all_df, root, d.get("exclusions"), d.get("drop_eval_only", True), drop_blank=False)
     train_df = all_df[all_df.split.isin(d["train_splits"])].reset_index(drop=True)
     train_df, train_filt = filter_rows(train_df, root, None, False, drop_blank=bool(d.get("drop_blank_from_train")))
+    if d.get("train_domains"):
+        train_df = train_df[np.isin(domain_key(train_df), list(d["train_domains"]))].reset_index(drop=True)
     print(json.dumps({"filter_all": filt_counts, "filter_train": train_filt, "n_train": len(train_df)}), flush=True)
     if d.get("max_train"):
         train_df = train_df.sample(n=min(int(d["max_train"]), len(train_df)), random_state=cfg["seed"]).reset_index(drop=True)
     eval_df = eval_subset(all_df[all_df.split.isin(d["eval_splits"])].reset_index(drop=True), d["eval_splits"], cfg["eval"]["max_per_split"], cfg["seed"])
     evc = cfg["eval"]
     val_df = all_df[all_df.split == evc["val_split"]].reset_index(drop=True)
-    if evc.get("val_subset") and len(val_df) > evc["val_subset"]:
+    if evc.get("val_domains"):
+        parts = []
+        for dname, n in evc["val_domains"].items():
+            dv = val_df[domain_key(val_df) == dname]
+            parts.append(dv.sample(n=min(int(n), len(dv)), random_state=cfg["seed"]) if len(dv) > int(n) else dv)
+        val_df = pd.concat(parts).reset_index(drop=True)
+        print(json.dumps({"val_domains": {k: int((domain_key(val_df) == k).sum()) for k in evc["val_domains"]}}), flush=True)
+    elif evc.get("val_subset") and len(val_df) > evc["val_subset"]:
         val_df = val_df.sample(n=int(evc["val_subset"]), random_state=cfg["seed"]).reset_index(drop=True)
     val_deg_df = val_df
     if evc.get("val_degraded_subset") and len(val_df) > evc["val_degraded_subset"]:
@@ -304,8 +324,12 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         max_steps, auto = int(json.loads(plan_p.read_text())["max_steps"]), False   # resume keeps the planned total
     loop_end = int(t.get("auto_cap", 100000)) if auto else int(max_steps)
     base = ClipDataset(train_df, root, train_degrade=TrainDegrade.from_dict(cfg["degrade"]), base_seed=cfg["seed"], recipe=d["recipe"])
-    Stream = BalancedStream if d.get("balanced") else TrainStream
-    stream = Stream(base, B, cfg["seed"], start, max(loop_end - start, 0))
+    if d.get("domain_mix"):
+        stream = MixedStream(base, d["domain_mix"], cfg["seed"], start, max(loop_end - start, 0))
+        assert stream.B == B, f"domain_mix slots ({stream.B}) must equal train.batch_clips ({B})"
+    else:
+        Stream = BalancedStream if d.get("balanced") else TrainStream
+        stream = Stream(base, B, cfg["seed"], start, max(loop_end - start, 0))
     nw = t["num_workers"]
     dl = DataLoader(stream, batch_size=B, shuffle=False, num_workers=nw, drop_last=True, persistent_workers=nw > 0,
                     prefetch_factor=4 if nw > 0 else None)
@@ -396,10 +420,10 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
             r["step"], r["eval_s"] = done, round(time.perf_counter() - te, 1)
             eval_results[done] = r
             (run_dir / f"val_{done}.json").write_text(json.dumps(r, indent=1))
-            print(json.dumps({"val_step": done, "auc_clean": r["clean"]["auc"], **{f"auc_{v}": r[v]["auc"] for v in variants if v != "clean"},
+            print(json.dumps({"val_step": done, "auc_clean": r["clean"]["auc"], "select_auc": r["select_auc"], "domain_auc": r.get("domain_auc"), **{f"auc_{v}": r[v]["auc"] for v in variants if v != "clean"},
                               "metadata_auc": r.get("metadata_auc"), "eval_s": r["eval_s"]}), flush=True)
-            if r["clean"]["auc"] > best["val_auc"]:
-                best = {"val_auc": r["clean"]["auc"], "step": done}
+            if r["select_auc"] > best["val_auc"]:
+                best = {"val_auc": r["select_auc"], "step": done, "domain_auc": r.get("domain_auc")}
                 save_checkpoint(run_dir / "best.pt", model, opt, done, cfg, report)
                 best_p.write_text(json.dumps(best))
         if t["ckpt_every"] and (done % t["ckpt_every"] == 0 or is_last):
