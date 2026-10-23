@@ -1,0 +1,5 @@
+﻿m25 step 2 (2026-10-23): harness pointed at the LAN subset with DFD_DATA_ROOT=C:\dfd-data\r2_subset (manifest manifests/n2_lan.parquet, split splits/holdout_r2_primary.csv.gz, recipe r2, configs/train/m25_ablation.yaml).
+Pixel files present for every split row: train 36,220 / val 4,587 / test_seen 6,953 / hold-out (Mora 4,000 fakes + 1,341 reals) 5,341 / excluded_blank 237 (all present).
+Training generators in train: CogVideo, ModelScope, MuseV, Pika, SVD, Text2Video-Zero, VideoCrafter2 (fakes 3,099-3,115 each); reals HD-VG-130M 5,826 + Vript 8,672. Mora is not in train.
+Full pytest suite: 103 passed (1040 s) with the unchanged code. 20-step smoke (LayerNorm-only, batch 4, fp32, CUDA): steps run, validation ran (40 clips, AUC 0.856 at step 20, metadata-only reference AUC 1.0), median 25.4 img/s (fast mode), loss 0.693 -> 0.693.
+Effort and DevFD 20-step pipeline checks (on a temporary manifest of the files already downloaded at the time) also ran: trainable 74,289 and 1,475,073.
