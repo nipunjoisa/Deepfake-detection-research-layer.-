@@ -330,7 +330,8 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
     eval_results = {}
     t_wall = time.perf_counter()
     step = start
-    while step < (loop_end if auto else max_steps):
+    stop_at = int(t.get("stop_at") or 10**12)          # stop early but keep the schedule of max_steps (LR checks)
+    while step < min(loop_end if auto else max_steps, stop_at):
         if t["max_seconds"] and time.perf_counter() - t_wall >= t["max_seconds"]:
             break
         if auto and step >= int(t.get("probe_steps", 100)):
@@ -388,7 +389,7 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         if t["pause_every"] and done % t["pause_every"] == 0:
             log.write(json.dumps({"event": "pause", "after_step": done, "seconds": t["pause_s"], "t": round(time.time(), 3)}) + "\n"); log.flush()
             time.sleep(t["pause_s"])
-        is_last = (not auto) and done == max_steps
+        is_last = (not auto) and (done == max_steps or done == stop_at)
         if ev["every"] and (done % ev["every"] == 0 or is_last) and len(val_df):
             te = time.perf_counter()
             r = val_eval(model, val_df, val_deg_df, root, variants, device, ev["batch_clips"], nw, d["recipe"], meta_model)
