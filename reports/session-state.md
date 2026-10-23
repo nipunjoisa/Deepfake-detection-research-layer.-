@@ -27,7 +27,7 @@ A new session must read this file first and continue from **Next**.
 - Awaiting rulings: duration normalisation (the remaining metadata cue under r2); a Pair1 hold-out (none passed the gates); face-side evaluation of Run C.
 
 ## Blockers
-- 2026-10-21 18:31 CoCoVideo-26K (m15, Prompt 22): Google Drive 'Quota exceeded'; still refused 2026-10-22 08:33-10:37 (5 polls, then the Mac slept lid-closed on battery) and at 20:50. Not bypassed. The 0 B resume target and the quota pages are in $DFD_DATA_ROOT/raw/cocovideo/. EULA read: use permitted (non-commercial research), no redistribution, citation required. Resume command in reports/m15-cocovideo.md.
+- 2026-10-23 CoCoVideo-26K (m15, Prompt 22): ABORTED by the user at step 2. The Safari download stopped (network lost, -1005) at 52,787,520,789 / 56,292,293,251 B (93.8%); it can be resumed in Safari. No CoCoVideo data built. EULA: use permitted, no redistribution, citation required. See reports/m15-cocovideo.md.
 - m12 item 5 (DF40 pairing): the 124 FF++ originals are on the ASUS; nothing on this Mac to match against.
 - RESOLVED 19:49: AC back; guard passed (battery waits logged at 19:31 and 19:42 in $DFD_DATA_ROOT/logs/heavy_guard_waits.log).
 - 2026-10-20 19:11: Mac on battery; heavy_guard blocks the dry run (it re-checks every 60 s). Light work done meanwhile: split script + tests.

@@ -2,7 +2,7 @@
 
 Machine: MacBook (MPS), terminal B, alongside Prompt 20 in terminal A. AC power, lid open; jobs under `caffeinate -i -s` and `nice -n 10`.
 
-**Status: BLOCKED at step 2 (Google Drive quota, still in force about 26 h after the first refusal). Steps 3-8 not started; the licence was read from the signed EULA (see Licence).**
+**Status: ABORTED by the user on 2026-10-23 at step 2 ("we already have most of the dataset we needed"). The archive was never completely downloaded, so steps 3-7 (extraction, inventory, metadata-only AUC, r1 pixels, embeddings) were not run and no CoCoVideo manifest exists. The licence was read from the signed EULA (see Licence).**
 
 ## Step 1 — file facts (measured, no download)
 Source: the authors' Drive share, id `1PTBOO5ckPHPf0GX4Gnjc_FLEL6_u2FwW`.
@@ -33,6 +33,13 @@ Source: the authors' Drive share, id `1PTBOO5ckPHPf0GX4Gnjc_FLEL6_u2FwW`.
 - **Only 5 of the planned 24 attempts ran.** At 10:38:16 the Mac entered `Clamshell Sleep` on battery (pmset log: "Using Batt (Charge:99%)"). `caffeinate -s` only prevents system sleep on AC, so the poller was frozen until the Mac woke; its next tick (20:50:14) was past the deadline and it exited 2 (gave up). No manual copy appeared in ~/Downloads.
 - 20:50:47: one more guarded attempt on AC, about 26 h after the first refusal: same quota page, rolled back to 0 B.
 - Lesson: an unattended retry window on this Mac needs AC power with the lid open; caffeinate cannot stop lid-closed sleep on battery.
+
+## Browser download and abort (2026-10-23)
+- The user downloaded the file signed in to Safari (URL with `authuser=0`; that session's Drive quota allowed it). The download is stored as the bundle `~/Downloads/CoCoVideo-26K.zip.download/`.
+- At 13:02 the file was 52,158,028,224 B, growing at about 0.4 MB/s. At **13:38:22 IST** Safari stopped with `NSURLErrorDomain -1005` (network connection lost) at **52,787,520,789 / 56,292,293,251 B (93.8%; 3,504,772,462 B left)**. Info.plist confirms the same total, and Safari kept its resume data.
+- It did not resume by itself; it was still 0 B/s at 15:02. A zip's index is at its end, so a partial archive cannot be extracted. The user then aborted the task.
+- Left untouched: the Safari bundle in ~/Downloads (the user's file), which can be resumed with ↻ in Safari's Downloads list, and in `$DFD_DATA_ROOT/raw/cocovideo/` the 0 B resume target plus the 2 KB quota and confirmation pages. Nothing was deleted. Watcher log: `$DFD_DATA_ROOT/logs/safari_wait.log`.
+- To finish later: resume in Safari until the file reaches exactly 56,292,293,251 B, move it to `$DFD_DATA_ROOT/raw/cocovideo/CoCoVideo-26K.zip`, record its SHA-256, then run Prompt 22 from step 3.
 
 ## Licence (read from the signed EULA, not from the archive)
 Source: `~/Downloads/CoCoVideo_User_License.pdf` (Xiamen University "End User License Agreement (EULA), CoCoVideo Dataset"; signed by the user 14/10/2026, agreement box checked). It is not copied into the repo because it holds the signer's personal details. Any licence or README inside the zip still has to be checked once the archive is extracted.
