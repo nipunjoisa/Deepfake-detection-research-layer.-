@@ -21,7 +21,7 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- P26 (face side): step 0 done; steps 1-10 in progress. Hard stop 12 h after 10:06 on 2026-10-23 (i.e. 22:06).
+- P26 (face side): steps 0, 1, 2 done (m21, m22; face prereg 22b1602, hold-out simswap); frozen probes for all pools done (reports/data/eval_*_probe_*.json). GPU chain A (logs/chain_p26_a.sh: Run C face eval -> LR 3e-4 -> LR 1e-3, stop_at 500) running since 10:15; chain B (logs/chain_p26_b.sh) waits for A, then picks lr mechanically (reports/data/p26_lr_choice.json), runs D (p26_D_face) and E (p26_E_joint), evaluates both (eval_face --run, eval_p24 --run) and reruns Run C face eval for robust copies. Steps 3-10 in progress. Hard stop 12 h after 10:06 on 2026-10-23 (i.e. 22:06).
 
 ## Next
 - Awaiting rulings: duration normalisation (the remaining metadata cue under r2); a Pair1 hold-out (none passed the gates); face-side evaluation of Run C.
