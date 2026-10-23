@@ -116,6 +116,15 @@ def main():
             r = res["sets"][f"{name}_{tag}"]
             print(f"{name}_{tag:3s} n={r['n']:5d} auc={r.get('auc', float('nan')):.3f} ci={[round(x, 3) for x in r.get('auc_ci95_cluster', [])]} "
                   f"bacc={r.get('bal_acc', float('nan')):.3f} meta={r.get('metadata_only_auc', float('nan')):.3f} dur={r.get('duration_strat_auc', float('nan')):.3f}", flush=True)
+    if a.run:   # fixed degraded copies for ONE face set (the face hold-out, r2 pixels) to bound the time
+        from dfd.data.clip_dataset import build_eval_copies, variant_path
+        ho = t2[set_masks(t2)["b_holdout"].values].reset_index(drop=True)
+        build_eval_copies(ho, ROOT, ("jpeg", "blur", "noise", "resize"), 20261021, None, "r2")
+        for v in ("jpeg", "blur", "noise", "resize"):
+            hv = ho.copy(); hv["path"] = [str(variant_path(ROOT, "r2", v, x)) for x in hv.sample_id]
+            p = E.cached(run_dir, model, device, f"face_robust_{v}", hv)
+            res["sets"][f"robust_{v}_b_holdout_r2"] = metrics(ho, p.set_index("sample_id").loc[ho.sample_id].logit.values)
+            print(v, round(res["sets"][f"robust_{v}_b_holdout_r2"]["auc"], 3), flush=True)
     out = (ROOT / "runs" / a.run / "eval_face.json") if a.run else (REPO / "reports" / "data" / f"eval_face_probe_{a.probe}.json")
     out.write_text(json.dumps(res, indent=1, default=float))
 

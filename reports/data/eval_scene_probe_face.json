@@ -1,0 +1,110 @@
+{
+ "pool": "face",
+ "train_videos": 7049,
+ "sets": {
+  "test_seen_n2": {
+   "n_fake": 3586,
+   "n_real": 3367,
+   "auc": 0.5765744784149692,
+   "auc_ci95": [
+    0.5636392124754578,
+    0.5894871057562348
+   ],
+   "bal_acc": 0.5507742133509005,
+   "bal_acc_ci95": [
+    0.5406418329832353,
+    0.5612586337941669
+   ],
+   "duration_strat_auc": 0.5611150975889782,
+   "duration_bins_used": 1,
+   "duration_bins": [
+    {
+     "lo": 3.0,
+     "hi": 5.0,
+     "n_fake": 1040,
+     "n_real": 402,
+     "auc": 0.5611150975889782,
+     "used": true
+    }
+   ],
+   "n": 6953,
+   "metadata_only_auc": 0.9999047545059815
+  },
+  "holdout_n2": {
+   "n_fake": 4000,
+   "n_real": 1341,
+   "auc": 0.4435926547352722,
+   "auc_ci95": [
+    0.4261106913778773,
+    0.46157848032713483
+   ],
+   "bal_acc": 0.4870996457867264,
+   "bal_acc_ci95": [
+    0.47364679158122736,
+    0.5016498652446872
+   ],
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "duration_bins": [],
+   "n": 5341,
+   "metadata_only_auc": 0.9981562266964952
+  },
+  "holdout_r1": {
+   "n_fake": 4000,
+   "n_real": 1341,
+   "auc": 0.43018083519761374,
+   "auc_ci95": [
+    0.41259914675240805,
+    0.4481762292402101
+   ],
+   "bal_acc": 0.488685216256525,
+   "bal_acc_ci95": [
+    0.47731085294003817,
+    0.49905039818741387
+   ],
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "duration_bins": [],
+   "n": 5341,
+   "metadata_only_auc": 1.0
+  },
+  "sub3k_n2": {
+   "n_fake": 1500,
+   "n_real": 1499,
+   "auc": 0.5646377585056704,
+   "auc_ci95": [
+    0.5450180346706737,
+    0.5863871284984219
+   ],
+   "bal_acc": 0.5479270624861019,
+   "bal_acc_ci95": [
+    0.5328008694719969,
+    0.5643256739872938
+   ],
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "duration_bins": [],
+   "n": 2999,
+   "metadata_only_auc": 0.9989119412941961
+  },
+  "sub3k_r1": {
+   "n_fake": 1500,
+   "n_real": 1499,
+   "auc": 0.5580796086279742,
+   "auc_ci95": [
+    0.5365938360378045,
+    0.5788737450247697
+   ],
+   "bal_acc": 0.5469570824994441,
+   "bal_acc_ci95": [
+    0.5340220857639434,
+    0.5609214651712002
+   ],
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "duration_bins": [],
+   "n": 2999,
+   "metadata_only_auc": 1.0
+  }
+ }
+}

@@ -1,0 +1,538 @@
+{
+ "model": "frozen probe (face pool)",
+ "sets": {
+  "a_test_seen_r2": {
+   "n": 258,
+   "n_fake": 118,
+   "n_real": 140,
+   "auc": 0.6165859564164649,
+   "auc_ci95_cluster": [
+    0.580514296627742,
+    0.6549354971076282
+   ],
+   "bal_acc": 0.5662832929782082,
+   "bal_acc_ci95_cluster": [
+    0.5272386617619669,
+    0.6053571428571429
+   ],
+   "n_clusters": 140,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.23265738498789346
+  },
+  "b_holdout_r2": {
+   "n": 555,
+   "n_fake": 275,
+   "n_real": 280,
+   "auc": 0.7738961038961039,
+   "auc_ci95_cluster": [
+    0.7519330195977307,
+    0.7978058862433863
+   ],
+   "bal_acc": 0.7017207792207792,
+   "bal_acc_ci95_cluster": [
+    0.6738579809179989,
+    0.7300373376623377
+   ],
+   "n_clusters": 280,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.37975974025974024
+  },
+  "c_all_secondary_r2": {
+   "n": 774,
+   "n_fake": 494,
+   "n_real": 280,
+   "auc": 0.6973322729901678,
+   "auc_ci95_cluster": [
+    0.6782094928880644,
+    0.7199400175329195
+   ],
+   "bal_acc": 0.6424016772700983,
+   "bal_acc_ci95_cluster": [
+    0.6183357155792415,
+    0.6670576829708565
+   ],
+   "n_clusters": 280,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.2397447946790052
+  },
+  "method_blendface_r2": {
+   "n": 992,
+   "n_fake": 712,
+   "n_real": 280,
+   "auc": 0.8450742375601926,
+   "auc_ci95_cluster": [
+    0.8134726228173534,
+    0.8742909549788386
+   ],
+   "bal_acc": 0.7604133226324238,
+   "bal_acc_ci95_cluster": [
+    0.7300181896644293,
+    0.7899546118168566
+   ],
+   "n_clusters": 992,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.523903992776886
+  },
+  "method_e4s_r2": {
+   "n": 970,
+   "n_fake": 690,
+   "n_real": 280,
+   "auc": 0.8433954451345755,
+   "auc_ci95_cluster": [
+    0.8155307433198202,
+    0.8729999998001633
+   ],
+   "bal_acc": 0.7459368530020705,
+   "bal_acc_ci95_cluster": [
+    0.7148133384901814,
+    0.7789651830452822
+   ],
+   "n_clusters": 970,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.6215864389233955
+  },
+  "method_facedancer_r2": {
+   "n": 994,
+   "n_fake": 714,
+   "n_real": 280,
+   "auc": 0.7289515806322528,
+   "auc_ci95_cluster": [
+    0.6920740147303126,
+    0.7660059736469077
+   ],
+   "bal_acc": 0.6723039215686275,
+   "bal_acc_ci95_cluster": [
+    0.6426796909202589,
+    0.7041519578007197
+   ],
+   "n_clusters": 994,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.4956932773109244
+  },
+  "method_faceswap_r2": {
+   "n": 1000,
+   "n_fake": 720,
+   "n_real": 280,
+   "auc": 0.6761359126984127,
+   "auc_ci95_cluster": [
+    0.6380472698152374,
+    0.7142762222763771
+   ],
+   "bal_acc": 0.6136904761904762,
+   "bal_acc_ci95_cluster": [
+    0.5831944234329635,
+    0.6461434140185958
+   ],
+   "n_clusters": 1000,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.5945882936507937
+  },
+  "method_fsgan_r2": {
+   "n": 966,
+   "n_fake": 686,
+   "n_real": 280,
+   "auc": 0.7987036651395252,
+   "auc_ci95_cluster": [
+    0.7657978492549549,
+    0.8319433991256092
+   ],
+   "bal_acc": 0.7222667638483966,
+   "bal_acc_ci95_cluster": [
+    0.6928675048334391,
+    0.7539475525251362
+   ],
+   "n_clusters": 966,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.48075801749271135
+  },
+  "method_inswap_r2": {
+   "n": 1163,
+   "n_fake": 883,
+   "n_real": 280,
+   "auc": 0.6229534055977997,
+   "auc_ci95_cluster": [
+    0.5887466219540837,
+    0.6557992438918863
+   ],
+   "bal_acc": 0.5714953082025562,
+   "bal_acc_ci95_cluster": [
+    0.5436267086408949,
+    0.5984314460620516
+   ],
+   "n_clusters": 944,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.37597476136547486
+  },
+  "method_mobileswap_r2": {
+   "n": 999,
+   "n_fake": 719,
+   "n_real": 280,
+   "auc": 0.7357391217961454,
+   "auc_ci95_cluster": [
+    0.6964418711876768,
+    0.7728091349685128
+   ],
+   "bal_acc": 0.6815741108682695,
+   "bal_acc_ci95_cluster": [
+    0.6489692317942239,
+    0.7134454513514946
+   ],
+   "n_clusters": 999,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.4819392012716074
+  },
+  "method_simswap_r2": {
+   "n": 1269,
+   "n_fake": 989,
+   "n_real": 280,
+   "auc": 0.7943485483172035,
+   "auc_ci95_cluster": [
+    0.7642145329348858,
+    0.8227882224765405
+   ],
+   "bal_acc": 0.7285118445760509,
+   "bal_acc_ci95_cluster": [
+    0.7012622528378876,
+    0.7571729151724657
+   ],
+   "n_clusters": 994,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.45196627184746496
+  },
+  "method_sadtalker_r2": {
+   "n": 988,
+   "n_fake": 708,
+   "n_real": 280,
+   "auc": 0.704020379338176,
+   "auc_ci95_cluster": [
+    0.6687381437275669,
+    0.7397416608512581
+   ],
+   "bal_acc": 0.6464588377723971,
+   "bal_acc_ci95_cluster": [
+    0.6163046257737091,
+    0.6794656523646678
+   ],
+   "n_clusters": 988,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 1.0
+  },
+  "method_wav2lip_r2": {
+   "n": 996,
+   "n_fake": 716,
+   "n_real": 280,
+   "auc": 0.7111432561851556,
+   "auc_ci95_cluster": [
+    0.6700759476178635,
+    0.7493478253844986
+   ],
+   "bal_acc": 0.6684856344772546,
+   "bal_acc_ci95_cluster": [
+    0.6352142924007443,
+    0.699629958231623
+   ],
+   "n_clusters": 996,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9950319233838787
+  },
+  "overall_r2": {
+   "n": 8537,
+   "n_fake": 7537,
+   "n_real": 1000,
+   "auc": 0.818580735040467,
+   "auc_ci95_cluster": [
+    0.806138945097248,
+    0.8305601347835732
+   ],
+   "bal_acc": 0.7436185484940958,
+   "bal_acc_ci95_cluster": [
+    0.730473732215015,
+    0.7563278187475453
+   ],
+   "n_clusters": 1000,
+   "duration_strat_auc": 0.8283599162581794,
+   "duration_bins_used": 2,
+   "metadata_only_auc": 0.459174074565477
+  },
+  "a_test_seen_r1": {
+   "n": 258,
+   "n_fake": 118,
+   "n_real": 140,
+   "auc": 0.6583535108958838,
+   "auc_ci95_cluster": [
+    0.6215088264138607,
+    0.699339184826473
+   ],
+   "bal_acc": 0.6141041162227603,
+   "bal_acc_ci95_cluster": [
+    0.5721246516151509,
+    0.6533312807881774
+   ],
+   "n_clusters": 140,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.7957929782082325
+  },
+  "b_holdout_r1": {
+   "n": 555,
+   "n_fake": 275,
+   "n_real": 280,
+   "auc": 0.8004285714285714,
+   "auc_ci95_cluster": [
+    0.7774125561777057,
+    0.8269724025974027
+   ],
+   "bal_acc": 0.7365584415584416,
+   "bal_acc_ci95_cluster": [
+    0.7071624593439315,
+    0.7680998064131184
+   ],
+   "n_clusters": 280,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9997662337662337
+  },
+  "c_all_secondary_r1": {
+   "n": 774,
+   "n_fake": 494,
+   "n_real": 280,
+   "auc": 0.7262868710237131,
+   "auc_ci95_cluster": [
+    0.7054578467885332,
+    0.7499498805058726
+   ],
+   "bal_acc": 0.6767351069982649,
+   "bal_acc_ci95_cluster": [
+    0.65134041743002,
+    0.7023569317592441
+   ],
+   "n_clusters": 280,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9087442163100058
+  },
+  "method_blendface_r1": {
+   "n": 992,
+   "n_fake": 712,
+   "n_real": 280,
+   "auc": 0.859375,
+   "auc_ci95_cluster": [
+    0.8283089578609647,
+    0.8869437357749197
+   ],
+   "bal_acc": 0.7986958266452648,
+   "bal_acc_ci95_cluster": [
+    0.7710041808804935,
+    0.8256835069884496
+   ],
+   "n_clusters": 992,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9999247592295345
+  },
+  "method_e4s_r1": {
+   "n": 970,
+   "n_fake": 690,
+   "n_real": 280,
+   "auc": 0.9200983436853002,
+   "auc_ci95_cluster": [
+    0.900905344807007,
+    0.9384414120430274
+   ],
+   "bal_acc": 0.837111801242236,
+   "bal_acc_ci95_cluster": [
+    0.8099820133902969,
+    0.8666271921367785
+   ],
+   "n_clusters": 970,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.7193711180124224
+  },
+  "method_facedancer_r1": {
+   "n": 994,
+   "n_fake": 714,
+   "n_real": 280,
+   "auc": 0.7216686674669868,
+   "auc_ci95_cluster": [
+    0.6856281002394481,
+    0.7562040532794225
+   ],
+   "bal_acc": 0.6343837535014005,
+   "bal_acc_ci95_cluster": [
+    0.6052972533186768,
+    0.6639776371570432
+   ],
+   "n_clusters": 994,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.4797894157663065
+  },
+  "method_faceswap_r1": {
+   "n": 1000,
+   "n_fake": 720,
+   "n_real": 280,
+   "auc": 0.6979315476190476,
+   "auc_ci95_cluster": [
+    0.6622274202745976,
+    0.7329224721884029
+   ],
+   "bal_acc": 0.6073412698412699,
+   "bal_acc_ci95_cluster": [
+    0.5791936137054007,
+    0.635941657168768
+   ],
+   "n_clusters": 1000,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.5780654761904762
+  },
+  "method_fsgan_r1": {
+   "n": 966,
+   "n_fake": 686,
+   "n_real": 280,
+   "auc": 0.9070127030403998,
+   "auc_ci95_cluster": [
+    0.8845927857249287,
+    0.9273391395162733
+   ],
+   "bal_acc": 0.8287900874635569,
+   "bal_acc_ci95_cluster": [
+    0.7996244014034743,
+    0.8569985309872205
+   ],
+   "n_clusters": 966,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9848500624739692
+  },
+  "method_inswap_r1": {
+   "n": 1163,
+   "n_fake": 883,
+   "n_real": 280,
+   "auc": 0.6630884970069568,
+   "auc_ci95_cluster": [
+    0.629692785927596,
+    0.6957254869396213
+   ],
+   "bal_acc": 0.5897387154182171,
+   "bal_acc_ci95_cluster": [
+    0.5637449163133484,
+    0.6146786622457775
+   ],
+   "n_clusters": 944,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.8315260475651189
+  },
+  "method_mobileswap_r1": {
+   "n": 999,
+   "n_fake": 719,
+   "n_real": 280,
+   "auc": 0.8506010331810053,
+   "auc_ci95_cluster": [
+    0.821000646060047,
+    0.8793102211809586
+   ],
+   "bal_acc": 0.7856695807669383,
+   "bal_acc_ci95_cluster": [
+    0.7567038192564479,
+    0.8137871713243038
+   ],
+   "n_clusters": 999,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9829475461951123
+  },
+  "method_simswap_r1": {
+   "n": 1269,
+   "n_fake": 989,
+   "n_real": 280,
+   "auc": 0.8193810486783186,
+   "auc_ci95_cluster": [
+    0.7912308973623702,
+    0.8449951659391315
+   ],
+   "bal_acc": 0.7548064422938032,
+   "bal_acc_ci95_cluster": [
+    0.7285257655046978,
+    0.7798482706249714
+   ],
+   "n_clusters": 994,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9997797197746642
+  },
+  "method_sadtalker_r1": {
+   "n": 988,
+   "n_fake": 708,
+   "n_real": 280,
+   "auc": 0.8037378934624697,
+   "auc_ci95_cluster": [
+    0.7732853183146501,
+    0.8326992753584922
+   ],
+   "bal_acc": 0.7289749798224374,
+   "bal_acc_ci95_cluster": [
+    0.6997086389043634,
+    0.7574919260396068
+   ],
+   "n_clusters": 988,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9941157183212268
+  },
+  "method_wav2lip_r1": {
+   "n": 996,
+   "n_fake": 716,
+   "n_real": 280,
+   "auc": 0.7426825618515562,
+   "auc_ci95_cluster": [
+    0.7059898387825642,
+    0.7779962019867475
+   ],
+   "bal_acc": 0.6658220271348763,
+   "bal_acc_ci95_cluster": [
+    0.638818517146757,
+    0.6974222961988809
+   ],
+   "n_clusters": 996,
+   "duration_strat_auc": NaN,
+   "duration_bins_used": 0,
+   "metadata_only_auc": 0.9993016759776536
+  },
+  "overall_r1": {
+   "n": 8537,
+   "n_fake": 7537,
+   "n_real": 1000,
+   "auc": 0.8493732254212552,
+   "auc_ci95_cluster": [
+    0.8376612515839328,
+    0.8594331882302723
+   ],
+   "bal_acc": 0.7706662465171819,
+   "bal_acc_ci95_cluster": [
+    0.7586084318457403,
+    0.781735097064866
+   ],
+   "n_clusters": 1000,
+   "duration_strat_auc": 0.8562062386573301,
+   "duration_bins_used": 2,
+   "metadata_only_auc": 0.8029371102560701
+  }
+ },
+ "probe_train_videos": 7049
+}
