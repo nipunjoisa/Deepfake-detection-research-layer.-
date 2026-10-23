@@ -1,0 +1,5 @@
+﻿LAN transfer progress (ASUS side), 2026-10-23 13:55
+Download works but the Wi-Fi link is slow: about 2 MB/s (3-4 files/s), ping 0.5-1 s under load; more parallel connections do not help (tested 8 and 24).
+Done so far: about 28,700 of 60,573 files (about 16 GB of 33.7 GB). Remaining: about 31,000 files, estimated 2.5 h at the current rate, i.e. finishing about 16:20.
+Request: please keep the server running past the 4-hour limit (it was started 11:44, limit about 15:44) until lan_transfer_done.txt appears. SHA-256 verification runs after the download.
+Nothing is uploaded anywhere; the package only lives in C:\dfd-data\r2_subset on the ASUS.

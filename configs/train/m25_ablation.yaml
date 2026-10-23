@@ -1,0 +1,47 @@
+# m25 PEFT ablation on the ASUS (LayerNorm-only vs Effort/SVD vs DevFD) on the LAN copy of the r2 subset. PRELIMINARY, untuned lr.
+# Same recipe as the Mac's Run C (configs/train/p20_holdout.yaml with data = n2 / r2 / Mora held out), scaled to 1,000 steps x 4 clips.
+# Data root: DFD_DATA_ROOT=C:\dfd-data\r2_subset (pixel_path values are relative to it). Launch (PowerShell):
+#   $env:DFD_DATA_ROOT='C:\dfd-data\r2_subset'
+#   scripts/train_with_retries.ps1 -Config configs/train/m25_ablation.yaml -Sets @('name=m25_ln')
+#   ... -Sets @('name=m25_effort','model.peft=effort_svd')   ... -Sets @('name=m25_devfd','model.peft=devfd')
+name: m25_ln
+seed: 0
+data:
+  manifest: manifests/n2_lan.parquet             # r2 rows whose pixels are in the LAN package
+  split_csv: splits/holdout_r2_primary.csv.gz    # keyed by video_id; role in {train, val, test_seen, excluded_blank, none}; Mora = hold-out
+  split_column: role
+  train_splits: [train]
+  eval_splits: [val]                             # model selection on seen-distribution val ONLY
+  exclusions: reports/data/exclusions.csv
+  drop_eval_only: true
+  drop_blank_from_train: true
+  balanced: true                                 # 2 real + 2 fake per 4-clip batch, fakes uniform over the training generators
+  recipe: r2
+degrade: {p: 0.5, min_ops: 1}
+eval:
+  variants: [clean]                              # no degraded val variants here (time; the Mac used 500-clip degraded parts)
+  seed: 20261021
+  every: 250
+  final: false
+  batch_clips: 4
+  val_split: val
+  val_subset: 1000                               # fixed seeded clean val subset
+  val_degraded_subset: null
+  metadata_reference: true
+  strengths: {jpeg_quality: 50, blur_sigma: 1.5, noise_sigma: 10.0, resize_scale: 0.5}
+model: {contiguous_attn: true, pretrained: openai, peft: layernorm, grad_checkpointing: false}
+optim:
+  lr: 1.0e-4
+  lr_backbone: 1.0e-4                            # adapted parameters (LayerNorm gains/biases | Effort residual factors | DevFD LoRAs); untuned
+  lr_head: 1.0e-3                                # linear head
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  grad_clip: null
+  schedule: {kind: cosine, warmup_steps: 100, min_ratio: 0.0}     # Run C: 300 of 2,000-ish steps; scaled to 1,000 steps
+train:
+  batch_clips: 4
+  max_steps: 1000
+  ckpt_every: 250
+  num_workers: 4
+  runs_dir: runs
+  device: auto
