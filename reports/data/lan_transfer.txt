@@ -1,0 +1,7 @@
+LAN transfer, MacBook -> ASUS (local network only; licensed data, never upload anywhere)
+Server started: 2026-10-23 11:44:27 +0530; stops when reports/data/lan_transfer_done.txt appears on origin/main, or after 4 hours.
+URL (mDNS): http://Nipuns-MacBook-Pro.local:8000/98dc49301efb35635d459a2ee4d1391c/
+URL (Wi-Fi IP): http://192.168.29.23:8000/98dc49301efb35635d459a2ee4d1391c/
+SHA-256 list (relative to the URL): package_sha256.txt  (format: "<sha256>  <relative path>", 60,574 files, 33,656,824,870 bytes)
+Layout: see README.txt at the URL; manifests/n2_lan.parquet pixel_path values are relative to the URL root.
+When done, commit reports/data/lan_transfer_done.txt (e.g. files verified / failed counts).
