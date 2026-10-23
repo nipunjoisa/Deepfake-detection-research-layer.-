@@ -1,0 +1,9 @@
+{
+ "val_auc_step500": {
+  "1e-4": 0.8561114516048682,
+  "3e-4": 0.8685799216544432,
+  "1e-3": 0.8761370549072462
+ },
+ "chosen": "1e-3",
+ "rule": "highest seen-val clean AUC at step 500, compared at 3 decimals; ties to the lower lr"
+}
