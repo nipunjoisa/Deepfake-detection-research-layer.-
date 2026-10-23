@@ -1,4 +1,4 @@
-# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12, P20, P24 r2)
+# Session state (MacBook; Prompts 12, 15, 13, 16, docs v4.4, m12, P20, P24 r2, P26 face side)
 
 A new session must read this file first and continue from **Next**.
 
@@ -21,7 +21,7 @@ A new session must read this file first and continue from **Next**.
 - 11:54 Session start. Read CLAUDE.md, docs/corrections.md, docs/data_prep_spec.md, configs/extraction.yaml, reports/genvidbench-labels.md, reports/genvidbench-pairs.md, reports/df40-hf-mirror.md, reports/a2-fp16-diagnosis.md.
 
 ## In progress
-- Nothing.
+- P26 (face side): step 0 done; steps 1-10 in progress. Hard stop 12 h after 10:06 on 2026-10-23 (i.e. 22:06).
 
 ## Next
 - Awaiting rulings: duration normalisation (the remaining metadata cue under r2); a Pair1 hold-out (none passed the gates); face-side evaluation of Run C.
@@ -71,6 +71,10 @@ A new session must read this file first and continue from **Next**.
 
 - D27 (2026-10-22 20:30): r2 paths: split files in splits/ (gzipped), pixels in $DFD_DATA_ROOT/pixels_n2/ (Prompt 20 copies reused from pixels_n2eval/), manifest manifests/n2.parquet, cache embeddings/clip_vitb16_frozen_n2.
 - D28 (2026-10-23 00:54): Run C uses data.recipe=r2 so its fixed degraded val copies (eval_degraded/r2/) do not collide with r1 copies of the same sample ids.
+
+- D29 (2026-10-23 10:15): MISMATCH, face-side roles: fakes inherit their original's FF++ role, and only inswap (219) and simswap (275) fakes have val/test-role originals; the other 6 face-swap methods and sadtalker/wav2lip are train-only. The prompt's face LOGO (held-out fakes with val/test originals) is therefore computable for inswap and simswap only; the rule is applied as written (methods without test-role fakes cannot be candidates). An EXPLORATORY all-role LOGO (held-out method's fakes of any role vs val+test originals; the method is never trained on) is reported for all 10 methods and is used for the audio-driven fallback family if the rule falls back to it.
+- D30 (10:15): face val pool = 376 clips (140 val originals + 236 val fakes), smaller than the 2,000 / 1,000 face val subsets in steps 5-6; all 376 are used.
+- D31 (10:20): the 30 unverified DF40 pairs (28 e4s, 2 facedancer) are excluded from face-side training and evaluation via reports/data/exclusions_face.csv; the 2 facedancer clips are also set framing=face_crop_native, eval_only in df40_r1.parquet and n2.parquet (rows kept).
 
 ## Download progress (COMPLETE 2026-10-20 12:49:30; watchdog PID 1506 since 2026-10-20 12:27, earlier 2335; log $DFD_DATA_ROOT/logs/dl_watchdog.log)
 - 2026-10-20 12:50 ALL STAGES 100%: Stage 3 4/4 + inner RAR, Stage 4 3/3, Stage 5 20/20, all SHA-256 verified and archive-tested. Free 541.5 GiB.

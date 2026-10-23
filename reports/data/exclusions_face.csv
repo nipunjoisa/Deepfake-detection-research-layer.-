@@ -1,0 +1,31 @@
+sample_id,reason
+df40:train/e4s/e4s/video/075_977.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/144_122.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/275_887.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/355_748.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/373_394.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/439_441.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/441_439.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/460_678.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/508_831.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/516_555.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/539_499.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/555_516.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/575_603.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/652_773.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/662_641.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/678_460.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/700_813.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/748_355.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/751_752.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/773_652.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/786_819.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/813_700.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/831_508.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/836_950.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/887_275.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/944_032.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/950_836.mp4,unverified_pairing_psnr20_margin5
+df40:train/e4s/e4s/video/977_075.mp4,unverified_pairing_psnr20_margin5
+df40:train/facedancer/video/281_474.mp4,face_crop_native_in_full_frame_zip (eval_only)
+df40:train/facedancer/video/604_703.mp4,face_crop_native_in_full_frame_zip (eval_only)
