@@ -1,0 +1,23 @@
+row,held_out,definition,n_train,n_test_fake,n_test_real,clip_auc,meta_auc_n2
+random split,-,val+test roles,7763.0000,494,280,0.7046,0.5031
+LOMO blendface,blendface,prompt (val/test-role fakes),,0,280,,
+LOMO blendface,blendface,exploratory (all-role fakes),7051.0000,712,280,0.8402,0.5126
+LOMO e4s,e4s,prompt (val/test-role fakes),,0,280,,
+LOMO e4s,e4s,exploratory (all-role fakes),7073.0000,690,280,0.7977,0.4848
+LOMO facedancer,facedancer,prompt (val/test-role fakes),,0,280,,
+LOMO facedancer,facedancer,exploratory (all-role fakes),7049.0000,714,280,0.6878,0.3919
+LOMO faceswap,faceswap,prompt (val/test-role fakes),,0,280,,
+LOMO faceswap,faceswap,exploratory (all-role fakes),7043.0000,720,280,0.6388,0.4562
+LOMO fsgan,fsgan,prompt (val/test-role fakes),,0,280,,
+LOMO fsgan,fsgan,exploratory (all-role fakes),7077.0000,686,280,0.7698,0.4396
+LOMO inswap,inswap,prompt (val/test-role fakes),7099.0000,219,280,0.5535,0.5154
+LOMO inswap,inswap,exploratory (all-role fakes),7099.0000,883,280,0.5713,0.4837
+LOMO mobileswap,mobileswap,prompt (val/test-role fakes),,0,280,,
+LOMO mobileswap,mobileswap,exploratory (all-role fakes),7044.0000,719,280,0.6922,0.3847
+LOMO simswap,simswap,prompt (val/test-role fakes),7049.0000,275,280,0.7739,0.5219
+LOMO simswap,simswap,exploratory (all-role fakes),7049.0000,989,280,0.7943,0.5357
+LOMO sadtalker,sadtalker,prompt (val/test-role fakes),,0,280,,
+LOMO sadtalker,sadtalker,exploratory (all-role fakes),7055.0000,708,280,0.5646,0.9893
+LOMO wav2lip,wav2lip,prompt (val/test-role fakes),,0,280,,
+LOMO wav2lip,wav2lip,exploratory (all-role fakes),7047.0000,716,280,0.6778,0.8746
+LOMO audio-driven family,sadtalker+wav2lip,exploratory (all-role fakes),6339.0000,1424,280,0.6291,0.3238

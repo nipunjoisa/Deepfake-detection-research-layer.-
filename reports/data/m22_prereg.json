@@ -1,0 +1,123 @@
+{
+ "rule": "Gate 1 = metadata-only AUC < 0.99; Gate 2 = frozen-CLIP LOMO AUC in [0.65, 0.95] (prompt-definition rows); a method\nwithout val/test-role fakes cannot be evaluated and is not a candidate. Primary = the candidate with the lowest Gate-2 AUC.\nIf none passes: the face hold-out is the audio-driven family (sadtalker + wav2lip) as one stress hold-out (evaluated on all\nof its fakes vs the val+test originals), and single methods are exploratory.",
+ "protocol": "Evaluation protocol (pre-registered here): (a) face test_seen = test-role originals + test-role fakes of the seen methods;\n(b) face hold-out (as above); (c) all-data secondary = every val+test-role face video (all methods, plus the hold-out fakes);\neach on r2 and r1 pixels; cluster bootstrap by original id (1,000 resamples, seed 0); metadata-only AUC next to each.\n",
+ "gates": [
+  {
+   "held_out": "blendface",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "e4s",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "facedancer",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "faceswap",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "fsgan",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "inswap",
+   "n_test_fake": 219,
+   "n_test_real": 280,
+   "clip_auc": 0.5535061969993477,
+   "meta_auc_n2": 0.5154354207436399,
+   "evaluable": true,
+   "gate1": true,
+   "gate2": false
+  },
+  {
+   "held_out": "mobileswap",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "simswap",
+   "n_test_fake": 275,
+   "n_test_real": 280,
+   "clip_auc": 0.7738961038961039,
+   "meta_auc_n2": 0.5219480519480519,
+   "evaluable": true,
+   "gate1": true,
+   "gate2": true
+  },
+  {
+   "held_out": "sadtalker",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "wav2lip",
+   "n_test_fake": 0,
+   "n_test_real": 280,
+   "clip_auc": NaN,
+   "meta_auc_n2": NaN,
+   "evaluable": false,
+   "gate1": false,
+   "gate2": false
+  }
+ ],
+ "candidates": [
+  "simswap"
+ ],
+ "outcome": "single-method primary",
+ "primary": "simswap",
+ "split_file": {
+  "roles": {
+   "train": 7049,
+   "none": 989,
+   "test_seen": 258,
+   "val": 241
+  },
+  "holdout_fake": 275,
+  "holdout_real": 280,
+  "rows": 8537,
+  "face_side_rows_in": 15622
+ }
+}
