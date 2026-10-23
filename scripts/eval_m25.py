@@ -36,7 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--dry", type=int, default=0)
-    ap.add_argument("--manifest", default="manifests/n2.parquet")
+    ap.add_argument("--manifest", default="manifests/n2_lan.parquet")
     ap.add_argument("--split", default="splits/holdout_r2_primary.csv.gz")
     ap.add_argument("--n-seen", type=int, default=3000)
     a = ap.parse_args()
