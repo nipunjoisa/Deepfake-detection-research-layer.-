@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO / "src"))
 from dfd.eval.duration_strat import duration_stratified_auc  # noqa: E402
 
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
-MODELS = [("scene-only (Run C)", "p24_C_r2_mora", "scene"), ("face-only (Run D)", "p26_D_face", "face"), ("joint (Run E)", "p26_E_joint", "joint")]
+MODELS = [("scene-only (Run C)", "p24_C_r2_mora", "scene"), ("face-only (Run D)", "p26_D_face", "face"), ("joint (Run E)", "p26_E_joint", "joint"), ("scene-only lr1e-3 (Run C2)", "p26_C2_scene_lr1e-3", "scene")]
 # (row label, key in eval_p24.json, key in eval_scene_probe_<pool>.json, preds file, manifest for durations)
 SCENE = [("scene test_seen r2", "a_test_seen_n2", "test_seen_n2", "a_test_seen_n2", "n2"),
          ("scene hold-out Mora r2", "b_holdout_n2", "holdout_n2", "b_holdout_n2", "n2"),
@@ -72,7 +72,7 @@ def main():
     f = lambda c: "–" if not c else f"{c['auc']:.3f} [{c['ci'][0]:.3f}, {c['ci'][1]:.3f}]"
     g = lambda c: "–" if not c or c.get("meta") is None else f"{c['meta']:.3f}"
     h = lambda c: "–" if not c or c.get("dur") is None or c["dur"] != c["dur"] else f"{c['dur']:.3f} ({c['dur_bins']})"
-    lines = ["| set | " + " | ".join(f"{n} | probe ({p} pool)" for n, _, p in MODELS) + " | metadata-only | dur-strat C / D / E |",
+    lines = ["| set | " + " | ".join(f"{n} | probe ({p} pool)" for n, _, p in MODELS) + " | metadata-only | dur-strat C / D / E / C2 |",
              "|---|" + "---|" * (2 * len(MODELS) + 2)]
     for label, row in out["rows"].items():
         c = [row.get(n, {}) for n, _, _ in MODELS]
