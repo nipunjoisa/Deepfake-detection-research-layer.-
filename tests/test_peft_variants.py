@@ -200,3 +200,12 @@ def test_build_classifier_passes_peft_kwargs():
     model, rep = build_classifier({"pretrained": None, "peft": "effort_svd", "peft_kwargs": {"residual_rank": 2}})
     assert rep["residual_trainable"] == 48 * (2 * (768 + 768) + 2) == 147_552
     assert rep["residual_rank"] == 2 and rep["rank_main"] == 766
+
+
+def test_devfd_blocks_option_for_capacity_matching(visual0, x_img):
+    m, rep = _clf(visual0, "devfd", rank=1, blocks=[7, 8, 9, 10, 11])
+    assert rep["lora_trainable"] == 5 * 2 * 2 * 1 * (768 + 3072) == 76_800 and rep["trainable"] == 77_313 and rep["adapted_linears"] == 10
+    got = {n for n, p in m.named_parameters() if p.requires_grad}
+    assert all(any(f"resblocks.{i}." in n for i in range(7, 12)) for n in got if "mlp" in n)
+    with torch.no_grad():
+        assert (visual0(x_img) - m.backbone(x_img)).abs().max().item() < TOL

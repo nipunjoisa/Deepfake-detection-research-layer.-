@@ -292,7 +292,8 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         val_df = pd.concat(parts).reset_index(drop=True)
         print(json.dumps({"val_domains": {k: int((domain_key(val_df) == k).sum()) for k in evc["val_domains"]}}), flush=True)
     elif evc.get("val_subset") and len(val_df) > evc["val_subset"]:
-        val_df = val_df.sample(n=int(evc["val_subset"]), random_state=cfg["seed"]).reset_index(drop=True)
+        vseed = cfg["seed"] if evc.get("val_seed") is None else int(evc["val_seed"])     # val_seed pins the val subset across training seeds
+        val_df = val_df.sample(n=int(evc["val_subset"]), random_state=vseed).reset_index(drop=True)
     val_deg_df = val_df
     if evc.get("val_degraded_subset") and len(val_df) > evc["val_degraded_subset"]:
         val_deg_df = val_df.sample(n=int(evc["val_degraded_subset"]), random_state=cfg["seed"] + 1).reset_index(drop=True)

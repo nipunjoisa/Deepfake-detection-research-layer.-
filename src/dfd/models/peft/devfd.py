@@ -99,13 +99,16 @@ def _ffn_linears(backbone: nn.Module):
 
 def apply_devfd_peft(model: nn.Module, backbone: nn.Module, head: nn.Module, n_fake: int = 1, rank: int = 8,
                      tau: float = 1.0, lam_orth: float = 0.5, lam_llb: float = 0.2, delta: float = 0.15,
-                     active_fake: int | None = None, **_ignored) -> dict:
-    """Freeze `model`, wrap both FFN linears of every block in DevFDLinear, train only the LoRA experts and the head."""
+                     active_fake: int | None = None, blocks: list[int] | None = None, **_ignored) -> dict:
+    """Freeze `model`, wrap both FFN linears of every block (or only those in `blocks`, for capacity matching, m29) in DevFDLinear,
+    train only the LoRA experts and the head."""
     from dfd.models.peft.layernorm import trainable_report
 
     model.requires_grad_(False)
     mods: list[DevFDLinear] = []
     for i, mlp in _ffn_linears(backbone):
+        if blocks is not None and i not in blocks:
+            continue
         for name in ("c_fc", "c_proj"):
             lin = DevFDLinear(getattr(mlp, name), n_fake=n_fake, rank=rank, tau=tau)
             setattr(mlp, name, lin)
@@ -162,7 +165,8 @@ def apply_devfd_peft(model: nn.Module, backbone: nn.Module, head: nn.Module, n_f
     lora_ids = {id(p) for m in mods for p in (m.A, m.B)}
     rep.update({
         "mode": "devfd", "n_fake": n_fake, "n_experts": n_fake + 1, "rank": rank, "tau": tau, "lam_orth": lam_orth, "lam_llb": lam_llb,
-        "delta": delta, "adapted_linears": len(mods), "adapted_where": "FFN c_fc and c_proj of all 12 blocks",
+        "delta": delta, "adapted_linears": len(mods), "blocks": sorted(blocks) if blocks is not None else list(range(12)),
+        "adapted_where": "FFN c_fc and c_proj of " + ("all 12 blocks" if blocks is None else f"blocks {sorted(blocks)}"),
         "lora_trainable": sum(p.numel() for p in model.parameters() if id(p) in lora_ids),
     })
     rep["other_trainable"] = rep["trainable"] - rep["lora_trainable"] - rep["head_trainable"] - rep["layernorm_trainable"]
