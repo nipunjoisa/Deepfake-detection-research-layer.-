@@ -7,6 +7,8 @@ Schema notes (logged in reports/m4-genvidbench-inventory.md):
 - Extra nullable fields: width, height, video_bitrate_bps, container (corrections.md P-3, PROPOSED),
   archive / member_path / member_bytes (where the raw file lives), pair, real_source, prompt, semantic_label,
   in_label_file, frame_indices, pixel_path, pixel_bytes.
+- closed_source (Prompt 29, DF26): True for fakes from commercial closed-source generators, whose licence forbids any
+  training, calibration, threshold tuning or model selection on them.
 """
 from __future__ import annotations
 
@@ -60,6 +62,8 @@ SCHEMA = pa.schema([
     ("n_frames_decoded", pa.int64()),
     ("nb_packets", pa.int64()),
     ("n_constant_frames", pa.int64()),
+    # added 2026-10-23 (Prompt 29), nullable
+    ("closed_source", pa.bool_()),        # DF26: fake made by a commercial closed-source generator (licence: evaluation only)
 ])
 REQUIRED_NOW = ["sample_id", "source_dataset", "domain", "label", "generator_or_method",
                 "extraction_recipe_version", "degradation_variant"]
