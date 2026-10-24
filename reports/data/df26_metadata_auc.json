@@ -1,0 +1,97 @@
+{
+ "A_univariate": {
+  "ALL_FAKES": {
+   "frame_rate": 0.2332,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 0.8571,
+   "video_bitrate_bps": 0.2078
+  },
+  "Grok_Imagine": {
+   "frame_rate": 0.2214,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.3368
+  },
+  "HunyuanVideo_1.5_14b_i2v": {
+   "frame_rate": 0.2206,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.0234
+  },
+  "HunyuanVideo_1.5_14b_t2v": {
+   "frame_rate": 0.2214,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.0753
+  },
+  "Kling_3.0": {
+   "frame_rate": 0.2214,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.8397
+  },
+  "LTX_2.3_distilled_i2v": {
+   "frame_rate": 0.2214,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.0371
+  },
+  "LTX_2.3_distilled_t2v": {
+   "frame_rate": 0.2214,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.0491
+  },
+  "Veo_3.1": {
+   "frame_rate": 0.2214,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 0.025,
+   "video_bitrate_bps": 0.4065
+  },
+  "Wan_2.2_14b_i2v": {
+   "frame_rate": 0.0,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.0186
+  },
+  "Wan_2.2_14b_t2v": {
+   "frame_rate": 0.0,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.0156
+  },
+  "Wan_2.6": {
+   "frame_rate": 0.976,
+   "height": 0.5,
+   "width": 0.5,
+   "duration_sec": 0.2343,
+   "video_bitrate_bps": 0.6541
+  }
+ },
+ "B_logo_open": {
+  "HunyuanVideo_1.5_14b_i2v": 1.0,
+  "HunyuanVideo_1.5_14b_t2v": 1.0,
+  "LTX_2.3_distilled_i2v": 1.0,
+  "LTX_2.3_distilled_t2v": 1.0,
+  "Wan_2.2_14b_i2v": 1.0,
+  "Wan_2.2_14b_t2v": 1.0
+ },
+ "B_closed_scored": {
+  "Grok_Imagine": 1.0,
+  "Kling_3.0": 1.0,
+  "Veo_3.1": 0.5125,
+  "Wan_2.6": 0.5
+ },
+ "n_eval_reals": 54,
+ "n_train_reals": 217
+}

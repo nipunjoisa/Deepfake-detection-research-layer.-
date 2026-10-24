@@ -1,0 +1,3 @@
+Copied verbatim from https://huggingface.co/datasets/DF26/DF26 at revision a0f2408b74048faf13b1a26e05be768789a2a29e on 2026-10-23.
+LICENSE.md = DF26 Dataset License and Terms of Use v1.0; README.md = dataset card (includes the gate form text).
+Reproduced here only so the project can cite the terms it works under; no DF26 data is in this repository.
