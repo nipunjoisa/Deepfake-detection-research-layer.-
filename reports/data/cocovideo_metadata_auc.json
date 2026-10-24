@@ -1,0 +1,120 @@
+{
+ "n": {
+  "train": 20517,
+  "val": 2523,
+  "test": 2571
+ },
+ "A_grouped_split": {
+  "val": 0.9997,
+  "test": 0.9995
+ },
+ "B_logo": {
+  "hailuo": 1.0,
+  "jimeng": 0.2745,
+  "kling": 1.0,
+  "luma": 1.0,
+  "midjourney": 1.0,
+  "pika": 0.9931,
+  "pixverse": 1.0,
+  "runway": 1.0,
+  "seedance": 1.0,
+  "sora": 0.8692,
+  "veo": 1.0,
+  "vidu": 0.9548,
+  "vivago": 1.0
+ },
+ "C_univariate": {
+  "hailuo": {
+   "frame_rate": 0.5476,
+   "height": 0.5,
+   "width": 0.4999,
+   "duration_sec": 0.0046,
+   "video_bitrate_bps": 0.3392
+  },
+  "jimeng": {
+   "frame_rate": 0.7662,
+   "height": 0.499,
+   "width": 0.4991,
+   "duration_sec": 0.998,
+   "video_bitrate_bps": 0.5196
+  },
+  "kling": {
+   "frame_rate": 0.1975,
+   "height": 0.6495,
+   "width": 0.6492,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.9917
+  },
+  "luma": {
+   "frame_rate": 0.5516,
+   "height": 0.4993,
+   "width": 0.4993,
+   "duration_sec": 0.0026,
+   "video_bitrate_bps": 0.2873
+  },
+  "midjourney": {
+   "frame_rate": 0.539,
+   "height": 0.4999,
+   "width": 0.5,
+   "duration_sec": 0.004,
+   "video_bitrate_bps": 0.4284
+  },
+  "pika": {
+   "frame_rate": 0.205,
+   "height": 0.2347,
+   "width": 0.235,
+   "duration_sec": 0.9991,
+   "video_bitrate_bps": 0.2586
+  },
+  "pixverse": {
+   "frame_rate": 0.3323,
+   "height": 0.5003,
+   "width": 0.5003,
+   "duration_sec": 0.0,
+   "video_bitrate_bps": 0.4133
+  },
+  "runway": {
+   "frame_rate": 0.5834,
+   "height": 0.4994,
+   "width": 0.4994,
+   "duration_sec": 0.0007,
+   "video_bitrate_bps": 0.3476
+  },
+  "seedance": {
+   "frame_rate": 0.5505,
+   "height": 0.4996,
+   "width": 0.4998,
+   "duration_sec": 0.0011,
+   "video_bitrate_bps": 0.3064
+  },
+  "sora": {
+   "frame_rate": 0.972,
+   "height": 0.4972,
+   "width": 0.4972,
+   "duration_sec": 0.002,
+   "video_bitrate_bps": 0.4096
+  },
+  "veo": {
+   "frame_rate": 0.5151,
+   "height": 0.1269,
+   "width": 0.8873,
+   "duration_sec": 0.0055,
+   "video_bitrate_bps": 0.447
+  },
+  "vidu": {
+   "frame_rate": 0.1854,
+   "height": 0.6655,
+   "width": 0.664,
+   "duration_sec": 1.0,
+   "video_bitrate_bps": 0.9109
+  },
+  "vivago": {
+   "frame_rate": 0.196,
+   "height": 0.1748,
+   "width": 0.1747,
+   "duration_sec": 0.3876,
+   "video_bitrate_bps": 0.3094
+  }
+ },
+ "B_logo_mean": 0.9301
+}

@@ -2,7 +2,7 @@
 
 Machine: MacBook (MPS), terminal B, alongside Prompt 20 in terminal A. AC power, lid open; jobs under `caffeinate -i -s` and `nice -n 10`.
 
-**Status: ABORTED by the user on 2026-10-23 at step 2 ("we already have most of the dataset we needed"). The archive was never completely downloaded, so steps 3-7 (extraction, inventory, metadata-only AUC, r1 pixels, embeddings) were not run and no CoCoVideo manifest exists. The licence was read from the signed EULA (see Licence).**
+**Status: COMPLETE on the extracted folder (2026-10-24). The Safari download ended with an extracted folder (Safari most likely auto-extracted it); the zip itself was not available to us, so the zip steps (exact-size check of the archive, archive SHA-256, unar extraction) were NOT done (see Steps 3-7). Inventory, metadata-only AUC, r1 and r2 pixel masters and manifests were built. Frozen-CLIP embeddings were NOT built (a `dfd.train` process was running). Licence: use permitted.**
 
 ## Step 1 — file facts (measured, no download)
 Source: the authors' Drive share, id `1PTBOO5ckPHPf0GX4Gnjc_FLEL6_u2FwW`.
@@ -56,7 +56,33 @@ Source: `~/Downloads/CoCoVideo_User_License.pdf` (Xiamen University "End User Li
 cd ~/projects/dfd-v2 && nohup caffeinate -i -s nice -n 10 scripts/dl_gdrive.sh \
   1PTBOO5ckPHPf0GX4Gnjc_FLEL6_u2FwW "$DFD_DATA_ROOT/raw/cocovideo/CoCoVideo-26K.zip" 56292293251 &
 ```
-At an earlier measured about 8 MB/s this is roughly 2 h. Drive quota can trip again mid-file; the script then stops with the partial intact and resumes from that byte.
+At an earlier measured about 8 MB/s this is ## Steps 3-7 (2026-10-24, `scripts/cocovideo.py`)
 
-## Steps 3-7
-Not started: extraction, check of any in-archive terms files, inventory, metadata-only AUC, r1 pixel master, embedding cache.
+**Deviation: no zip.** The Safari download (about 56 GB, bundle seen at 45 GB at 16:56) was gone at 17:21 and `~/Downloads/CoCoVideo-26K/` appeared instead (Safari "open safe files" unzipped it and, we believe, trashed the zip; the Trash was not readable from here, so not confirmed). Therefore: no 56,292,293,251 B check, no archive SHA-256, no unar extraction. The folder (53 GB, 25,611 mp4 + 2 csv, no other files) was copied with rsync to `$DFD_DATA_ROOT/raw/cocovideo/CoCoVideo-26K_extracted/` (`rsync -an` against the source lists no difference) and SHA-256 of every file was recorded in `manifests/cocovideo_sha256.csv` (25,613 files, 56,329,882,583 B, 30 s). The original in Downloads is untouched; the 1,695 B stub zip is untouched.
+
+**Licence / terms inside the archive: none.** The extracted tree holds no README, LICENSE, terms or PDF, only the two caption csvs. The EULA verdict above stands: our use is permitted; videos, pixels and embeddings stay out of git. Citation: `feng2026cocovideo` (CVPR 2026).
+
+**Layout and pairs.** `original_videos/<N>/<name>.mp4` (real) and `generated_videos/<N>_<generator>/<name>.mp4` (fake), N = 1..13 = jimeng, hailuo, luma, pixverse, runway, seedance, veo, kling, pika, vidu, vivago, midjourney, sora. A real and a fake with the same name and the same N are a true pair (same caption; the clip was generated for that real): **12,611 pairs**; 29 reals have no fake (sora, whose folder has 971 fakes) and 360 fakes have no real. Every name is unique across the whole dataset (each source clip belongs to one generator). Both caption csvs list 13,000 names; the folders hold 12,640 real and 12,971 fake, so 360 reals and 29 fakes listed in the csv are absent from disk. 0 files are missing from the csvs.
+
+**Inventory** (all 25,611 ffprobe rc=0, 0 unreadable): real 12,640 (celebv 10,093, pexels 1,916, magictime 704, pixabay_* rest), fake 12,971, 13 generators of 971 to 1,000 each. Real clips: h264 (12,638) or mpeg4 (2), 8 to 60 fps (23.98 to 30 mostly), 2.67 to 5.25 s, 270 to 1920 px wide, 4,250 with audio. Fakes: all h264, fixed fps per generator (24 fps except sora 30), 3.61 to 8.00 s, audio only in kling (1000) and 2 veo; resolution varies by generator (e.g. 360p to 640 for hailuo/luma/pixverse, 1080p for vidu/kling). Per-video values: `manifests/cocovideo_inventory.csv` (data root).
+Surprise: **45 real clips exist twice** under different names (pexels_* and pixabay_*, same stock id, byte-identical, each used by a different generator). They and their fakes share one split group.
+
+**Split.** 80/10/10 train/val/test, seed 0, grouped by source clip (celebv: the YouTube id; others: the file stem; the 45 duplicated clips grouped by content hash). train 20,517 (9,538 groups), val 2,523, test 2,571. No pair crosses a split (checked). `pair_id` is set only for the 12,611 true pairs (25,222 rows), null for the 389 unpaired rows.
+
+**Metadata-only AUC** (`reports/data/cocovideo_metadata_auc.json`; boosted trees `dfd.train.metadata_ref`, seed 0, features fps/height/width/duration/bitrate/codec):
+- Grouped split, fit on train: **val 0.9997, test 0.9995**.
+- Leave-one-generator-out (fit on other generators' fakes + their paired reals, train split; score on held-out generator + its paired reals, test split): mean **0.930**; 1.000 for hailuo, kling, luma, midjourney, pixverse, runway, seedance, veo, vivago; pika 0.993, vidu 0.955, sora 0.869, jimeng 0.275.
+- Univariate (no fit): duration alone gives AUC 1.0 or near 0 for most generators (generated clips have one fixed length; reals vary), and fps/bitrate separate kling, pika, vidu, sora. So **container metadata alone almost perfectly separates real from fake**; any detector number on CoCoVideo must be read against this. jimeng is the one generator metadata does not separate in LOGO (0.275, i.e. inverted).
+
+**Pixel masters** (r2 = the Prompt 24 / R-2 definition: `-an`, short side 256, aspect kept, even dims, 24 fps, libx264 CRF 23 preset medium yuv420p, then the unchanged r1 sampler):
+
+| recipe | files | size | build time |
+|---|---|---|---|
+| r1 | 25,611 | 13 GB (`pixels/cocovideo/r1/`) | 2,769 s (inventory+r1, 2 workers, nice 10) |
+| r2 | 25,611 | 13 GB (`pixels_n2/cocovideo/`) | 4,616 s (2 workers, nice 10) |
+
+Manifests `manifests/cocovideo_r1.parquet`, `cocovideo_r2.parquet` (gitignored): dataset=cocovideo, domain full_scene, `eval_only=False`, split as above. Validation: 0 failures in both, every pixel file exists, sample ids unique, timestamps strictly increase, every PNG reloaded bit-exact on write. 4 constant frames in 2 clips (pixabay villages 153958 and 143230, real and their fakes; the clips themselves are not constant).
+
+**Embeddings: NOT built.** `dfd.train` (`p26_C2_scene_lr1e-3`) was running when r2 finished, so `scripts/cocovideo.py embed --recipe r1|r2` was not started (it refuses while a `dfd.train` exists). Run it when training is idle.
+
+**Git.** `scripts/cocovideo.py`, this report, `reports/data/cocovideo_metadata_auc.json` and `reports/data/cocovideo_manifest_index.csv.gz` (metadata only: no captions, no pixels, no raw paths). Nothing else.
