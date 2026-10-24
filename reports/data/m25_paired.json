@@ -1,0 +1,71 @@
+{
+ "test_seen (3,000)": {
+  "Effort - LayerNorm-only": {
+   "delta_auc": -0.0171,
+   "ci95": [
+    -0.0214,
+    -0.0129
+   ]
+  },
+  "DevFD - LayerNorm-only": {
+   "delta_auc": 0.0324,
+   "ci95": [
+    0.0257,
+    0.0397
+   ]
+  },
+  "DevFD - Effort": {
+   "delta_auc": 0.0495,
+   "ci95": [
+    0.0416,
+    0.0581
+   ]
+  }
+ },
+ "hold-out Mora vs same-pair reals (5,341)": {
+  "Effort - LayerNorm-only": {
+   "delta_auc": -0.0237,
+   "ci95": [
+    -0.0276,
+    -0.0201
+   ]
+  },
+  "DevFD - LayerNorm-only": {
+   "delta_auc": 0.0273,
+   "ci95": [
+    0.0217,
+    0.0329
+   ]
+  },
+  "DevFD - Effort": {
+   "delta_auc": 0.051,
+   "ci95": [
+    0.0438,
+    0.0582
+   ]
+  }
+ },
+ "balanced random (3,000)": {
+  "Effort - LayerNorm-only": {
+   "delta_auc": -0.0185,
+   "ci95": [
+    -0.0231,
+    -0.0138
+   ]
+  },
+  "DevFD - LayerNorm-only": {
+   "delta_auc": 0.034,
+   "ci95": [
+    0.0267,
+    0.0416
+   ]
+  },
+  "DevFD - Effort": {
+   "delta_auc": 0.0525,
+   "ci95": [
+    0.0436,
+    0.0618
+   ]
+  }
+ }
+}

@@ -3,12 +3,13 @@
 python scripts/m25_speed.py m25_ln m25_effort m25_devfd
 For each run: steps, attempts (retries) from the retry log, training wall time (first to last step timestamp, minus validation pauses
 is NOT subtracted), mean / median img/s over steps (compute only), fast-mode reference (90th percentile img/s), the share of steps and
-of compute time in slow mode (step slower than 2x the fast reference), and from the 10 s GPU monitor: share of busy samples at
+of compute time in slow mode (img/s below half of the common fast reference 23.5), and from the 10 s GPU monitor: share of busy samples at
 power < 45 W (slow mode, as in reports/m16-asus-gpu-diagnosis.md), mean power, max GPU temperature.
 """
 from __future__ import annotations
 
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -30,8 +31,9 @@ def main(names):
             by[r["step"]] = r
         st = [by[k] for k in sorted(by)]
         ips = np.array([r["images_per_s"] for r in st]); ss = np.array([r["step_s"] for r in st])
-        p90 = float(np.percentile(ips, 90))
-        slow = ips < 0.5 * p90
+        p90 = float(np.percentile(ips, 90))              # per-run 90th percentile (equals the slow-mode rate when a run never left slow mode)
+        FAST_REF = 23.5                                    # fast-mode img/s of this machine at 4 clips (reports/m16, m20): common reference for all runs
+        slow = ips < 0.5 * FAST_REF
         wall = (st[-1]["t"] - (st[0]["t"] - st[0]["step_s"]))
         o = {"steps": len(st), "trainable": st[0]["trainable"], "wall_min_incl_validation": round(wall / 60, 1),
              "compute_min": round(float(ss.sum()) / 60, 1), "img_s_mean": round(float(ips.mean()), 2), "img_s_median": round(float(np.median(ips)), 2),
@@ -39,7 +41,7 @@ def main(names):
              "slow_compute_time_min": round(float(ss[slow].sum()) / 60, 1), "slow_compute_time_share": round(float(ss[slow].sum() / ss.sum()), 3),
              "images_per_wall_s_incl_validation": round(float((ips * ss).sum() / wall), 2), "vram_peak_mib": max(r["vram_peak_mib"] for r in st if r["vram_peak_mib"] is not None)}
         rl = BENCH / f"{n}_retries.log"
-        o["attempts"] = sum(1 for l in open(rl) if " attempt " in l and "exited" not in l) if rl.exists() else None
+        o["attempts"] = sum(1 for l in open(rl, encoding="utf-16") if re.search(r"attempt \d+:", l)) if rl.exists() else None
         csv = BENCH / f"{n}_gpu.csv"
         if csv.exists():
             g = pd.read_csv(csv)
