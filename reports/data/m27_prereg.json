@@ -1,0 +1,152 @@
+{
+ "rule": "Mechanical pre-registration of the CoCoVideo primary hold-out (Prompt 31 step 2). No trained model is used or opened.\n\npython scripts/prereg_cocovideo.py   -> reports/data/m27_prereg.json and data/splits/holdout_cocovideo_primary.csv\nInput: reports/data/m27_floor.csv / m27_floor.json (scripts/cocovideo_floor.py).\nGate 1: N2 metadata-only AUC of the generator's set (its fakes vs its same-source reals; width, height, duration, bitrate after the N2\n        re-encode; boosted trees, seed 0) < 0.99. The AUC is the 5-fold CV AUC inside that set (the number reported next to every\n        evaluation set). The leave-one-generator-out metadata AUC (fit on the other 12 generators) is reported next to it, but is NOT\n        the gate: it can be inverted (Vidu 0.0 with a within-set AUC of 1.0, Jimeng) and then passes \"< 0.99\" with a complete shortcut.\nGate 2: frozen-CLIP leave-one-generator-out AUC (r2, the Prompt 24 probe) within [0.65, 0.95].\nCandidates pass both. Primary: a closed-source generator if any candidate is one (all 13 CoCoVideo generators are commercial\nclosed-source, so this does not discriminate); among the candidates the lowest Gate-2 AUC. If no generator passes both gates the primary\nis the whole set of generators absent from training, i.e. the cross-dataset test (a) (CoCoVideo test split).\nAlternate reading (reported, evaluated as an exploratory second hold-out, never used to pick the primary): Gate 1 on the LOGO metadata AUC.\nSet = all splits of the generator's fakes + the reals of its folder N (source clips are unique to a generator; no model trains on CoCoVideo).\n",
+ "gates": [
+  {
+   "held_out": "hailuo",
+   "meta_within": 0.993268872802482,
+   "meta_logo": 0.9717849017580144,
+   "clip_auc": 0.854200620475698,
+   "clip_auc_lo": 0.8382265682779095,
+   "clip_auc_hi": 0.8711766150535556,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "jimeng",
+   "meta_within": 0.5300235897435898,
+   "meta_logo": 0.4878466666666666,
+   "clip_auc": 0.718948717948718,
+   "clip_auc_lo": 0.6956926725681026,
+   "clip_auc_hi": 0.7417751180213464,
+   "gate1": true,
+   "gate2": true
+  },
+  {
+   "held_out": "kling",
+   "meta_within": 0.999866,
+   "meta_logo": 0.9974425,
+   "clip_auc": 0.513708,
+   "clip_auc_lo": 0.4897725026011822,
+   "clip_auc_hi": 0.5391554007248291,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "luma",
+   "meta_within": 0.9931970802919708,
+   "meta_logo": 0.9853305526590198,
+   "clip_auc": 0.8544650677789364,
+   "clip_auc_lo": 0.8383362923781689,
+   "clip_auc_hi": 0.8712930950124272,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "midjourney",
+   "meta_within": 0.9962685,
+   "meta_logo": 0.985661,
+   "clip_auc": 0.833477,
+   "clip_auc_lo": 0.8152214236616872,
+   "clip_auc_hi": 0.8517561631097078,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "pika",
+   "meta_within": 0.999811,
+   "meta_logo": 0.9997445,
+   "clip_auc": 0.790732,
+   "clip_auc_lo": 0.7729459475697583,
+   "clip_auc_hi": 0.8101223038557954,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "pixverse",
+   "meta_within": 1.0,
+   "meta_logo": 0.978925287356322,
+   "clip_auc": 0.8629529780564263,
+   "clip_auc_lo": 0.8472072176082818,
+   "clip_auc_hi": 0.8780048251470443,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "runway",
+   "meta_within": 0.9930350665054414,
+   "meta_logo": 0.9838059250302298,
+   "clip_auc": 0.8123095525997581,
+   "clip_auc_lo": 0.7933559852707871,
+   "clip_auc_hi": 0.8315107968279706,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "seedance",
+   "meta_within": 0.994508762886598,
+   "meta_logo": 0.982476288659794,
+   "clip_auc": 0.9073865979381444,
+   "clip_auc_lo": 0.8948992745090386,
+   "clip_auc_hi": 0.9204280972351064,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "sora",
+   "meta_within": 0.9969788877445932,
+   "meta_logo": 0.979492790937178,
+   "clip_auc": 0.8059330587023686,
+   "clip_auc_lo": 0.7870659894771448,
+   "clip_auc_hi": 0.8241533271867827,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "veo",
+   "meta_within": 0.9997708542713568,
+   "meta_logo": 0.9845030150753769,
+   "clip_auc": 0.9312683417085428,
+   "clip_auc_lo": 0.9207330740829424,
+   "clip_auc_hi": 0.9420963797682054,
+   "gate1": false,
+   "gate2": true
+  },
+  {
+   "held_out": "vidu",
+   "meta_within": 1.0,
+   "meta_logo": 0.0,
+   "clip_auc": 0.5326555555555555,
+   "clip_auc_lo": 0.5066132983302702,
+   "clip_auc_hi": 0.5579411288518448,
+   "gate1": false,
+   "gate2": false
+  },
+  {
+   "held_out": "vivago",
+   "meta_within": 0.994567,
+   "meta_logo": 0.876011,
+   "clip_auc": 0.65643,
+   "clip_auc_lo": 0.6327686599414363,
+   "clip_auc_hi": 0.679712243714989,
+   "gate1": false,
+   "gate2": true
+  }
+ ],
+ "candidates": [
+  "jimeng"
+ ],
+ "primary": "jimeng",
+ "alternate_reading_candidates": [
+  "vivago",
+  "jimeng",
+  "sora",
+  "runway",
+  "midjourney",
+  "hailuo",
+  "luma",
+  "pixverse",
+  "seedance",
+  "veo"
+ ],
+ "alternate_reading_primary": "vivago"
+}

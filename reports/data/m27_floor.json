@@ -1,0 +1,610 @@
+{
+ "n_videos": 25611,
+ "meta": {
+  "logo": {
+   "hailuo": 0.9717849017580145,
+   "jimeng": 0.48784666666666665,
+   "kling": 0.9974425,
+   "luma": 0.9853305526590198,
+   "midjourney": 0.985661,
+   "pika": 0.9997445,
+   "pixverse": 0.9789252873563219,
+   "runway": 0.9838059250302298,
+   "seedance": 0.9824762886597939,
+   "sora": 0.9794927909371781,
+   "veo": 0.9845030150753769,
+   "vidu": 0.0,
+   "vivago": 0.876011
+  },
+  "within_cv": {
+   "hailuo": 0.9932688728024819,
+   "jimeng": 0.5300235897435898,
+   "kling": 0.999866,
+   "luma": 0.9931970802919708,
+   "midjourney": 0.9962685,
+   "pika": 0.999811,
+   "pixverse": 1.0,
+   "runway": 0.9930350665054414,
+   "seedance": 0.994508762886598,
+   "sora": 0.9969788877445932,
+   "veo": 0.9997708542713568,
+   "vidu": 1.0,
+   "vivago": 0.994567
+  },
+  "univariate": {
+   "hailuo": {
+    "width": 0.49940279214064115,
+    "height": 0.4997952430196484,
+    "duration_sec": 0.00668200620475698,
+    "video_bitrate_bps": 0.4841876938986556
+   },
+   "jimeng": {
+    "width": 0.49975641025641027,
+    "height": 0.49984615384615383,
+    "duration_sec": 0.5005133333333334,
+    "video_bitrate_bps": 0.5163220512820513
+   },
+   "kling": {
+    "width": 0.5000025,
+    "height": 0.5,
+    "duration_sec": 0.9995,
+    "video_bitrate_bps": 0.4710115
+   },
+   "luma": {
+    "width": 0.49953023983315953,
+    "height": 0.49987174139728885,
+    "duration_sec": 0.008166319082377476,
+    "video_bitrate_bps": 0.4425099061522419
+   },
+   "midjourney": {
+    "width": 0.5,
+    "height": 0.5,
+    "duration_sec": 0.005628,
+    "video_bitrate_bps": 0.71221
+   },
+   "pika": {
+    "width": 0.497,
+    "height": 0.5,
+    "duration_sec": 0.999,
+    "video_bitrate_bps": 0.6426105
+   },
+   "pixverse": {
+    "width": 0.4995282131661442,
+    "height": 0.4997978056426332,
+    "duration_sec": 0.0,
+    "video_bitrate_bps": 0.6701149425287356
+   },
+   "runway": {
+    "width": 0.4979081015719468,
+    "height": 0.49905864570737607,
+    "duration_sec": 0.004299274486094317,
+    "video_bitrate_bps": 0.3997986698911729
+   },
+   "seedance": {
+    "width": 0.4995515463917526,
+    "height": 0.4997989690721649,
+    "duration_sec": 0.004165979381443299,
+    "video_bitrate_bps": 0.4341711340206186
+   },
+   "sora": {
+    "width": 0.5004031925849639,
+    "height": 0.500119464469619,
+    "duration_sec": 0.004,
+    "video_bitrate_bps": 0.5437167868177137
+   },
+   "veo": {
+    "width": 0.9334,
+    "height": 0.49990552763819096,
+    "duration_sec": 0.010036180904522614,
+    "video_bitrate_bps": 0.7044020100502513
+   },
+   "vidu": {
+    "width": 0.499989898989899,
+    "height": 0.4999954545454545,
+    "duration_sec": 1.0,
+    "video_bitrate_bps": 0.6619691919191919
+   },
+   "vivago": {
+    "width": 0.364595,
+    "height": 0.5,
+    "duration_sec": 0.6295,
+    "video_bitrate_bps": 0.56243
+   }
+  },
+  "desc": {
+   "hailuo": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 136261.0,
+     "n": 967
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 129727.0,
+     "n": 1000
+    }
+   },
+   "jimeng": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 138724.0,
+     "n": 975
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 142818.5,
+     "n": 1000
+    }
+   },
+   "kling": {
+    "real": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 273787.0,
+     "n": 1000
+    },
+    "fake": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.041667,
+     "video_bitrate_bps": 261620.0,
+     "n": 1000
+    }
+   },
+   "luma": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 126594.0,
+     "n": 959
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 111938.0,
+     "n": 1000
+    }
+   },
+   "midjourney": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 135090.5,
+     "n": 1000
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 207470.0,
+     "n": 1000
+    }
+   },
+   "pika": {
+    "real": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 281570.5,
+     "n": 1000
+    },
+    "fake": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.041667,
+     "video_bitrate_bps": 352510.5,
+     "n": 1000
+    }
+   },
+   "pixverse": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 131434.0,
+     "n": 957
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 4.875,
+     "video_bitrate_bps": 187687.5,
+     "n": 1000
+    }
+   },
+   "runway": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.083333,
+     "video_bitrate_bps": 123100.0,
+     "n": 827
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 102200.5,
+     "n": 1000
+    }
+   },
+   "seedance": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 133812.5,
+     "n": 970
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 115106.0,
+     "n": 1000
+    }
+   },
+   "sora": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 131476.0,
+     "n": 1000
+    },
+    "fake": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 146184.0,
+     "n": 971
+    }
+   },
+   "veo": {
+    "real": {
+     "width": 256.0,
+     "height": 256.0,
+     "duration_sec": 5.125,
+     "video_bitrate_bps": 143937.0,
+     "n": 995
+    },
+    "fake": {
+     "width": 454.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 229582.5,
+     "n": 1000
+    }
+   },
+   "vidu": {
+    "real": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 276085.0,
+     "n": 990
+    },
+    "fake": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.083333,
+     "video_bitrate_bps": 363289.5,
+     "n": 1000
+    }
+   },
+   "vivago": {
+    "real": {
+     "width": 456.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 277286.0,
+     "n": 1000
+    },
+    "fake": {
+     "width": 454.0,
+     "height": 256.0,
+     "duration_sec": 5.0,
+     "video_bitrate_bps": 306633.5,
+     "n": 1000
+    }
+   }
+  },
+  "grouped_split": 0.9671024280294686,
+  "cross_dataset": 0.500788643533123,
+  "test_split_within_cv": 0.9518863893320679
+ },
+ "rows": [
+  {
+   "row": "(a) cross-dataset S-N2 scene pool -> CoCoVideo test",
+   "held_out": "-",
+   "n_test_fake": 1303,
+   "n_test_real": 1268,
+   "clip_auc": 0.5834685063103587,
+   "clip_auc_lo": 0.5612600688930961,
+   "clip_auc_hi": 0.607097063317942,
+   "meta_auc_n2": 0.500788643533123
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "hailuo",
+   "n_test_fake": 88,
+   "n_test_real": 82,
+   "clip_auc": 0.6202882483370288,
+   "clip_auc_lo": 0.5353151912818535,
+   "clip_auc_hi": 0.7048901804796072,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "jimeng",
+   "n_test_fake": 101,
+   "n_test_real": 99,
+   "clip_auc": 0.5534553455345534,
+   "clip_auc_lo": 0.47569024978412416,
+   "clip_auc_hi": 0.6284144012193897,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "kling",
+   "n_test_fake": 90,
+   "n_test_real": 90,
+   "clip_auc": 0.5190123456790123,
+   "clip_auc_lo": 0.4321516734236359,
+   "clip_auc_hi": 0.6043743275142732,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "luma",
+   "n_test_fake": 98,
+   "n_test_real": 93,
+   "clip_auc": 0.6326530612244898,
+   "clip_auc_lo": 0.5473194798384301,
+   "clip_auc_hi": 0.7048804562404035,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "midjourney",
+   "n_test_fake": 118,
+   "n_test_real": 118,
+   "clip_auc": 0.6197931628842287,
+   "clip_auc_lo": 0.5448777422914992,
+   "clip_auc_hi": 0.6871425696994662,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "pika",
+   "n_test_fake": 95,
+   "n_test_real": 95,
+   "clip_auc": 0.6713573407202216,
+   "clip_auc_lo": 0.5963787133359438,
+   "clip_auc_hi": 0.7472658209749622,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "pixverse",
+   "n_test_fake": 97,
+   "n_test_real": 95,
+   "clip_auc": 0.5917525773195876,
+   "clip_auc_lo": 0.5154599726488533,
+   "clip_auc_hi": 0.6675044021027574,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "runway",
+   "n_test_fake": 97,
+   "n_test_real": 77,
+   "clip_auc": 0.5912438077386531,
+   "clip_auc_lo": 0.5059065592163711,
+   "clip_auc_hi": 0.6706575351335814,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "seedance",
+   "n_test_fake": 115,
+   "n_test_real": 110,
+   "clip_auc": 0.6713833992094862,
+   "clip_auc_lo": 0.6039111924288426,
+   "clip_auc_hi": 0.7393240510587868,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "sora",
+   "n_test_fake": 101,
+   "n_test_real": 107,
+   "clip_auc": 0.6008142870361802,
+   "clip_auc_lo": 0.5256930985537698,
+   "clip_auc_hi": 0.6759430605552949,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "veo",
+   "n_test_fake": 85,
+   "n_test_real": 85,
+   "clip_auc": 0.6020761245674741,
+   "clip_auc_lo": 0.5102633828359607,
+   "clip_auc_hi": 0.6843681307295089,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "vidu",
+   "n_test_fake": 115,
+   "n_test_real": 114,
+   "clip_auc": 0.480091533180778,
+   "clip_auc_lo": 0.40767694080113437,
+   "clip_auc_hi": 0.5536502020532984,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(a) per generator, CoCoVideo test",
+   "held_out": "vivago",
+   "n_test_fake": 103,
+   "n_test_real": 103,
+   "clip_auc": 0.5226694316146668,
+   "clip_auc_lo": 0.4388158592644979,
+   "clip_auc_hi": 0.5990825947002454,
+   "meta_auc_n2": NaN
+  },
+  {
+   "row": "(b) random grouped split inside CoCoVideo",
+   "held_out": "-",
+   "n_test_fake": 1303,
+   "n_test_real": 1268,
+   "clip_auc": 0.8036053659233363,
+   "clip_auc_lo": 0.7859734804569862,
+   "clip_auc_hi": 0.8210118311212904,
+   "meta_auc_n2": 0.9671024280294686
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "hailuo",
+   "n_test_fake": 1000,
+   "n_test_real": 967,
+   "clip_auc": 0.854200620475698,
+   "clip_auc_lo": 0.8382265682779095,
+   "clip_auc_hi": 0.8711766150535556,
+   "meta_auc_n2": 0.9717849017580145
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "jimeng",
+   "n_test_fake": 1000,
+   "n_test_real": 975,
+   "clip_auc": 0.718948717948718,
+   "clip_auc_lo": 0.6956926725681026,
+   "clip_auc_hi": 0.7417751180213464,
+   "meta_auc_n2": 0.48784666666666665
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "kling",
+   "n_test_fake": 1000,
+   "n_test_real": 1000,
+   "clip_auc": 0.513708,
+   "clip_auc_lo": 0.4897725026011822,
+   "clip_auc_hi": 0.5391554007248291,
+   "meta_auc_n2": 0.9974425
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "luma",
+   "n_test_fake": 1000,
+   "n_test_real": 959,
+   "clip_auc": 0.8544650677789364,
+   "clip_auc_lo": 0.8383362923781689,
+   "clip_auc_hi": 0.8712930950124272,
+   "meta_auc_n2": 0.9853305526590198
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "midjourney",
+   "n_test_fake": 1000,
+   "n_test_real": 1000,
+   "clip_auc": 0.833477,
+   "clip_auc_lo": 0.8152214236616872,
+   "clip_auc_hi": 0.8517561631097078,
+   "meta_auc_n2": 0.985661
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "pika",
+   "n_test_fake": 1000,
+   "n_test_real": 1000,
+   "clip_auc": 0.790732,
+   "clip_auc_lo": 0.7729459475697583,
+   "clip_auc_hi": 0.8101223038557954,
+   "meta_auc_n2": 0.9997445
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "pixverse",
+   "n_test_fake": 1000,
+   "n_test_real": 957,
+   "clip_auc": 0.8629529780564263,
+   "clip_auc_lo": 0.8472072176082818,
+   "clip_auc_hi": 0.8780048251470443,
+   "meta_auc_n2": 0.9789252873563219
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "runway",
+   "n_test_fake": 1000,
+   "n_test_real": 827,
+   "clip_auc": 0.8123095525997581,
+   "clip_auc_lo": 0.7933559852707871,
+   "clip_auc_hi": 0.8315107968279706,
+   "meta_auc_n2": 0.9838059250302298
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "seedance",
+   "n_test_fake": 1000,
+   "n_test_real": 970,
+   "clip_auc": 0.9073865979381444,
+   "clip_auc_lo": 0.8948992745090386,
+   "clip_auc_hi": 0.9204280972351065,
+   "meta_auc_n2": 0.9824762886597939
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "sora",
+   "n_test_fake": 971,
+   "n_test_real": 1000,
+   "clip_auc": 0.8059330587023686,
+   "clip_auc_lo": 0.7870659894771448,
+   "clip_auc_hi": 0.8241533271867827,
+   "meta_auc_n2": 0.9794927909371781
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "veo",
+   "n_test_fake": 1000,
+   "n_test_real": 995,
+   "clip_auc": 0.9312683417085427,
+   "clip_auc_lo": 0.9207330740829424,
+   "clip_auc_hi": 0.9420963797682054,
+   "meta_auc_n2": 0.9845030150753769
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "vidu",
+   "n_test_fake": 1000,
+   "n_test_real": 990,
+   "clip_auc": 0.5326555555555555,
+   "clip_auc_lo": 0.5066132983302702,
+   "clip_auc_hi": 0.5579411288518448,
+   "meta_auc_n2": 0.0
+  },
+  {
+   "row": "(c) LOGO",
+   "held_out": "vivago",
+   "n_test_fake": 1000,
+   "n_test_real": 1000,
+   "clip_auc": 0.65643,
+   "clip_auc_lo": 0.6327686599414363,
+   "clip_auc_hi": 0.679712243714989,
+   "meta_auc_n2": 0.876011
+  }
+ ]
+}
