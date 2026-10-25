@@ -1,39 +1,39 @@
 {
- "started": "2026-10-25 15:48:43",
- "tmp": "C:\\Users\\nipun\\AppData\\Local\\Temp\\dfd_repro_fulmkqp5",
+ "started": "2026-10-25 19:20:11",
+ "tmp": "C:\\Users\\nipun\\AppData\\Local\\Temp\\dfd_repro_k7_deom9",
  "deps": "reuse",
- "head": "ed52dbefba86b564dd976a832666253f908e48df",
+ "head": "9e2e21194d4f857add232423e4d47dd778394918",
  "stages": {
   "clone": {
    "pass": true,
-   "seconds": 1.2,
-   "head": "ed52dbefba86b564dd976a832666253f908e48df"
+   "seconds": 2.0,
+   "head": "9e2e21194d4f857add232423e4d47dd778394918"
   },
   "venv": {
    "pass": true,
-   "seconds": 19.2,
-   "dfd_imported_from": "C:\\Users\\nipun\\AppData\\Local\\Temp\\dfd_repro_fulmkqp5\\repo\\src\\dfd\\__init__.py"
+   "seconds": 22.4,
+   "dfd_imported_from": "C:\\Users\\nipun\\AppData\\Local\\Temp\\dfd_repro_k7_deom9\\repo\\src\\dfd\\__init__.py"
   },
   "pytest": {
    "pass": true,
-   "seconds": 1134.4,
-   "summary": "132 passed in 1131.36s (0:18:51)"
+   "seconds": 1429.6,
+   "summary": "143 passed in 1426.18s (0:23:46)"
   },
   "smoke_train_100_steps": {
    "pass": true,
-   "seconds": 348.1,
+   "seconds": 243.0,
    "steps_logged": 100,
    "loss_first5": 0.6989,
    "loss_last20": 0.6722,
-   "run": "repro_smoke_1792924678"
+   "run": "repro_smoke_1792937666"
   },
   "calibration_fit": {
    "pass": true,
-   "seconds": 28.0
+   "seconds": 29.1
   },
   "infer_3_videos": {
    "pass": true,
-   "seconds": 18.7,
+   "seconds": 18.9,
    "n_videos": 3,
    "n_ok": 3
   }
