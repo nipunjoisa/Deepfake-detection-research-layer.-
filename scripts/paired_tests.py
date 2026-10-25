@@ -22,7 +22,7 @@ sys.path.insert(0, str(REPO / "src")); sys.path.insert(0, str(REPO / "scripts"))
 from dfd.eval.paired import paired_bootstrap  # noqa: E402
 
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
-RUNS = {"C": "p24_C_r2_mora", "C2": "p26_C2_scene_lr1e-3", "D": "p26_D_face", "E": "p26_E_joint", "F": "p32_F_joint3"}
+RUNS = {"G": "p33_G_effort", "C": "p24_C_r2_mora", "C2": "p26_C2_scene_lr1e-3", "D": "p26_D_face", "E": "p26_E_joint", "F": "p32_F_joint3"}
 CLUSTER_KEY = "cluster"
 
 
@@ -77,7 +77,7 @@ def compare(ra: str, rb: str, sets: dict) -> list[dict]:
         if pa is None or pb is None:
             continue
         ids = [i for i in cl.index if i in pa.index and i in pb.index]
-        if not ids:
+        if len(ids) < 0.99 * len(cl):                    # a cached file that covers only part of the set must not be read as the set
             continue
         r = paired_bootstrap(pa.loc[ids, "label"].values, pa.loc[ids, "logit"].values, pb.loc[ids, "logit"].values, cl.loc[ids].values)
         rows.append({"pair": f"{ra} vs {rb}", "set": label, "n": len(ids), **r})

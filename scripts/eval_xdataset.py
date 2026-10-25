@@ -36,7 +36,7 @@ from dfd.train.metrics import auc  # noqa: E402
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
 MODELS = [("Run C (scene)", "p24_C_r2_mora", "scene"), ("Run C2 (scene, lr 1e-3)", "p26_C2_scene_lr1e-3", "scene"),
           ("Run D (face)", "p26_D_face", "face"), ("Run E (joint)", "p26_E_joint", "joint"),
-          ("Run F (joint3)", "p32_F_joint3", "joint3")]
+          ("Run F (joint3)", "p32_F_joint3", "joint3"), ("Run G (joint3, Effort)", "p33_G_effort", "joint3")]
 OPEN = ["HunyuanVideo_1.5_14b_i2v", "HunyuanVideo_1.5_14b_t2v", "LTX_2.3_distilled_i2v", "LTX_2.3_distilled_t2v", "Wan_2.2_14b_i2v", "Wan_2.2_14b_t2v"]
 CLOSED = ["Grok_Imagine", "Kling_3.0", "Veo_3.1", "Wan_2.6"]
 EMB = {("coco", "r2"): "clip_vitb16_frozen_n2_cocovideo", ("coco", "r1"): "clip_vitb16_frozen_r1_cocovideo",
@@ -44,7 +44,7 @@ EMB = {("coco", "r2"): "clip_vitb16_frozen_n2_cocovideo", ("coco", "r1"): "clip_
 DUR_BOOT = 1000
 
 
-def load_sets(recipe: str):
+def load_sets(recipe: str, core: bool = False):
     """{set name: DataFrame (manifest rows)} for one pixel recipe, plus the manifests."""
     cm = pd.read_parquet(ROOT / "manifests" / f"cocovideo_{recipe}.parquet")
     g = cocovideo_r2()[["sample_id", "gen"]]
@@ -60,6 +60,10 @@ def load_sets(recipe: str):
         sets[f"df26_{gname}"] = pd.concat([dm[dm.generator_or_method == gname], real])
     sets["df26_open"] = pd.concat([dm[dm.generator_or_method.isin(OPEN)], real])
     sets["df26_closed"] = pd.concat([dm[dm.generator_or_method.isin(CLOSED)], real])
+    if core:
+        sets.pop("coco_holdout_alt"); sets.pop("coco_holdout_alt_test")
+        if recipe == "r1":
+            sets.pop("coco_test")
     return sets, cm, dm
 
 
@@ -89,14 +93,14 @@ def cell(df, y, s, thr, meta_cache):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--dry", type=int, default=0); ap.add_argument("--models", default=""); ap.add_argument("--out", default="m28_xdata")
+    ap = argparse.ArgumentParser(); ap.add_argument("--dry", type=int, default=0); ap.add_argument("--models", default=""); ap.add_argument("--out", default="m28_xdata"); ap.add_argument("--core", action="store_true", help="P37 amendment: CoCoVideo test (r2) + Jimeng (r2, r1), all DF26 sets; no Vivago")
     a = ap.parse_args()
     E.DRY = a.dry
     import torch
     device = torch.device("mps")
     want = set(a.models.split(",")) - {""}
     out = {"models": {}, "probes": {}, "set_sizes": {}}
-    S = {r: load_sets(r) for r in ("r2", "r1")}
+    S = {r: load_sets(r, a.core) for r in ("r2", "r1")}
     # metadata-only AUC is a property of the set, not of the model: compute once per (recipe, set)
     meta = {(r, k): metadata_only_auc(d.reset_index(drop=True)) for r in S for k, d in S[r][0].items()}
     out["metadata_only_auc"] = {f"{r}|{k}": v for (r, k), v in meta.items()}

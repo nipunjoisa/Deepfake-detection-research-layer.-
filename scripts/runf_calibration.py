@@ -48,7 +48,7 @@ def val_sets() -> dict:
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--runs", default="C2,E,F"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--runs", default="C2,E,F"); ap.add_argument("--out", default="m31_calibration"); a = ap.parse_args()
     import torch
     device = torch.device("mps")
     vals = val_sets()
@@ -68,6 +68,8 @@ def main():
             if p is None:
                 continue
             q = p.loc[[i for i in cl.index if i in p.index]]
+            if len(q) < 0.99 * len(cl):                     # partial cache: not this set
+                continue
             y, s = q.label.values, q.logit.values
             row = {"n": len(q), "ece": ece(y, s), "mean_prob_fake_class": float((1 / (1 + np.exp(-s[y == 1]))).mean()), "mean_prob_real_class": float((1 / (1 + np.exp(-s[y == 0]))).mean())}
             for tname, t in thr.items():
@@ -76,7 +78,7 @@ def main():
             res["sets"][lab] = row
         out[key] = res
         print(key, "done", thr, flush=True)
-    (REPO / "reports" / "data" / "m31_calibration.json").write_text(json.dumps(out, indent=1, default=float))
+    (REPO / "reports" / "data" / f"{a.out}.json").write_text(json.dumps(out, indent=1, default=float))
 
 
 if __name__ == "__main__":
