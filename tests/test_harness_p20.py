@@ -175,3 +175,21 @@ def test_three_domain_mix_cocovideo_key_and_resume(root):
     assert 0.45 < np.mean([df.label.values[i] == "fake" for b in idx for i in b]) < 0.55
     r = MixedStream(base, mix, seed=1, start_step=100, n_steps=3)
     assert [r[j]["sample_id"] for j in range(8)] == [df.sample_id.values[i] for i in idx[100]]
+
+
+def test_val_seed_pins_domain_subsets_across_training_seeds(root):
+    df = pd.read_parquet(root / "manifests" / "m.parquet")
+    df["source_dataset"] = ["GenVidBench" if i < 8 or i in (16, 17) else "DF40" for i in range(len(df))]
+    df.loc[18, "label"] = "real"
+    df.to_parquet(root / "manifests" / "m.parquet")
+
+    def run(name, seed, val_seed):
+        cfg = {"name": name, "seed": seed, "data": {"manifest": "manifests/m.parquet", "split_csv": str(root / "split.csv"), "split_column": "role",
+               "train_splits": ["train"], "eval_splits": ["val"], "domain_mix": {"scene": 1, "face": 1}}, "degrade": {"p": 0.0},
+               "model": {"pretrained": None}, "eval": {"final": False, "every": 2, "variants": ["clean"], "val_seed": val_seed, "val_domains": {"scene": 1, "face": 1}},
+               "train": {"batch_clips": 2, "max_steps": 2, "ckpt_every": 0, "num_workers": 0, "device": "cpu"}}
+        run_training(cfg)
+        return json.loads((root / "runs" / name / "val_2.json").read_text())
+    run("vs_a", 0, 0); run("vs_b", 5, 0)                 # different training seeds, same val_seed -> the very same validation clips
+    ids = lambda n: json.loads((root / "runs" / n / "val_ids.json").read_text())
+    assert ids("vs_a") == ids("vs_b") and len(ids("vs_a")) == 2

@@ -288,12 +288,14 @@ def run_training(cfg: dict, resume: str | None = None) -> dict:
         parts = []
         for dname, n in evc["val_domains"].items():
             dv = val_df[domain_key(val_df) == dname]
-            parts.append(dv.sample(n=min(int(n), len(dv)), random_state=cfg["seed"]) if len(dv) > int(n) else dv)
+            vseed = cfg["seed"] if evc.get("val_seed") is None else int(evc["val_seed"])      # val_seed pins the subsets across training seeds
+            parts.append(dv.sample(n=min(int(n), len(dv)), random_state=vseed) if len(dv) > int(n) else dv)
         val_df = pd.concat(parts).reset_index(drop=True)
         print(json.dumps({"val_domains": {k: int((domain_key(val_df) == k).sum()) for k in evc["val_domains"]}}), flush=True)
     elif evc.get("val_subset") and len(val_df) > evc["val_subset"]:
         vseed = cfg["seed"] if evc.get("val_seed") is None else int(evc["val_seed"])     # val_seed pins the val subset across training seeds
         val_df = val_df.sample(n=int(evc["val_subset"]), random_state=vseed).reset_index(drop=True)
+    (run_dir / "val_ids.json").write_text(json.dumps(sorted(val_df.sample_id.tolist())))     # the exact validation clips (checked across seeds)
     val_deg_df = val_df
     if evc.get("val_degraded_subset") and len(val_df) > evc["val_degraded_subset"]:
         val_deg_df = val_df.sample(n=int(evc["val_degraded_subset"]), random_state=cfg["seed"] + 1).reset_index(drop=True)

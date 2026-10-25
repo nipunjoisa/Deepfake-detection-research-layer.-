@@ -59,7 +59,7 @@ def main():
     # scene threshold exactly as eval_p24.py: 95% real TPR on the run's seen-val subset (S-N2 val role, val_subset clips, seeded)
     cfg = __import__("yaml").safe_load((run_dir / "config.yaml").read_text())
     val = n2s[n2s.role == "val"]
-    valsub = val.sample(n=min(int(cfg["eval"]["val_subset"]), len(val)), random_state=cfg["seed"])
+    valsub = val.sample(n=min(int(cfg["eval"]["val_subset"]), len(val)), random_state=cfg["seed"] if cfg["eval"].get("val_seed") is None else int(cfg["eval"]["val_seed"]))
     pv = E.cached(run_dir, model, device, "val_subset_n2", valsub)
     thr = float(np.quantile(pv[pv.label == 0].logit, 0.95))
     R["d_openworld"] = {"threshold_logit_95pct_real_tpr_on_val": thr, "val_real_tpr_at_thr": float((pv[pv.label == 0].logit <= thr).mean())}
