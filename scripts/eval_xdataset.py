@@ -136,7 +136,8 @@ def main():
         if want and run not in want:
             continue
         run_dir = ROOT / "runs" / run
-        thr = json.loads((run_dir / "eval_p24.json").read_text())["sets"]["d_openworld"]["threshold_logit_95pct_real_tpr_on_val"]
+        ev = run_dir / "eval_p24.json" if (run_dir / "eval_p24.json").exists() else run_dir / "eval_core.json"      # Run G: eval_core.py
+        thr = json.loads(ev.read_text())["sets"]["d_openworld"]["threshold_logit_95pct_real_tpr_on_val"]
         model, step = E.load_model(run_dir, device)
         res = {"run": run, "best_step": step, "pool": pool, "threshold_95pct_real_tpr_scene_val": thr, "sets": {}}
         for r in S:

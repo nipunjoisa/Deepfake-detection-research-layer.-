@@ -56,6 +56,13 @@ def main():
         rv = rob.copy(); rv["path"] = [str(variant_path(ROOT, "r2", v, s)) for s in rv.sample_id]
         R[f"e_robust_{v}"] = E.summary(E.cached(run_dir, model, device, f"robust_{v}", rv), rv, with_meta=False)
     print("robust done", flush=True)
+    # scene threshold exactly as eval_p24.py: 95% real TPR on the run's seen-val subset (S-N2 val role, val_subset clips, seeded)
+    cfg = __import__("yaml").safe_load((run_dir / "config.yaml").read_text())
+    val = n2s[n2s.role == "val"]
+    valsub = val.sample(n=min(int(cfg["eval"]["val_subset"]), len(val)), random_state=cfg["seed"])
+    pv = E.cached(run_dir, model, device, "val_subset_n2", valsub)
+    thr = float(np.quantile(pv[pv.label == 0].logit, 0.95))
+    R["d_openworld"] = {"threshold_logit_95pct_real_tpr_on_val": thr, "val_real_tpr_at_thr": float((pv[pv.label == 0].logit <= thr).mean())}
     # face: test_seen and simswap hold-out, r2 (cache name face_r2 as in eval_face.py; only these rows are scored)
     sp_f, t2, _ = face_tables()
     m = set_masks(t2)
@@ -69,6 +76,8 @@ def main():
         E.cached(run_dir, model, device, f"val800_{dname}_n2", d)
     (run_dir / "eval_core.json").write_text(json.dumps(res, indent=1, default=float))
     for k, v in R.items():
+        if "auc" not in v:
+            continue
         print(f"{k:22s} n={v['n'] if 'n' in v else ''} auc={v.get('auc', float('nan')):.3f} {v.get('auc_ci95', v.get('auc_ci95_cluster'))}")
 
 

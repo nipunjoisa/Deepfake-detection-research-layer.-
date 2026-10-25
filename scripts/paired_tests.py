@@ -35,8 +35,12 @@ def scene_sets() -> dict:
     """{set label: (preds file, sample_id -> cluster Series)}"""
     n2 = pd.read_parquet(ROOT / "manifests" / "n2.parquet", columns=["sample_id", "pair_id"])
     cl = pd.Series(np.where(n2.pair_id.notna(), n2.pair_id.astype(str), n2.sample_id), index=n2.sample_id)
-    return {"scene test_seen r2": ("a_test_seen_n2", cl), "scene Mora hold-out r2": ("b_holdout_n2", cl), "scene Mora hold-out r1": ("b_holdout_r1", cl),
-            "scene sub3k r2": ("c_sub3k_n2", cl), "scene sub3k r1": ("c_sub3k_r1", cl)}
+    def only(name):                                     # the set = the videos the reference run (Run E) scored under this cache name
+        ref = preds(RUNS["E"], name)
+        return cl[cl.index.isin(ref.index)]
+    return {"scene test_seen r2": ("a_test_seen_n2", only("a_test_seen_n2")), "scene Mora hold-out r2": ("b_holdout_n2", only("b_holdout_n2")),
+            "scene Mora hold-out r1": ("b_holdout_r1", only("b_holdout_r1")), "scene sub3k r2": ("c_sub3k_n2", only("c_sub3k_n2")),
+            "scene sub3k r1": ("c_sub3k_r1", only("c_sub3k_r1"))}
 
 
 def face_sets() -> dict:
@@ -67,6 +71,8 @@ def xd_sets() -> dict:
         closed = dm.closed_source.fillna(False).astype(bool).values
         out[f"DF26 open-weight pooled {rec}"] = (f"xd_df26_{rec}", s[(~closed) | (dm.label == "real").values])
         out[f"DF26 closed-source pooled {rec}"] = (f"xd_df26_{rec}", s[closed | (dm.label == "real").values])
+        for g in dm.generator_or_method.dropna().unique():                     # per generator vs the shared reals
+            out[f"DF26 {g} {rec}"] = (f"xd_df26_{rec}", s[((dm.generator_or_method == g) | (dm.label == "real")).values])
     return out
 
 
