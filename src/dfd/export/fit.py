@@ -18,7 +18,7 @@ CLI (datasets are comma-separated key=value; manifest paths are relative to the 
   python -m dfd.export.fit --checkpoint runs/x/best.pt \
       --dataset "name=celebdf,manifest=manifests/local_v1_slice.parquet,split=val,prefix=localv1:cdf" \
       --dataset "name=ffpp,manifest=manifests/local_v1_slice.parquet,split=val,prefix=localv1:ff" [--recipe r2] [--max 500]
-Keys: name, manifest, split (default val), prefix (sample_id prefix filter), split_csv, split_column (default role), max (per dataset, seeded).
+Keys: name, manifest, split (default val; "all" = no split filter), prefix (sample_id prefix filter), split_csv, split_column (default role), max (per dataset, seeded).
 """
 from __future__ import annotations
 
@@ -233,7 +233,7 @@ def main(argv=None):
     sets = []
     for spec in a.dataset:
         s = _parse_dataset(spec)
-        df = load_manifest(s["manifest"], [s["split"]], s.get("split_csv"), s["split_column"], root)
+        df = load_manifest(s["manifest"], None if s["split"] in ("", "all") else [s["split"]], s.get("split_csv"), s["split_column"], root)
         if s.get("prefix"):
             df = df[df.sample_id.str.startswith(s["prefix"])]
         if s.get("max") and len(df) > int(s["max"]):
