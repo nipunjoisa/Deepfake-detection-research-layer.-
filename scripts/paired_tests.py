@@ -22,7 +22,7 @@ sys.path.insert(0, str(REPO / "src")); sys.path.insert(0, str(REPO / "scripts"))
 from dfd.eval.paired import paired_bootstrap  # noqa: E402
 
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
-RUNS = {"C": "p24_C_r2_mora", "C2": "p26_C2_scene_lr1e-3", "D": "p26_D_face", "E": "p26_E_joint", "F": "p31_F_joint3"}
+RUNS = {"C": "p24_C_r2_mora", "C2": "p26_C2_scene_lr1e-3", "D": "p26_D_face", "E": "p26_E_joint", "F": "p32_F_joint3"}
 CLUSTER_KEY = "cluster"
 
 

@@ -35,7 +35,8 @@ from dfd.train.metrics import auc  # noqa: E402
 
 ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
 MODELS = [("Run C (scene)", "p24_C_r2_mora", "scene"), ("Run C2 (scene, lr 1e-3)", "p26_C2_scene_lr1e-3", "scene"),
-          ("Run D (face)", "p26_D_face", "face"), ("Run E (joint)", "p26_E_joint", "joint")]
+          ("Run D (face)", "p26_D_face", "face"), ("Run E (joint)", "p26_E_joint", "joint"),
+          ("Run F (joint3)", "p32_F_joint3", "joint3")]
 OPEN = ["HunyuanVideo_1.5_14b_i2v", "HunyuanVideo_1.5_14b_t2v", "LTX_2.3_distilled_i2v", "LTX_2.3_distilled_t2v", "Wan_2.2_14b_i2v", "Wan_2.2_14b_t2v"]
 CLOSED = ["Grok_Imagine", "Kling_3.0", "Veo_3.1", "Wan_2.6"]
 EMB = {("coco", "r2"): "clip_vitb16_frozen_n2_cocovideo", ("coco", "r1"): "clip_vitb16_frozen_r1_cocovideo",
@@ -52,7 +53,8 @@ def load_sets(recipe: str):
     alt = ho[ho.in_alternate.astype(bool)].sample_id
     dm = pd.read_parquet(ROOT / "manifests" / f"df26_{recipe}.parquet")
     sets = {"coco_test": cm[cm.split == "test"], "coco_holdout": cm[cm.sample_id.isin(ho[ho.in_holdout.astype(bool)].sample_id)],
-            "coco_holdout_alt": cm[cm.sample_id.isin(alt)]}
+            "coco_holdout_alt": cm[cm.sample_id.isin(alt)],
+            "coco_holdout_alt_test": cm[cm.sample_id.isin(alt) & (cm.split == "test")]}      # Vivago test split only (seen by Run F)
     real = dm[dm.label == "real"]
     for gname in OPEN + CLOSED:
         sets[f"df26_{gname}"] = pd.concat([dm[dm.generator_or_method == gname], real])
@@ -87,7 +89,7 @@ def cell(df, y, s, thr, meta_cache):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--dry", type=int, default=0); ap.add_argument("--models", default="")
+    ap = argparse.ArgumentParser(); ap.add_argument("--dry", type=int, default=0); ap.add_argument("--models", default=""); ap.add_argument("--out", default="m28_xdata")
     a = ap.parse_args()
     E.DRY = a.dry
     import torch
@@ -100,13 +102,13 @@ def main():
     out["metadata_only_auc"] = {f"{r}|{k}": v for (r, k), v in meta.items()}
     out["set_sizes"] = {f"{r}|{k}": {"n": len(d), "n_fake": int((d.label == "fake").sum()), "n_real": int((d.label == "real").sum())} for r in S for k, d in S[r][0].items()}
     # probes (r2 embeddings of the matching pool; r1 sets scored with r1 embeddings of the same videos)
-    from eval_face import scene_pool_ids
+    from eval_face import N2C_COCO, coco_train_ids, scene_pool_ids
     fsp = pd.read_csv(REPO / "splits" / "holdout_face_primary.csv.gz")
     face_train = fsp[fsp.role == "train"].rename(columns={"video_id": "sample_id"})[["sample_id", "label"]]
     sc = scene_pool_ids()
-    pools = {"scene": sc, "face": face_train, "joint": pd.concat([sc, face_train])}
+    pools = {"scene": sc, "face": face_train, "joint": pd.concat([sc, face_train]), "joint3": pd.concat([sc, face_train, coco_train_ids()])}
     n2c = ROOT / "embeddings" / "clip_vitb16_frozen_n2"
-    pe = load_embeddings([n2c], set(pools["joint"].sample_id))
+    pe = load_embeddings([n2c, N2C_COCO], set(pools["joint3"].sample_id))
     emb = {}
     for (ds, r), name in EMB.items():
         ids = set(S[r][1 if ds == "coco" else 2].sample_id)
@@ -148,8 +150,8 @@ def main():
                     res["sets"][f"{r}|{k}"] = cell(d, y, s, thr, meta[(r, k)])
         out["models"][label] = res
         print(label, "done", flush=True)
-        (REPO / "reports" / "data" / ("m28_xdata_dry.json" if a.dry else "m28_xdata.json")).write_text(json.dumps(out, indent=1, default=float))
-    (REPO / "reports" / "data" / ("m28_xdata_dry.json" if a.dry else "m28_xdata.json")).write_text(json.dumps(out, indent=1, default=float))
+        (REPO / "reports" / "data" / (f"{a.out}_dry.json" if a.dry else f"{a.out}.json")).write_text(json.dumps(out, indent=1, default=float))
+    (REPO / "reports" / "data" / (f"{a.out}_dry.json" if a.dry else f"{a.out}.json")).write_text(json.dumps(out, indent=1, default=float))
 
 
 if __name__ == "__main__":

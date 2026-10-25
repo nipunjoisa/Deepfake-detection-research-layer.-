@@ -81,9 +81,21 @@ def scene_pool_ids():
     return s[["sample_id", "label"]]
 
 
+def coco_train_ids():
+    """CoCoVideo r2 train role of Run F's split (Jimeng removed, blank-frame videos removed): the third part of the joint3 probe pool."""
+    sp = pd.read_csv(REPO / "splits" / "p32_runF.csv.gz")
+    sp = sp[(sp.domain == "full_scene_coco") & (sp.role == "train")].rename(columns={"video_id": "sample_id"})[["sample_id", "label"]]
+    blank = pd.read_parquet(ROOT / "manifests" / "cocovideo_r2.parquet", columns=["sample_id", "n_constant_frames"])
+    blank = set(blank[blank.n_constant_frames.fillna(0) > 0].sample_id)
+    return sp[~sp.sample_id.isin(blank)]
+
+
+N2C_COCO = ROOT / "embeddings" / "clip_vitb16_frozen_n2_cocovideo"
+
+
 def main():
     ap = argparse.ArgumentParser(); g = ap.add_mutually_exclusive_group(required=True)
-    g.add_argument("--run"); g.add_argument("--probe", choices=["scene", "face", "joint"])
+    g.add_argument("--run"); g.add_argument("--probe", choices=["scene", "face", "joint", "joint3"])
     a = ap.parse_args()
     sp, t2, t1 = face_tables()
     res = {"model": a.run or f"frozen probe ({a.probe} pool)", "sets": {}}
@@ -98,8 +110,9 @@ def main():
             return p.set_index("sample_id").loc[df.sample_id].logit.values
     else:
         face_train = sp[sp.role == "train"][["sample_id", "label"]]
-        pool = {"scene": scene_pool_ids(), "face": face_train, "joint": pd.concat([scene_pool_ids(), face_train])}[a.probe]
-        emb_tr = load_embeddings([N2C], pool.sample_id)
+        pool = {"scene": scene_pool_ids, "face": lambda: face_train, "joint": lambda: pd.concat([scene_pool_ids(), face_train]),
+                "joint3": lambda: pd.concat([scene_pool_ids(), face_train, coco_train_ids()])}[a.probe]()
+        emb_tr = load_embeddings([N2C, N2C_COCO], pool.sample_id)
         pool = pool[pool.sample_id.isin(emb_tr)]
         probe = train_probe(matrix(emb_tr, pool.sample_id), (pool.label == "fake").astype(int).values)
         res["probe_train_videos"] = len(pool)
