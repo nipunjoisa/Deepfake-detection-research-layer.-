@@ -157,3 +157,21 @@ def test_val_domains_subsets_and_mixed_training(root):
     run_training(cfg)
     best = json.loads((root / "runs" / "g" / "best.json").read_text())
     assert (root / "runs" / "g" / "best.pt").exists() and set(best["domain_auc"]) == {"scene", "face"}
+
+
+def test_three_domain_mix_cocovideo_key_and_resume(root):
+    from dfd.train.sampling import MixedStream, domain_key
+    df = pd.read_parquet(root / "manifests" / "m.parquet")
+    df["source_dataset"] = ["GenVidBench" if i < 8 else "cocovideo" if i < 16 else "DF40" for i in range(len(df))]
+    df["label"] = ["real" if i % 4 == 0 else "fake" for i in range(len(df))]
+    df["generator_or_method"] = [None if l == "real" else f"g{i % 3}" for i, l in enumerate(df.label)]
+    base = ClipDataset(df, root, base_seed=0)
+    dom = domain_key(df)
+    assert set(dom) == {"scene", "coco", "face"} and (dom[:8] == "scene").all() and (dom[8:16] == "coco").all()
+    mix = {"scene": 3, "coco": 3, "face": 2}
+    s = MixedStream(base, mix, seed=1, start_step=0, n_steps=600)
+    idx = [[s.index_of(st, k) for k in range(8)] for st in range(600)]
+    assert s.B == 8 and all([dom[i] for i in b] == ["scene"] * 3 + ["coco"] * 3 + ["face"] * 2 for b in idx)
+    assert 0.45 < np.mean([df.label.values[i] == "fake" for b in idx for i in b]) < 0.55
+    r = MixedStream(base, mix, seed=1, start_step=100, n_steps=3)
+    assert [r[j]["sample_id"] for j in range(8)] == [df.sample_id.values[i] for i in idx[100]]

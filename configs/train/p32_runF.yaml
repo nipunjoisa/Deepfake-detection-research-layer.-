@@ -1,0 +1,46 @@
+# Run F (Prompt 32): LayerNorm-only CLIP ViT-B/16 + linear head, joint multi-source: GenVidBench S-N2 (Mora removed), CoCoVideo r2 (Jimeng removed),
+# face side (simswap removed, split by original id). 8 clips per step = 3 scene + 3 coco + 2 face. r2 pixels.
+# Launch: scripts/train_with_retries.sh configs/train/p32_runF.yaml   (auto-resume, up to 3 retries). Data: scripts/build_runf_data.py
+name: p32_F_joint3
+seed: 0
+data:
+  manifest: manifests/p32_runF.parquet
+  split_csv: splits/p32_runF.csv.gz
+  split_column: role
+  train_splits: [train]
+  eval_splits: [val]
+  recipe: r2
+  exclusions: reports/data/exclusions.csv
+  drop_eval_only: true
+  drop_blank_from_train: true
+  domain_mix: {scene: 3, coco: 3, face: 2}
+degrade: {p: 0.5, min_ops: 1}
+eval:
+  variants: [clean]
+  seed: 20261021
+  every: 1000
+  final: false
+  batch_clips: 8
+  val_split: val
+  metadata_reference: true
+  val_subset: 3000                                     # only used by eval_p24.py for the scene threshold subset (the trainer uses val_domains)
+  val_domains: {scene: 800, coco: 800, face: 800}      # fixed seeded subsets; the face val pool has only 241 clips (all used)
+model: {contiguous_attn: true, pretrained: openai, peft: layernorm, grad_checkpointing: false}
+optim:
+  lr: 1.0e-3
+  lr_backbone: 1.0e-3
+  lr_head: 1.0e-3
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  grad_clip: null
+  schedule: {kind: cosine, warmup_steps: 300, min_ratio: 0.0}
+train:
+  batch_clips: 8
+  max_steps: auto
+  time_budget_s: 19800                                 # 5.5 h including validation
+  probe_steps: 100
+  auto_cap: 6000
+  ckpt_every: 250
+  num_workers: 4
+  runs_dir: runs
+  device: mps

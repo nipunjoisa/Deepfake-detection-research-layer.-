@@ -44,10 +44,12 @@ class BalancedStream(Dataset):
 
 
 def domain_key(df) -> "np.ndarray":
-    """scene = GenVidBench (full-scene AI video); face = FF++ originals and DF40 face forgeries."""
+    """scene = GenVidBench (full-scene AI video); coco = CoCoVideo-26K (full-scene commercial-model video); face = FF++ originals and
+    DF40 face forgeries."""
     if "source_dataset" not in df.columns:                  # single-domain manifests (tests, local slices)
         return np.full(len(df), "scene")
-    return np.where(df.source_dataset.values == "GenVidBench", "scene", "face")
+    src = df.source_dataset.values
+    return np.where(src == "GenVidBench", "scene", np.where(src == "cocovideo", "coco", "face"))
 
 
 class MixedStream(Dataset):
