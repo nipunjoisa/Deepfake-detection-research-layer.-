@@ -60,3 +60,13 @@ def test_sidecar_is_copied_and_summarised(tmp_path):
     m = json.loads((out / "layer1_manifest.json").read_text())
     assert m["sidecar"]["sha256"] == F.sha256(frozen / (CKPT.name + ".layer1.json")) and m["sidecar"]["checkpoint_sha256"] == m["checkpoint"]["sha256"]
     assert "Temperature" in (out / "MODEL_CARD.md").read_text(encoding="utf-8")
+
+
+def test_manifest_provenance_and_card_limitation(tmp_path):
+    out, _ = freeze(tmp_path, [])
+    m = json.loads((out / "layer1_manifest.json").read_text())
+    p = m["provenance"]
+    assert p["torch"] and p["av"] and p["open_clip"] and "ffmpeg" in p and "libx264" in p
+    card = (out / "MODEL_CARD.md").read_text(encoding="utf-8")
+    assert "Different encoder builds shift scores slightly" in card and "cosine at least 0.998" in card and "logit shift at most 0.027" in card
+    assert "Encoder provenance of this freeze" in card and str(p["torch"]) in card

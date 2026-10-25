@@ -20,6 +20,7 @@ from dfd.data.clip_dataset import CLIP_MEAN, CLIP_STD
 from dfd.export.layer1 import MahalanobisOOD, embed_and_logit, energy_score, load_classifier, model_version, sigmoid
 from dfd.infer.schema import SCHEMA_VERSION
 from dfd.infer.video import VideoError, load_pixels, sha256_file
+from dfd.utils.provenance import provenance
 
 SIDECAR_SCHEMA = "layer1.sidecar/1"
 
@@ -113,6 +114,6 @@ class Predictor:
         return res
 
     def document(self, results: list[dict]) -> dict:
-        return {"schema_version": SCHEMA_VERSION, "checkpoint": str(self.checkpoint), "checkpoint_sha256": self.checkpoint_sha256,
+        return {"schema_version": SCHEMA_VERSION, "provenance": provenance(), "checkpoint": str(self.checkpoint), "checkpoint_sha256": self.checkpoint_sha256,
                 "sidecar_sha256": self.sidecar_sha256, "calibrated": self.calibrated, "device": str(self.device), "recipe": self.recipe,
                 "n_videos": len(results), "n_ok": sum(r["status"] == "ok" for r in results), "results": results}

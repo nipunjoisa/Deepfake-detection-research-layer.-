@@ -132,3 +132,13 @@ def test_fit_sidecar_end_to_end_with_smoke_checkpoint(tmp_path):
     assert s["schema"] == "layer1.sidecar/1" and len(s["checkpoint_sha256"]) == 64 and s["temperature"] > 0
     assert len(s["ood"]["means"]) == 2 and len(s["ood"]["precision"]) == 512 and s["ood"]["p95_val"] > 0
     assert [d["name"] for d in s["datasets"]] == ["celebdf", "ffpp"] and all(d["n"] == 24 for d in s["datasets"])
+
+
+@pytest.mark.skipif(not SMOKE_CKPT.exists(), reason="smoke checkpoint not available")
+def test_sidecar_records_provenance(tmp_path):
+    from dfd.export.fit import fit_sidecar
+    rng = np.random.default_rng(0)
+    y = (rng.random(100) < 0.5).astype(float)
+    side = fit_sidecar(SMOKE_CKPT, [DatasetEmb("a", rng.normal(0, 1, (100, 512)), rng.normal(0, 1, 100) + y, y, [str(i) for i in range(100)])], recipe="r2", out=tmp_path / "s.json")
+    p = json.loads((tmp_path / "s.json").read_text())["provenance"]
+    assert side["provenance"] == p and p["torch"] and p["av"] and p["open_clip"] and "ffmpeg" in p and "libx264" in p

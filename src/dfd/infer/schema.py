@@ -1,6 +1,6 @@
 """Output contract of `python -m dfd.infer` and its validator (no external schema library).
 
-Top level: {"schema_version": "layer1.infer/1", "checkpoint": str, "checkpoint_sha256": str, "sidecar_sha256": str | null,
+Top level: {"schema_version": "layer1.infer/2", "provenance": {ffmpeg, libavcodec, libx264, av, torch, open_clip, numpy, python, platform}, "checkpoint": str, "checkpoint_sha256": str, "sidecar_sha256": str | null,
             "calibrated": bool, "device": str, "recipe": "r1" | "r2", "n_videos": int, "n_ok": int, "results": [result, ...]}
 result (status "ok"):
   video            str      path as given
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import math
 
-SCHEMA_VERSION = "layer1.infer/1"
+SCHEMA_VERSION = "layer1.infer/2"   # /2: top-level "provenance" (ffmpeg, libx264, av, torch, open_clip, ...)
 EMBED_DIM = 512
 OK_FIELDS = ("video", "status", "embedding", "logit", "p_fake", "decision", "confidence", "threshold_logit", "temperature", "ood_score",
              "ood_method", "ood_p95_val", "model_version", "recipe", "source", "warnings", "timing_s")
@@ -92,9 +92,14 @@ def validate_result(r: dict) -> None:
 def validate_document(d: dict) -> None:
     if d.get("schema_version") != SCHEMA_VERSION:
         raise SchemaError(f"schema_version must be {SCHEMA_VERSION!r}")
-    for k in ("checkpoint", "checkpoint_sha256", "calibrated", "device", "recipe", "n_videos", "n_ok", "results"):
+    for k in ("provenance", "checkpoint", "checkpoint_sha256", "calibrated", "device", "recipe", "n_videos", "n_ok", "results"):
         if k not in d:
             raise SchemaError(f"document missing {k!r}")
+    from dfd.utils.provenance import check_provenance
+    try:
+        check_provenance(d["provenance"])
+    except ValueError as e:
+        raise SchemaError(str(e)) from e
     if d["n_videos"] != len(d["results"]) or d["n_ok"] != sum(r["status"] == "ok" for r in d["results"]):
         raise SchemaError("n_videos / n_ok do not match results")
     for r in d["results"]:

@@ -91,13 +91,13 @@ def _stored_master(root: Path, rel: str) -> np.ndarray:
 
 @needs_ckpt
 @pytest.mark.skipif(not (R2_MAN.exists() and V1.exists()), reason="FF++ originals or the r2 package not available")
-def test_equivalence_r2_ffpp_originals_vs_stored_master(predictor):
-    """Same frame indices as the Mac-built master; the pixels differ only by the encoder (another ffmpeg/x264 build at CRF 23):
-    measured 38.1-42.1 dB over these 5 videos (4 of 5 above 40 dB; 071 is 38.1 dB), not bit-identical. The 40 dB criterion of the
-    task is therefore NOT met for every video; this test asserts 37 dB and that the model output barely moves (cosine of the embeddings)."""
+def test_equivalence_r2_ffpp_originals_vs_mac_master_cross_build(predictor):
+    """The Mac-built master comes from another ffmpeg/x264 build: pixels differ at the quantisation level (m34: PSNR 38.1-42.1 dB, reported,
+    NOT a gate). Gate (m37): same frame indices, embedding cosine >= 0.995 and logit shift <= 0.05 (measured: >= 0.998 and <= 0.027)."""
+    from dfd.infer.equiv import compare, passes
     m = pd.read_parquet(R2_MAN)
     f = m[m.source_dataset == "ffpp"].set_index("member_path")
-    got, cos = [], []
+    reports = []
     for vid in ("071", "008", "033", "035", "101"):
         rel = f"original_sequences/youtube/c23/videos/{vid}.mp4"
         src = V1 / "data" / rel
@@ -106,12 +106,39 @@ def test_equivalence_r2_ffpp_originals_vs_stored_master(predictor):
         v = load_pixels(src, "r2")
         master = _stored_master(R2_ROOT, f.loc[rel, "pixel_path"])
         assert v["frame_indices"] == [int(i) for i in f.loc[rel, "frame_indices"]] and v["n_decoded"] == int(f.loc[rel, "n_frames_decoded"])
-        got.append(psnr(v["pixels"], master))
-        a, b = (np.array(predictor.predict_pixels(x)["embedding"]) for x in (v["pixels"], master))
-        cos.append(float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b))))
-    assert len(got) == 5, f"only {len(got)} videos had both source and stored master"
-    assert min(got) > 37, got
-    assert min(cos) > 0.99, cos
+        r = compare(v["pixels"], master, predictor)
+        assert r["psnr_db"] > 30                                   # reported, loose sanity only
+        assert passes(r, same_build=False), r
+        reports.append(r)
+    assert len(reports) == 5, f"only {len(reports)} videos had both source and stored master"
+
+
+@needs_ffmpeg
+def test_same_machine_master_is_bitwise_identical(videos, tmp_path):
+    """A pixel master built on THIS machine (independent code path: ffmpeg re-encode + sample_video + PNG round trip, as scripts/build_n2.py) must be
+    reproduced bit for bit by the tool."""
+    import subprocess
+    from dfd.data.sampler import encode_pixels, sample_video
+    from dfd.infer.equiv import compare, passes
+    from dfd.infer.video import VF, X264
+    for v in videos:
+        enc = tmp_path / f"{v.stem}_n2.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "2", "-i", str(v), "-map", "0:v:0", "-an", "-vf", VF, *X264, str(enc)], check=True)
+        master = decode_pixels(encode_pixels(sample_video(enc, "pyav")["pixels"], "png"), "png")
+        r = compare(load_pixels(v, "r2")["pixels"], master)
+        assert r["bitwise_equal"] and r["psnr_db"] == float("inf")
+        assert passes(r, same_build=True)
+        assert not passes({**r, "bitwise_equal": False}, same_build=True)
+
+
+def test_equivalence_gate_logic():
+    from dfd.infer.equiv import COS_MIN, LOGIT_MAX, passes
+    ok = {"bitwise_equal": False, "psnr_db": 38.0, "embedding_cosine": 0.998, "logit_shift": 0.027}
+    assert passes(ok, same_build=False) and (COS_MIN, LOGIT_MAX) == (0.995, 0.05)
+    assert not passes({**ok, "embedding_cosine": 0.99}, same_build=False) and not passes({**ok, "logit_shift": 0.06}, same_build=False)
+    assert passes({**ok, "psnr_db": 20.0}, same_build=False)             # PSNR is reported, never a gate
+    with pytest.raises(ValueError):
+        passes({"bitwise_equal": False, "psnr_db": 40.0}, same_build=False)
 
 @pytest.mark.skipif(not (SLICE_MAN.exists() and V1.exists()), reason="stand-in slice not available")
 def test_equivalence_r1_stand_in_slice_vs_stored_master():
@@ -208,6 +235,7 @@ def test_cli_folder_mode(sidecar, videos, tmp_path):
     d = json.loads(out.read_text())
     validate_document(d)
     assert d["n_videos"] == 4 and d["n_ok"] == 3 and d["calibrated"] is True and len(d["checkpoint_sha256"]) == 64
+    assert d["schema_version"] == "layer1.infer/2" and d["provenance"]["libx264"].startswith("core ") and d["provenance"]["av"] and d["provenance"]["open_clip"]
     assert [r["status"] for r in d["results"]] == ["error", "ok", "ok", "ok"]          # sorted: broken, land, odd, portrait
     assert log.read_text().count("ERROR") == 1 and "done: 3/4 ok" in log.read_text()
     assert cli_main([str(tmp_path / "empty_nothing"), "--checkpoint", str(SMOKE_CKPT), "--out", str(tmp_path / "x.json")]) == 2

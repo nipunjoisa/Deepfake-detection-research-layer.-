@@ -187,12 +187,14 @@ def fit_sidecar(checkpoint: str | Path, datasets: list[DatasetEmb], recipe: str 
     from dfd.export.layer1 import model_version
     from dfd.infer.predict import sidecar_path
     from dfd.infer.video import sha256_file
+    from dfd.utils.provenance import provenance
     import torch
     blob = torch.load(checkpoint, map_location="cpu", weights_only=False)
     fit = fit_from_arrays(datasets, **kw)
     side = {"schema": SIDECAR_SCHEMA, "checkpoint": str(checkpoint), "checkpoint_sha256": sha256_file(checkpoint),
             "model_version": model_version(blob["cfg"], blob.get("git"), recipe), "recipe": recipe or (blob["cfg"].get("data") or {}).get("recipe", "r1"),
-            "step": int(blob.get("step", -1)), "created": time.strftime("%Y-%m-%d %H:%M:%S"), **fit}
+            "step": int(blob.get("step", -1)), "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "provenance": provenance(), **fit}
     p = Path(out) if out else sidecar_path(checkpoint)
     p.write_text(json.dumps(side))
     return side

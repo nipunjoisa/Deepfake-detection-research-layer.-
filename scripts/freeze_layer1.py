@@ -110,7 +110,7 @@ Checkpoint SHA-256 `{ckpt_sha}` (step {step}); config hash `{config_hash}`; git 
 ## Input recipe (r2, frozen)
 ffmpeg `-an`, fps 24, short side 256 (aspect kept, even dimensions), libx264 CRF 23 preset medium yuv420p (`-threads 2`) into a temporary file, then the unchanged r1 sampler:
 PyAV decode, frames `np.linspace(0, N-1, 8, dtype=int)`, PIL bicubic stretch to 224 x 224, CLIP mean/std. Face boxes, source resolution, fps, duration, codec and bitrate are never
-model inputs (they are reported for audit). Pixels re-encoded with a different ffmpeg/x264 build differ at the level of 38-42 dB PSNR from the reference masters (measured in m34).
+model inputs (they are reported for audit). Encoder provenance of this freeze: {prov_line}. Pixels re-encoded with a different ffmpeg/x264 build differ at the level of 38-42 dB PSNR from the reference masters (measured in m34).
 
 ## Training procedure
 {training}
@@ -127,6 +127,7 @@ model inputs (they are reported for audit). Pixels re-encoded with a different f
 * **Thresholds do not transfer across datasets**: the operating point is set at 95% real TPR on the pooled validation sets named in the sidecar; false-positive rates on other sources differ (the sidecar reports them per validation dataset).
 * **Single face source**: any face-forgery behaviour rests on one family of face data (FF++ / DF40 origin) and only if the config above trained on it; there is no evidence of generalisation to other face sources.
 * The unseen-content score is a Mahalanobis distance fitted on a validation set that may be small relative to the 512-d embedding (shrinkage used); its reference percentile is in-sample and optimistic.
+* **Different encoder builds shift scores slightly** (measured: embedding cosine at least 0.998, logit shift at most 0.027 between this machine's and the Mac's ffmpeg/x264 builds; PSNR 38-42 dB). The frozen manifest records the ffmpeg, libx264, PyAV, torch and open_clip versions; the cross-build acceptance gate is cosine >= 0.995 and logit shift <= 0.05, and a master built on the same machine must match bitwise.
 * Single seed or few seeds, untuned learning rates, 1,000-step runs in the PEFT ablations (PRELIMINARY).
 
 ## No-redistribution notice
@@ -144,6 +145,7 @@ def build(args) -> int:
     from dfd.export.layer1 import config_hash, model_version
     from dfd.infer.predict import sidecar_path
     from dfd.utils.config import data_root
+    from dfd.utils.provenance import provenance
 
     root = data_root()
     ck = Path(args.checkpoint)
@@ -188,6 +190,7 @@ def build(args) -> int:
         "sidecar": None if sidecar is None else {"frozen_path": str(sc_copy), "sha256": sha256(sc_copy), "temperature": sidecar["temperature"], "threshold_logit": sidecar["threshold_logit"],
                                                  "ood_method": sidecar["ood"]["method"], "datasets": sidecar["datasets"], "checkpoint_sha256": sidecar["checkpoint_sha256"]},
         "evaluation_reports": refs,
+        "provenance": provenance(),
         "environment": {"python": platform.python_version(), "platform": platform.platform(), "torch": torch.__version__,
                         "ffmpeg": (subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.splitlines() or [""])[0]},
         "notices": ["No redistribution: the checkpoint and sidecar derive from licensed data and stay in the data root, never in git."],
@@ -207,7 +210,7 @@ def build(args) -> int:
     card = CARD.format(name=args.name, created=manifest["created"], version=manifest["model_version"], peft=peft.get("mode", model_cfg.get("peft")), trainable=int(peft.get("trainable") or 0),
                        total=int(peft.get("total") or 0), ckpt_sha=ck_sha, step=manifest["checkpoint"]["step"], config_hash=manifest["config"]["config_hash"], commit=commit[:10],
                        dirty=" (working tree had uncommitted changes)" if dirty else "", train_note=f"{d.get('recipe')} pixels, split `{d.get('split_csv')}`", training=training,
-                       calibration=calib, results=table, freeze_dir=str(freeze_dir))
+                       calibration=calib, results=table, freeze_dir=str(freeze_dir), prov_line="ffmpeg " + str((manifest["provenance"]["ffmpeg"] or "n/a")) + "; libx264 " + str(manifest["provenance"]["libx264"]) + "; PyAV " + str(manifest["provenance"]["av"]) + "; torch " + str(manifest["provenance"]["torch"]) + "; open_clip " + str(manifest["provenance"]["open_clip"]))
     (repo_out / "MODEL_CARD.md").write_text(card, encoding="utf-8")
     print(json.dumps({"manifest": str(repo_out / "layer1_manifest.json"), "card": str(repo_out / "MODEL_CARD.md"), "frozen_checkpoint": str(ck_copy), "checkpoint_sha256": ck_sha}, indent=1))
     return 0
