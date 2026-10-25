@@ -1,6 +1,6 @@
-﻿# m32 — PEFT selection for Phase 3: LayerNorm-only vs Effort/SVD vs DevFD at their own learning rates (PRELIMINARY)
+# m32 — PEFT selection for Phase 3: LayerNorm-only vs Effort/SVD vs DevFD at their own learning rates (PRELIMINARY)
 
-**Status: SKELETON, committed BEFORE any m32 run started. The results sections below are filled in after the runs.**
+**Status: STOPPED EARLY by the user on 2026-10-25 15:30 (Prompt 36 interrupted). The rule in section 0 was committed (43b6709) before any run; it has NOT been applied: only one run finished training and nothing was evaluated, so the rule cannot decide anything yet.**
 
 ## 0. Pre-registered selection rule (written 2026-10-25, before step 1 runs)
 **The Phase 3 method is the variant with the highest mean validation AUC across its completed seeds, each variant taken at its own best learning rate; ties go to the fewest trainable parameters.**
@@ -14,4 +14,12 @@ Operational details fixed now so the outcome cannot be steered afterwards:
 6. Budget: 8 hours from the first m32 run; a run is only started if at least 2 hours remain. The order is fixed: (1) LayerNorm-only lr 1e-3 seed 0; (2) DevFD lr 3e-4 seed 0; (3) LayerNorm-only lr 1e-3 seed 1; (4) Effort lr 1e-3 seed 1; (5) DevFD at its chosen lr seed 1. Runs that do not fit are not run.
 
 ## 1-4. Results, selection outcome, slow-mode shares, caveats
-(to be filled in after the runs)
+Completed before the stop (training only; the evaluation was killed, no evaluation file exists):
+
+| Run | Variant, lr, seed | Trainable | Validation AUC at steps 250 / 500 / 750 / 1000 (best = step 1000) | Steps / compute time in GPU slow mode | Training wall |
+|---|---|---|---|---|---|
+| m32_ln_lr1e-3 | LayerNorm-only, lr 1e-3, seed 0 | 40,449 | 0.8444 / 0.8769 / 0.8859 / **0.8874** | 1000 0.455 0.76 23.2 74.5 | |
+
+(Last line of the numbers above: steps, share of steps in slow mode, share of compute time in slow mode, median img/s, training minutes. Times are not comparable between runs.) For reference, the earlier seed-0 validation AUCs at 1,000 steps: LayerNorm-only lr 1e-4 0.8478 (seed 1: 0.8424), Effort lr 1e-4 0.8277, Effort lr 1e-3 0.8760, DevFD lr 1e-4 0.8979, DevFD matched 0.8748.
+
+Not run: DevFD lr 3e-4 (seed 0), LayerNorm-only lr 1e-3 seed 1, Effort lr 1e-3 seed 1, DevFD seed 1. No run was started after the stop. Nothing else in this skeleton is a result; all PRELIMINARY.
