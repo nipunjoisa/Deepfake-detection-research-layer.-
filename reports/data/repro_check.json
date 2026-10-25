@@ -1,0 +1,42 @@
+{
+ "started": "2026-10-25 15:48:43",
+ "tmp": "C:\\Users\\nipun\\AppData\\Local\\Temp\\dfd_repro_fulmkqp5",
+ "deps": "reuse",
+ "head": "ed52dbefba86b564dd976a832666253f908e48df",
+ "stages": {
+  "clone": {
+   "pass": true,
+   "seconds": 1.2,
+   "head": "ed52dbefba86b564dd976a832666253f908e48df"
+  },
+  "venv": {
+   "pass": true,
+   "seconds": 19.2,
+   "dfd_imported_from": "C:\\Users\\nipun\\AppData\\Local\\Temp\\dfd_repro_fulmkqp5\\repo\\src\\dfd\\__init__.py"
+  },
+  "pytest": {
+   "pass": true,
+   "seconds": 1134.4,
+   "summary": "132 passed in 1131.36s (0:18:51)"
+  },
+  "smoke_train_100_steps": {
+   "pass": true,
+   "seconds": 348.1,
+   "steps_logged": 100,
+   "loss_first5": 0.6989,
+   "loss_last20": 0.6722,
+   "run": "repro_smoke_1792924678"
+  },
+  "calibration_fit": {
+   "pass": true,
+   "seconds": 28.0
+  },
+  "infer_3_videos": {
+   "pass": true,
+   "seconds": 18.7,
+   "n_videos": 3,
+   "n_ok": 3
+  }
+ },
+ "pass": true
+}
