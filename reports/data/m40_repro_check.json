@@ -1,0 +1,42 @@
+{
+ "started": "2026-10-27 05:15:22",
+ "tmp": "/var/folders/ln/0vtx7jtn1rn7f2vfm018xg6r0000gn/T/dfd_repro_g2b07d2i",
+ "deps": "reuse",
+ "head": "49f86fd5ab7d57b5822830c3ee0aa9804b3c4e3b",
+ "stages": {
+  "clone": {
+   "pass": true,
+   "seconds": 0.4,
+   "head": "49f86fd5ab7d57b5822830c3ee0aa9804b3c4e3b"
+  },
+  "venv": {
+   "pass": true,
+   "seconds": 1.0,
+   "dfd_imported_from": "/var/folders/ln/0vtx7jtn1rn7f2vfm018xg6r0000gn/T/dfd_repro_g2b07d2i/repo/src/dfd/__init__.py"
+  },
+  "pytest": {
+   "pass": false,
+   "seconds": 0.9,
+   "summary": "1 error in 0.72s"
+  },
+  "smoke_train_100_steps": {
+   "pass": false,
+   "seconds": 1.0,
+   "steps_logged": 0,
+   "loss_first5": null,
+   "loss_last20": null,
+   "run": "repro_smoke_1793058324"
+  },
+  "calibration_fit": {
+   "pass": false,
+   "seconds": 0.0,
+   "skipped": "smoke training failed"
+  },
+  "infer_3_videos": {
+   "pass": false,
+   "seconds": 0.0,
+   "skipped": "smoke training failed"
+  }
+ },
+ "pass": false
+}

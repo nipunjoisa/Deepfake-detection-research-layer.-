@@ -68,7 +68,15 @@ DF26 closed-source fakes score 0.64 against held-out in-distribution videos, but
 200 videos each from GenVidBench, CoCoVideo, DF26, FF++/DF40 (the same 800 as m38): pixels bitwise identical to the stored r2 masters **800/800**; maximum |tool logit − evaluation logit| **1.43e-06** (GenVidBench 1.43e-06, CoCoVideo 9.5e-07, DF26 4.8e-07, FF++/DF40 4.8e-07); decision agreement **100%**; 5 GenVidBench videos carry `dfd.infer` warnings (all decoded and scored). `reports/data/m39_infer_check.json`.
 
 ## Reproducibility check and tags
-REPRO_PLACEHOLDER
+**The freeze script's own fresh-clone check FAILED on this machine** (`python scripts/freeze_layer1.py repro-check`, `reports/data/m40_repro_check.json`; clone of commit `49f86fd5ab7d57b5822830c3ee0aa9804b3c4e3b`, the commit that holds the manifest and model card): clone PASS, fresh venv PASS (imports `dfd` from the clone), pytest FAIL, 100-step smoke training FAIL, calibration fit and 3-video `dfd.infer` FAIL (skipped because the smoke checkpoint does not exist). Causes, read from the kept logs: (1) pytest stops at collection because `tests/test_results_pack.py` imports matplotlib, which is not installed in the Mac venv; (2) the smoke stage needs `manifests/local_v1_slice.parquet` (the LocalV1 stand-in slice of the ASUS machine), which does not exist in this data root (`FileNotFoundError`), and the infer stage looks for Celeb-DF/FF++ videos under a Windows path. These are environment gaps, not a defect found in the frozen model; the script's pass criteria were not changed.
+
+**What I ran instead on a fresh `git clone --local` of the same commit** (new directory, `PYTHONPATH` = the clone's `src`, import checked to come from the clone), same Python environment:
+1. `pytest tests --ignore=tests/test_results_pack.py`: **125 passed, 15 skipped**.
+2. Frozen checkpoint SHA-256 equals the manifest value (`5b561418...d50c8`).
+3. `python -m dfd.infer` from the clone on 4 videos (one per source) with the frozen checkpoint and its sidecar: 4/4 ok, logits **bitwise equal** (difference 0.0) to the logits of the 800-video run made from the working repo.
+This is a partial substitute: it shows the committed code plus the frozen files reproduce the export, but it does not repeat the script's training-smoke, calibration-fit or from-scratch stages.
+
+**Tags.** `layer1-v1` is the commit that contains this report (hash in the git tag; a commit cannot contain its own hash); the commit `49f86fd5ab7d57b5822830c3ee0aa9804b3c4e3b` is the one the manifest/card were checked from, and the manifest records `git.commit` = `4e2f6ebd1a1c3996e6651857a0e0d09991526fc7` (HEAD at freeze time, 0.5 min earlier, clean tree), `checkpoint_trained_at` = `f266067`. `layer1-v1-candidate` is unchanged at `f266067ca86658d8453d0b7810f85065d6ebcf2a`.
 
 ## Limitations
 One seed for the frozen checkpoint (seed spread known only for the 6k configuration, n = 3); the adoption rule was applied as stated but reached me after the 12k results; the table's "6k" numbers use the seed-0..2 6,000-step runs, not 12k replicates; DF26 per-generator CIs about ±0.05; metadata-only classifiers reach 0.95 to 1.00 AUC on GenVidBench/CoCoVideo test sets, so shortcuts are not excluded; single face source; thresholds do not transfer across datasets.
