@@ -1,0 +1,62 @@
+{
+ "run": "p33_G_effort",
+ "checkpoint_sha256": "7bac20357be5487201e8f3a427261ef801b86a0961e01b6740eaa4a697a49201",
+ "temperature": 1.3045952271987886,
+ "threshold_logit": 1.4562702178955078,
+ "groups": {
+  "genvidbench": {
+   "n_selected": 200,
+   "n_ok": 200,
+   "max_abs_logit_diff": 9.5367431640625e-07,
+   "mean_abs_logit_diff": 1.3820827007293702e-07,
+   "max_abs_p_fake_diff": 5.3699601987311496e-08,
+   "decision_agreement": 1.0,
+   "pixels_bitwise_equal": 200,
+   "psnr_min_db": null,
+   "n_with_warnings": 5,
+   "tool_decision_fake_share": 0.37
+  },
+  "cocovideo": {
+   "n_selected": 200,
+   "n_ok": 200,
+   "max_abs_logit_diff": 9.5367431640625e-07,
+   "mean_abs_logit_diff": 1.1517666280269623e-07,
+   "max_abs_p_fake_diff": 4.320061763873895e-08,
+   "decision_agreement": 1.0,
+   "pixels_bitwise_equal": 200,
+   "psnr_min_db": null,
+   "n_with_warnings": 0,
+   "tool_decision_fake_share": 0.35
+  },
+  "df26": {
+   "n_selected": 200,
+   "n_ok": 200,
+   "max_abs_logit_diff": 2.384185791015625e-07,
+   "mean_abs_logit_diff": 1.0270625352859497e-07,
+   "max_abs_p_fake_diff": 4.537836972851039e-08,
+   "decision_agreement": 1.0,
+   "pixels_bitwise_equal": 200,
+   "psnr_min_db": null,
+   "n_with_warnings": 0,
+   "tool_decision_fake_share": 0.085
+  },
+  "ffpp_df40": {
+   "n_selected": 200,
+   "n_ok": 200,
+   "max_abs_logit_diff": 4.76837158203125e-07,
+   "mean_abs_logit_diff": 9.620562195777893e-08,
+   "max_abs_p_fake_diff": 6.627954696192262e-08,
+   "decision_agreement": 1.0,
+   "pixels_bitwise_equal": 200,
+   "psnr_min_db": null,
+   "n_with_warnings": 0,
+   "tool_decision_fake_share": 0.2
+  }
+ },
+ "overall": {
+  "n_ok": 800,
+  "max_abs_logit_diff": 9.5367431640625e-07,
+  "pixels_bitwise_equal": 800,
+  "decision_agreement": 1.0
+ }
+}
