@@ -1,0 +1,141 @@
+{
+ "schema": "layer1.freeze/1",
+ "name": "layer1_v1",
+ "created": "2026-10-27 05:14:04",
+ "git": {
+  "commit": "4e2f6ebd1a1c3996e6651857a0e0d09991526fc7",
+  "dirty": false,
+  "branch": "main",
+  "checkpoint_trained_at": "f266067"
+ },
+ "model_version": "f266067/55f916d2/r2",
+ "recipe": "r2",
+ "config": {
+  "path": "embedded in the checkpoint",
+  "config_hash": "55f916d2",
+  "file_sha256": null,
+  "model": {
+   "contiguous_attn": true,
+   "pretrained": "openai",
+   "peft": "effort_svd",
+   "grad_checkpointing": false
+  },
+  "optim": {
+   "lr": 0.001,
+   "lr_backbone": 0.001,
+   "lr_head": 0.001,
+   "weight_decay": 0.01,
+   "betas": [
+    0.9,
+    0.999
+   ],
+   "grad_clip": null,
+   "schedule": {
+    "kind": "cosine",
+    "warmup_steps": 300,
+    "min_ratio": 0.0
+   }
+  },
+  "train": {
+   "batch_clips": 8,
+   "max_steps": 12000,
+   "ckpt_every": 250,
+   "num_workers": 4,
+   "runs_dir": "runs",
+   "resume": null,
+   "device": "mps",
+   "time_budget_s": 19800,
+   "probe_steps": 100,
+   "auto_cap": 6000,
+   "eval_s_estimate": null,
+   "max_seconds": null,
+   "pause_every": 0,
+   "pause_s": 0
+  }
+ },
+ "seeds": {
+  "train_seed": 0,
+  "val_subset_seed": 0,
+  "eval_degradation_seed": 20261021
+ },
+ "data": {
+  "manifest": "manifests/p32_runF.parquet",
+  "manifest_sha256": "5623884b70885b92018926a0cc78b400576c7f69741736d7c828ae8df1991b17",
+  "split_file": "splits/p32_runF.csv.gz",
+  "split_sha256": "87c3d0ad785042e5a21004070a04cfd7e7bcb944ea89818a25dea003d15ce624",
+  "split_column": "role",
+  "exclusions": "reports/data/exclusions.csv"
+ },
+ "checkpoint": {
+  "frozen_path": "/Users/nipunjoisa/dfd-data/frozen/layer1_v1/best.pt",
+  "sha256": "5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8",
+  "bytes": 1042885,
+  "step": 10000,
+  "peft": "effort_svd",
+  "trainable": 74289,
+  "total": 86266929,
+  "stored_in_git": false
+ },
+ "sidecar": {
+  "frozen_path": "/Users/nipunjoisa/dfd-data/frozen/layer1_v1/best.pt.layer1.json",
+  "sha256": "6df01d144539e3e1c976c8e2ee733c654b233de9f37be272eae789ca7ca567c6",
+  "temperature": 1.3543561866046296,
+  "threshold_logit": 1.9634206295013428,
+  "ood_method": "mahalanobis",
+  "datasets": [
+   {
+    "name": "genvidbench_val",
+    "n": 800,
+    "n_real": 341,
+    "n_fake": 459,
+    "weight_total": 0.3333333333333333,
+    "ids_sha256": "7f517c1a48313dc9bc6a7f283af7bb26939003c5a9bc7f02dacc42023077e929"
+   },
+   {
+    "name": "cocovideo_val",
+    "n": 800,
+    "n_real": 408,
+    "n_fake": 392,
+    "weight_total": 0.3333333333333333,
+    "ids_sha256": "8cc6bd5014376103a90472dce5e8d53ad58af2e3c452659ac4cfbee904779709"
+   },
+   {
+    "name": "face_val",
+    "n": 241,
+    "n_real": 140,
+    "n_fake": 101,
+    "weight_total": 0.3333333333333333,
+    "ids_sha256": "42b83994dc74292272be9c9a4cc500d8b0f07882d87353291815db9709eab585"
+   }
+  ],
+  "checkpoint_sha256": "5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8"
+ },
+ "evaluation_reports": [
+  {
+   "path": "reports/data/m39_card_results.json",
+   "sha256": "1a12e17441797f0d1270cff8784cbb135526dccbbe6f9226dec4053a0fc959bf",
+   "run": "p36_long_s0 (12,000-step run of the final configuration, seed 0, single seed; the 6,000-step three-seed table is in reports/m35-layer1-final-results.md)",
+   "best_step": 10000
+  }
+ ],
+ "provenance": {
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "libavcodec": "63.  1.102",
+  "libx264": "core 165 r3222 b35605a",
+  "av": "18.1.0",
+  "torch": "2.14.1",
+  "open_clip": "3.3.0",
+  "numpy": "2.4.6",
+  "python": "3.11.17",
+  "platform": "macOS-26.6-arm64-arm-64bit"
+ },
+ "environment": {
+  "python": "3.11.17",
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "torch": "2.14.1",
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers"
+ },
+ "notices": [
+  "No redistribution: the checkpoint and sidecar derive from licensed data and stay in the data root, never in git."
+ ]
+}
