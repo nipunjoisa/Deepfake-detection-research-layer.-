@@ -30,7 +30,7 @@ MAN = {"genvidbench": "n2.parquet", "ffpp_df40": "n2.parquet", "cocovideo": "coc
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); ap.add_argument("--skip-infer", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); ap.add_argument("--skip-infer", action="store_true"); ap.add_argument("--tag", default="m38"); a = ap.parse_args()
     ckpt = ROOT / "runs" / a.run / "best.pt"
     sel = pd.read_csv(OUT / "selection.csv")
     side = json.loads(Path(str(ckpt) + ".layer1.json").read_text())
@@ -67,7 +67,7 @@ def main():
         print(g, json.dumps(res["groups"][g]), flush=True)
     allok = pd.concat([pd.read_csv(OUT / f"compare_{g}.csv") for g in PRED]); allok = allok[allok.status == "ok"]
     res["overall"] = {"n_ok": len(allok), "max_abs_logit_diff": float(allok.dlogit.max()), "pixels_bitwise_equal": int(allok.bitwise.sum()), "decision_agreement": float((allok.tool_decision == allok.eval_decision).mean())}
-    (REPO / "reports" / "data" / "m38_infer_check.json").write_text(json.dumps(res, indent=1, default=float)); print(res["overall"])
+    (REPO / "reports" / "data" / f"{a.tag}_infer_check.json").write_text(json.dumps(res, indent=1, default=float)); print(res["overall"])
 
 
 if __name__ == "__main__":

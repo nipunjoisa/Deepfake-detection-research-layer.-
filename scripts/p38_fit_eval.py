@@ -1,6 +1,6 @@
 """P38 step 4 (A): fit the Layer 1 calibration sidecar with the real checkpoint and evaluate it on sets that were NOT used in fitting.
 
-python scripts/p38_fit_eval.py --run p33_G_effort -> <ckpt>.layer1.json (data root), reports/data/m38_export_fit.json
+python scripts/p38_fit_eval.py --run p33_G_effort -> <ckpt>.layer1.json (data root), reports/data/<tag>_export_fit.json (--tag, default m38; --key = run key in scripts/paired_tests.py RUNS)
 Fit: pooled validation embeddings of GenVidBench (800), CoCoVideo (800, no Jimeng) and face (241), equal weight per dataset (dfd.export.fit).
 Not used in fitting, evaluated with the fitted temperature and pooled threshold: GenVidBench test_seen and the Mora hold-out, CoCoVideo test and the
 Jimeng hold-out, face test_seen and the simswap hold-out, DF26 open-weight and closed-source (pooled and per generator). Logits of these sets are
@@ -32,7 +32,7 @@ ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); ap.add_argument("--key", default="G"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); ap.add_argument("--key", default="G"); ap.add_argument("--tag", default="m38"); a = ap.parse_args()
     ckpt = ROOT / "runs" / a.run / "best.pt"
     device = torch.device("mps")
     model, blob = load_classifier(ckpt, device)
@@ -87,7 +87,7 @@ def main():
     for pk, pv in unseen.items():
         for nk, nv in (("fit_pool_in_sample", pool_sc), ("held_out_in_dist", held_sc)):
             out["unseen_auroc"][f"{pk} vs {nk}"] = auc(np.r_[np.zeros(len(nv)), np.ones(len(sc[pk]))], np.r_[nv, sc[pk]])
-    (REPO / "reports" / "data" / "m38_export_fit.json").write_text(json.dumps(out, indent=1, default=float))
+    (REPO / "reports" / "data" / f"{a.tag}_export_fit.json").write_text(json.dumps(out, indent=1, default=float))
     print(json.dumps(out["unseen_auroc"], indent=1))
 
 
