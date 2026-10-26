@@ -37,7 +37,7 @@ ROOT = Path(os.environ.get("DFD_DATA_ROOT", "/Users/nipunjoisa/dfd-data"))
 MODELS = [("Run C (scene)", "p24_C_r2_mora", "scene"), ("Run C2 (scene, lr 1e-3)", "p26_C2_scene_lr1e-3", "scene"),
           ("Run D (face)", "p26_D_face", "face"), ("Run E (joint)", "p26_E_joint", "joint"),
           ("Run F (joint3)", "p32_F_joint3", "joint3"), ("Run G (joint3, Effort)", "p33_G_effort", "joint3"),
-          ("Layer1 seed 1", "p34_L1_s1", "joint3"), ("Layer1 seed 2", "p34_L1_s2", "joint3")]
+          ("Layer1 seed 1", "p34_L1_s1", "joint3"), ("Layer1 seed 2", "p34_L1_s2", "joint3"), ("Layer1 long 12k", "p36_long_s0", "joint3")]
 OPEN = ["HunyuanVideo_1.5_14b_i2v", "HunyuanVideo_1.5_14b_t2v", "LTX_2.3_distilled_i2v", "LTX_2.3_distilled_t2v", "Wan_2.2_14b_i2v", "Wan_2.2_14b_t2v"]
 CLOSED = ["Grok_Imagine", "Kling_3.0", "Veo_3.1", "Wan_2.6"]
 EMB = {("coco", "r2"): "clip_vitb16_frozen_n2_cocovideo", ("coco", "r1"): "clip_vitb16_frozen_r1_cocovideo",
