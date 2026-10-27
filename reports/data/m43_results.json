@@ -1,0 +1,55 @@
+{
+ "n": 400,
+ "threshold": 1.9634206295013428,
+ "n_pixels_identical": 400,
+ "all": {
+  "n": 400,
+  "diff_mean": 0.0,
+  "diff_std": 0.0,
+  "diff_p5": 0.0,
+  "diff_p50": 0.0,
+  "diff_p95": 0.0,
+  "diff_max_abs": 0.0,
+  "flips": 0,
+  "fake_rate_fresh": 0.2975,
+  "fake_rate_master": 0.2975
+ },
+ "real": {
+  "n": 200,
+  "diff_mean": 0.0,
+  "diff_std": 0.0,
+  "diff_p5": 0.0,
+  "diff_p50": 0.0,
+  "diff_p95": 0.0,
+  "diff_max_abs": 0.0,
+  "flips": 0,
+  "fake_rate_fresh": 0.05,
+  "fake_rate_master": 0.05
+ },
+ "fake": {
+  "n": 200,
+  "diff_mean": 0.0,
+  "diff_std": 0.0,
+  "diff_p5": 0.0,
+  "diff_p50": 0.0,
+  "diff_p95": 0.0,
+  "diff_max_abs": 0.0,
+  "flips": 0,
+  "fake_rate_fresh": 0.545,
+  "fake_rate_master": 0.545
+ },
+ "auc": {
+  "auc_a": 0.887725,
+  "auc_b": 0.887725,
+  "delta": 0.0,
+  "delta_ci95": [
+   0.0,
+   0.0
+  ],
+  "sign_flip_frac": 0.0,
+  "n_valid": 1000,
+  "n_clusters": 379
+ },
+ "n_pixel_unequal": 0,
+ "max_pixel_diff_overall": 0
+}
