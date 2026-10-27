@@ -1,0 +1,198 @@
+{
+ "machine": "asus",
+ "recipe": "r2",
+ "provenance": {
+  "ffmpeg": "ffmpeg version 7.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+  "libavcodec": "61. 19.101",
+  "libx264": "core 164 r3204 373697b",
+  "av": "18.1.0",
+  "torch": "2.6.0+cu124",
+  "open_clip": "3.3.0",
+  "numpy": "2.4.6",
+  "python": "3.11.5",
+  "platform": "Windows-10-10.0.26200-SP0"
+ },
+ "torch_cuda": "12.4",
+ "cudnn": 90100,
+ "cpu": "AMD64 Family 23 Model 24 Stepping 1, AuthenticAMD",
+ "source": {
+  "path_rel": "original_sequences/youtube/c23/videos/008.mp4",
+  "sha256": "b2bf7a47ad63091730b9aaeeeb658fac3953af501084c3a6943cdb25513d6fe5",
+  "bytes": 1037577,
+  "ffprobe": {
+   "codec": "h264",
+   "width": 640,
+   "height": 480,
+   "avg_frame_rate": "25/1",
+   "r_frame_rate": "25/1",
+   "pix_fmt": "yuv444p",
+   "stream_bit_rate": "323130",
+   "stream_duration": "25.480000",
+   "nb_frames": "637",
+   "format_duration": "25.480000",
+   "format_bit_rate": "325769",
+   "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+   "format_size": "1037577"
+  }
+ },
+ "reencode": {
+  "sha256": "782c09e0d522805857ac4f6a18510c71b9cc686f37aa46b6679e9fc6a17801f8",
+  "bytes": 310382,
+  "ffprobe": {
+   "codec": "h264",
+   "width": 342,
+   "height": 256,
+   "avg_frame_rate": "24/1",
+   "r_frame_rate": "24/1",
+   "pix_fmt": "yuv420p",
+   "stream_bit_rate": "94879",
+   "stream_duration": "25.500000",
+   "nb_frames": "612",
+   "format_duration": "25.500000",
+   "format_bit_rate": "97374",
+   "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+   "format_size": "310382"
+  },
+  "second_encode_sha256": "782c09e0d522805857ac4f6a18510c71b9cc686f37aa46b6679e9fc6a17801f8",
+  "second_encode_identical": true
+ },
+ "sampler": {
+  "frame_indices": [
+   0,
+   87,
+   174,
+   261,
+   349,
+   436,
+   523,
+   611
+  ],
+  "n_decoded": 612,
+  "frame_means": [
+   118.401407,
+   118.711104,
+   130.189599,
+   121.82865,
+   129.005208,
+   120.567403,
+   119.289169,
+   117.844082
+  ],
+  "array_sha256": "0071f96ed1fa6db761a97564f07cddc028e0811fcb936a1583f98f368d6c2266",
+  "shape": [
+   8,
+   224,
+   224,
+   3
+  ],
+  "dtype": "uint8",
+  "resample_identical": true
+ },
+ "stored_master": {
+  "path_rel": "r2_subset/pixels_n2/ffpp/f7/f7f52ade39db44c4a14a3f47aa15af71d14529bf.png",
+  "manifest_row": {"manifest": "r2_subset/manifests/n2_lan.parquet", "sample_id": "ffpp:original_sequences/youtube/c23/videos/008.mp4", "frame_indices": [0, 87, 174, 261, 349, 436, 523, 611], "n_frames_decoded": 612, "width": 342, "height": 256, "frame_rate": 24.0, "duration_sec": 25.5, "video_bitrate_bps_of_n2_mp4": 94851.0, "note": "the N2 mp4 itself is not stored; only the pixel master"},
+  "file_sha256": "6fc4a854fca09ac11e792468dc00b8332ab586485028d52165a77887f8669ecb",
+  "bytes": 587068,
+  "frame_means": [
+   118.052987,
+   118.415112,
+   129.831692,
+   121.507427,
+   128.677223,
+   120.278918,
+   118.985896,
+   117.530114
+  ],
+  "array_sha256": "906ff0371f1000c435bce5a67a8d21088fef80675e16cd89968a81b02918f1a4",
+  "shape": [
+   8,
+   224,
+   224,
+   3
+  ],
+  "dtype": "uint8",
+  "equal_to_fresh_pixels": false,
+  "max_abs_pixel_diff_vs_fresh": 29,
+  "mean_abs_pixel_diff_vs_fresh": 1.7875345450680271
+ },
+ "checkpoint_sha256": "5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8",
+ "logits": {
+  "cpu/fresh_encode": {
+   "logit": -2.401711,
+   "logit_full": -2.4017107486724854,
+   "embedding_l2": 8.523965,
+   "embedding_first8": [
+    0.589119,
+    0.257129,
+    -0.413486,
+    0.622381,
+    -0.194049,
+    0.431909,
+    -0.170213,
+    0.220208
+   ],
+   "p_fake": 0.14513,
+   "decision": "real"
+  },
+  "cpu/stored_master": {
+   "logit": -2.613382,
+   "logit_full": -2.6133816242218018,
+   "embedding_l2": 8.317235,
+   "embedding_first8": [
+    0.584106,
+    0.317274,
+    -0.383833,
+    0.618629,
+    -0.163336,
+    0.48932,
+    -0.138985,
+    0.213803
+   ],
+   "p_fake": 0.126794,
+   "decision": "real"
+  },
+  "cuda/fresh_encode": {
+   "logit": -2.40171,
+   "logit_full": -2.40170955657959,
+   "embedding_l2": 8.523965,
+   "embedding_first8": [
+    0.589119,
+    0.257129,
+    -0.413487,
+    0.622381,
+    -0.194049,
+    0.431909,
+    -0.170213,
+    0.220208
+   ],
+   "p_fake": 0.14513,
+   "decision": "real"
+  },
+  "cuda/stored_master": {
+   "logit": -2.613384,
+   "logit_full": -2.6133840084075928,
+   "embedding_l2": 8.317236,
+   "embedding_first8": [
+    0.584106,
+    0.317274,
+    -0.383833,
+    0.618629,
+    -0.163336,
+    0.489321,
+    -0.138984,
+    0.213803
+   ],
+   "p_fake": 0.126793,
+   "decision": "real"
+  }
+ },
+ "table": {
+  "logits": {
+   "cpu/fresh_encode": -2.401711,
+   "cpu/stored_master": -2.613382,
+   "cuda/fresh_encode": -2.40171,
+   "cuda/stored_master": -2.613384
+  },
+  "max_minus_min": 0.211674
+ }
+}
