@@ -8,7 +8,7 @@
   "torch": "2.14.1",
   "open_clip": "3.3.0",
   "libavcodec": "63.  1.102",
-  "libx264": ""
+  "libx264": "core 165 r3222 b35605a"
  },
  "checkpoint_sha256": "5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8",
  "threshold_logit": 1.9634206295013428,

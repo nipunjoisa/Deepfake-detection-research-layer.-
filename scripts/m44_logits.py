@@ -43,10 +43,12 @@ def main():
         vers = {}
     x264 = [l for l in subprocess.run(["ffmpeg", "-hide_banner", "-version"], capture_output=True, text=True).stdout.splitlines() if "libavcodec" in l]
     vers["libavcodec"] = x264[0].split("libavcodec")[1].split("/")[0].strip() if x264 else None
-    enc = subprocess.run(["ffmpeg", "-hide_banner", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.1", "-c:v", "libx264", "-f", "null", "-"], capture_output=True, text=True).stderr
     import re
-    mm = re.search(r"core \d+ r\d+ [0-9a-f]+", enc)
-    vers["libx264"] = mm.group(0) if mm else None
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as td:
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=0.1", "-c:v", "libx264", str(Path(td) / "t.mp4")])
+        mm = re.search(rb"core \d+ r\d+ [0-9a-f]+", (Path(td) / "t.mp4").read_bytes())      # x264 writes its version into the stream
+    vers["libx264"] = mm.group(0).decode() if mm else None
     out = {"machine": a.machine, "device": str(dev), "recipe": "r2", "provenance": vers, "checkpoint_sha256": sha256_file(a.checkpoint), "threshold_logit": 1.9634206295013428,
            "n_listed": len(files), "videos": rows, "n_ok": sum(r["status"] == "ok" for r in rows)}
     (REPO / "reports" / "data" / f"m44_logits_{a.machine}.json").write_text(json.dumps(out, indent=1)); print(out["n_listed"], out["n_ok"], vers)

@@ -1,0 +1,33 @@
+{
+ "n_both": 47,
+ "n_source_differ": 0,
+ "differ_ids": [],
+ "n_compared": 47,
+ "n_n2_identical": 0,
+ "n_pixel_identical": 0,
+ "n_frame_idx_identical": 47,
+ "diff_mean": -0.3894467591605288,
+ "diff_std": 0.5248789237739254,
+ "p5": -1.4402876526117325,
+ "p50": -0.3444478511810303,
+ "p95": 0.3478630512952803,
+ "max_abs": 1.7496517896652222,
+ "mean_abs": 0.5042178729113113,
+ "flips": 4,
+ "n_fake_mac": 0,
+ "n_fake_asus": 4,
+ "spearman": 0.9520120259019428,
+ "pearson": 0.953135383420619,
+ "logit_range_mac": [
+  -5.081270694732666,
+  1.7800655364990234
+ ],
+ "unequal_pixel_diff_max_abs": 1.7496517896652222,
+ "identical_pixel_ids": [],
+ "identical_pixel_max_abs_diff": null,
+ "worst": [
+  "210",
+  -0.7782525420188904,
+  0.9713992476463318
+ ]
+}
