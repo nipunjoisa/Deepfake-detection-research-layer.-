@@ -2,7 +2,7 @@
 
 Rule, applied as given and not altered: adopt the long run iff (a) its mean validation AUC exceeds the 6k three-seed mean by more than 0.01, and (b) it is not more than 0.02 worse than the 6k mean on each of the Mora, Jimeng and simswap hold-outs.
 
-**Provenance of the rule.** The rule reached me in the Prompt 39 text, after the 12k results (m36) existed. A search of the repo (reports, configs, docs, commit history up to `5544df1`) finds no earlier record of it, so I cannot confirm from the repo that it was committed before the run. It is applied here as the user stated it; the numbers below would not change the outcome under any of the readings I checked (see "Readings of (b)").
+**Provenance of the rule.** The rule was fixed by the project driver in chat on 26 Oct 2026 at 12:27 IST, after the long run started (11:51 IST) and before any of its results existed. It is ruled before results, not pre-registered. It is applied here as stated; the outcome would not change under any of the readings of (b) checked below.
 
 Sources: `runs/p36_long_s0/best.json` (checkpoint step 10000), `runs/p33_G_effort`, `p34_L1_s1`, `p34_L1_s2` `best.json`, `reports/data/m35_agg.json`, `runs/p36_long_s0/eval_core.json`, `reports/data/m36_xdata.json`. Exact values, all r2 unless stated.
 

@@ -80,7 +80,7 @@ code, reports and metadata-only manifests.
 `layer1_manifest.json` (hashes, paths, versions); checkpoint and sidecar in the data root under `/Users/nipunjoisa/dfd-data/frozen/layer1_v1`.
 
 ## Notes added by hand for this freeze (not generated)
-* **What this checkpoint is**: the step-10000 best checkpoint of a **12,000-step run, a single seed (seed 0)**, of the final configuration `configs/layer1_final.yaml` (Effort/SVD, lr 1e-3, 3 GenVidBench + 3 CoCoVideo + 2 face clips per step; Mora, Jimeng and simswap held out; selected by validation AUC, 0.8800 at step 10000 on a plateau: 0.8798 at 11000, 0.8794 at 12000). It was adopted over the 6,000-step candidate by the rule in `reports/m39-adoption-ruling.md` (all four conditions pass); the rule reached me after the 12k results existed. **The 12k run has no seed replicate**, so its seed-to-seed spread is unknown.
+* **What this checkpoint is**: the step-10000 best checkpoint of a **12,000-step run, a single seed (seed 0)**, of the final configuration `configs/layer1_final.yaml` (Effort/SVD, lr 1e-3, 3 GenVidBench + 3 CoCoVideo + 2 face clips per step; Mora, Jimeng and simswap held out; selected by validation AUC, 0.8800 at step 10000 on a plateau: 0.8798 at 11000, 0.8794 at 12000). It was adopted over the 6,000-step candidate by the rule in `reports/m39-adoption-ruling.md` (all four conditions pass); The rule was fixed by the project driver in chat on 26 Oct 2026 at 12:27 IST, after the long run started (11:51 IST) and before any of its results existed. It is ruled before results, not pre-registered. **The 12k run has no seed replicate**, so its seed-to-seed spread is unknown.
 * **Robustness evidence is the 6,000-step three-seed table** (same configuration, seeds 0 / 1 / 2, `reports/m35-layer1-final-results.md`), AUC on r2 unless stated:
 
 | set | 6k seed 0 / 1 / 2 | 6k mean (range) | 12k, one seed |
@@ -94,6 +94,7 @@ code, reports and metadata-only manifests.
 | Mora hold-out, r1 | 0.780 / 0.879 / 0.854 | 0.838 (0.780 to 0.879) | 0.823 |
 | DF26 closed-source pooled | 0.417 / 0.436 / 0.464 | 0.439 (0.417 to 0.464) | 0.483 |
 
+  Mora hold-out (r2): 12k 0.931 against the 6k mean 0.928 is a difference of +0.0029, inside the 6k seed spread (0.907 to 0.947): **not worse, not a gain**.
   The 12k value is above the 6k range on test_seen, CoCoVideo test, Jimeng r2 and simswap, and inside it on Mora (both recipes) and DF26 open-weight; held-out generators vary a lot between seeds (Mora r1 range 0.10), so differences below about 0.02 should not be read as real.
 * **Closed-source DF26 is near chance**: pooled 0.483 [0.441, 0.520], three of four generators below 0.5 (Kling 3.0 0.308), in every 6k seed the pooled AUC is below 0.5 (0.417 to 0.464). Do not use this model to clear commercial-generator video.
 * **The unseen-content score flags the dataset, not the generator** (`reports/data/m39_export_fit.json`): AUROC against held-out in-distribution videos is 0.64 for DF26 closed-source fakes, but 0.63 for DF26 open-weight fakes and 0.63 for DF26 *reals*, and 0.25 for the held-out generator Jimeng (it scores as *less* unseen than ordinary videos). 32% of held-out in-distribution videos exceed the in-sample p95 reference (883.9). It must not be used as a "new generator" alarm.

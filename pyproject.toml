@@ -24,7 +24,7 @@ dependencies = [
 [project.optional-dependencies]
 cuda = []   # ASUS: CUDA torch build
 mps = []    # MacBook: default torch build
-dev = ["pytest"]
+dev = ["pytest", "matplotlib"]   # matplotlib: tests/test_results_pack.py
 
 [tool.setuptools.packages.find]
 where = ["src"]
