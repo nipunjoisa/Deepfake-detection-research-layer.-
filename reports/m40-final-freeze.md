@@ -82,3 +82,28 @@ This is a partial substitute: it shows the committed code plus the frozen files 
 One seed for the frozen checkpoint (seed spread known only for the 6k configuration, n = 3); the adoption rule was applied as stated; The rule was fixed by the project driver in chat on 26 Oct 2026 at 12:27 IST, after the long run started (11:51 IST) and before any of its results existed. It is ruled before results, not pre-registered.; the table's "6k" numbers use the seed-0..2 6,000-step runs, not 12k replicates; DF26 per-generator CIs about ±0.05; metadata-only classifiers reach 0.95 to 1.00 AUC on GenVidBench/CoCoVideo test sets, so shortcuts are not excluded; single face source; thresholds do not transfer across datasets.
 
 Raw: `reports/data/m39_export_fit.json`, `m39_infer_check.json`, `m39_card_results.json`, `m40_table.md`; code `scripts/p38_fit_eval.py --run p36_long_s0 --key L --tag m39`, `scripts/p38_infer_check.py --run p36_long_s0 --tag m39`, `scripts/p39_card_results.py`, `scripts/m40_table.py`.
+
+## Cross-machine check (Mac vs ASUS)
+ASUS values: `reports/data/asus_infer_check.json` (commit `bdaf088`; clone of `9a1a0f2`, frozen checkpoint SHA-256 `5b561418...d50c8` and sidecar `6df01d14...` as on the Mac, `dfd.infer`, r2, CUDA). Mac: `dfd.infer` with `/Users/nipunjoisa/dfd-data/frozen/layer1_v1/best.pt`, MPS, same repo state. Only **1 of the 4 videos exists on this Mac**; nothing was fetched.
+
+| video (ASUS id) | on this Mac | ASUS logit | Mac logit | difference | ASUS / Mac decision |
+|---|---|---|---|---|---|
+| FF++ original `008.mp4` (c23) | yes: `raw/ffpp/original_sequences/youtube/c23/videos/008.mp4` | -2.4017 | -2.6134 | **0.2117** | real / real (agree) |
+| FF++ Deepfakes `008_990.mp4` | **missing** | 0.1743 | – | – | real (fake missed) / – |
+| FF++ FaceSwap `033_097.mp4` | **missing** | 1.9102 | – | – | real (fake missed) / – |
+| Celeb-DF-v2 `id0_0000.mp4` | **missing** | 1.6091 | – | – | real / – |
+
+Missing videos: the Mac holds no FF++ manipulated_sequences and no Celeb-DF-v2. A DF40 file named `blendface/008_990.mp4` exists in the manifests, but it is a different manipulation method and encode (342x256 in the r2 master), not the FF++ Deepfakes video, so it was not used.
+
+**Max logit difference (n = 1): 0.2117. Decision agreement: 1/1** (the only video compared is far below the threshold 1.963 on both machines). Out-of-distribution score: Mac 473.05, ASUS 512.75.
+This difference is **larger than the project's cross-build acceptance gate (logit shift <= 0.05; earlier measurement <= 0.027)**. It is one video, so I cannot say how typical it is, and I have not diagnosed the cause. Candidate differences, not tested: ffmpeg/libx264 builds (below), GPU vs MPS arithmetic, decoder. I also could not confirm the Mac `008.mp4` is byte-identical to the ASUS copy (the ASUS file reports no hash); Mac SHA-256 `b2bf7a47ad63091730b9aaeeeb658fac3953af501084c3a6943cdb25513d6fe5`, 1,037,577 bytes, 640x480, 25 fps, 25.48 s.
+
+| | Mac | ASUS |
+|---|---|---|
+| ffmpeg | 9.0.2 | 7.1.1-essentials_build-www.gyan.dev |
+| libavcodec | 63.1.102 | 61.19.101 |
+| libx264 | core 165 r3222 b35605a | core 164 r3204 373697b |
+| PyAV | 18.1.0 | 18.1.0 |
+| torch | 2.14.1 (MPS) | 2.6.0+cu124 (CUDA) |
+| open_clip / numpy | 3.3.0 / 2.4.6 | 3.3.0 / 2.4.6 |
+| python / platform | 3.11.17, macOS 26.6 arm64 | 3.11.5, Windows 10.0.26200 |
