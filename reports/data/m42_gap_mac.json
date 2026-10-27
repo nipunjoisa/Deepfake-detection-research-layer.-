@@ -1,0 +1,152 @@
+{
+ "machine": "mac",
+ "platform": "macOS-26.6-arm64-arm-64bit",
+ "torch": "2.14.1",
+ "checkpoint_sha256": "5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8",
+ "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+ "source": {
+  "sha256": "b2bf7a47ad63091730b9aaeeeb658fac3953af501084c3a6943cdb25513d6fe5",
+  "bytes": 1037577,
+  "ffprobe": {
+   "codec": "h264",
+   "profile": "High 4:4:4 Predictive",
+   "width": 640,
+   "height": 480,
+   "r_frame_rate": "25/1",
+   "avg_frame_rate": "25/1",
+   "pix_fmt": "yuv444p",
+   "stream_bit_rate": "323130",
+   "nb_frames": "637",
+   "duration": "25.480000",
+   "format_bit_rate": "325769",
+   "format_size": "1037577"
+  }
+ },
+ "reencode": {
+  "sha256": "d2ce3dcceddaec28131a936d06087dfd15659bebf2e97741022464a3e3ed4012",
+  "bytes": 310301,
+  "ffprobe": {
+   "codec": "h264",
+   "profile": "High",
+   "width": 342,
+   "height": 256,
+   "r_frame_rate": "24/1",
+   "avg_frame_rate": "24/1",
+   "pix_fmt": "yuv420p",
+   "stream_bit_rate": "94851",
+   "nb_frames": "612",
+   "duration": "25.500000",
+   "format_bit_rate": "97349",
+   "format_size": "310301"
+  }
+ },
+ "sampler": {
+  "frame_indices": [
+   0,
+   87,
+   174,
+   261,
+   349,
+   436,
+   523,
+   611
+  ],
+  "n_decoded": 612,
+  "pixels_shape": [
+   8,
+   224,
+   224,
+   3
+  ],
+  "pixels_sha256": "906ff0371f1000c435bce5a67a8d21088fef80675e16cd89968a81b02918f1a4",
+  "per_frame_mean": [
+   118.053,
+   118.4151,
+   129.8317,
+   121.5074,
+   128.6772,
+   120.2789,
+   118.9859,
+   117.5301
+  ]
+ },
+ "fresh_encode": {
+  "gpu": {
+   "device": "mps",
+   "logit": -2.613387,
+   "embedding_l2": 8.317235,
+   "embedding_first8": [
+    0.584105,
+    0.317274,
+    -0.383832,
+    0.618629,
+    -0.163337,
+    0.489321,
+    -0.138984,
+    0.213803
+   ]
+  },
+  "cpu": {
+   "device": "cpu",
+   "logit": -2.613376,
+   "embedding_l2": 8.317235,
+   "embedding_first8": [
+    0.584106,
+    0.317273,
+    -0.383833,
+    0.618629,
+    -0.163337,
+    0.489321,
+    -0.138984,
+    0.213803
+   ]
+  }
+ },
+ "stored_master": {
+  "path_name": "f7f52ade39db44c4a14a3f47aa15af71d14529bf.png",
+  "file_sha256": "6fc4a854fca09ac11e792468dc00b8332ab586485028d52165a77887f8669ecb",
+  "pixels_sha256": "906ff0371f1000c435bce5a67a8d21088fef80675e16cd89968a81b02918f1a4",
+  "per_frame_mean": [
+   118.053,
+   118.4151,
+   129.8317,
+   121.5074,
+   128.6772,
+   120.2789,
+   118.9859,
+   117.5301
+  ],
+  "equal_to_fresh_pixels": true,
+  "max_abs_pixel_diff_vs_fresh": 0,
+  "gpu": {
+   "device": "mps",
+   "logit": -2.613387,
+   "embedding_l2": 8.317235,
+   "embedding_first8": [
+    0.584105,
+    0.317274,
+    -0.383832,
+    0.618629,
+    -0.163337,
+    0.489321,
+    -0.138984,
+    0.213803
+   ]
+  },
+  "cpu": {
+   "device": "cpu",
+   "logit": -2.613376,
+   "embedding_l2": 8.317235,
+   "embedding_first8": [
+    0.584106,
+    0.317273,
+    -0.383833,
+    0.618629,
+    -0.163337,
+    0.489321,
+    -0.138984,
+    0.213803
+   ]
+  }
+ }
+}
