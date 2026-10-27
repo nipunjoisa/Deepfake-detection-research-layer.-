@@ -1,0 +1,33 @@
+{
+ "machine": "ASUS (GTX 1660 Ti, Windows 11)",
+ "date": "2026-10-27",
+ "repo_commit": "9a1a0f20bbdc0ffb11fcd15624ac281f80d86fd2",
+ "code_path": "C:\\dfd-data\\scratch\\m41b\\repo2 (clone of nipunjoisa/dfd-v2 at 9a1a0f2), existing env C:\\dfd-data\\venvs\\dfd",
+ "checkpoint": "C:\\dfd-data\\frozen\\layer1_v1\\best.pt",
+ "checkpoint_sha256": "5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8",
+ "sidecar": "C:\\dfd-data\\frozen\\layer1_v1\\best.pt.layer1.json",
+ "sidecar_sha256": "6df01d144539e3e1c976c8e2ee733c654b233de9f37be272eae789ca7ca567c6",
+ "recipe": "r2",
+ "device": "cuda",
+ "model_version": "f266067/55f916d2/r2",
+ "threshold_logit": 1.9634206295013428,
+ "temperature": 1.3543561866046296,
+ "provenance": {
+  "ffmpeg": "ffmpeg version 7.1.1-essentials_build-www.gyan.dev",
+  "libavcodec": "61. 19.101",
+  "libx264": "core 164 r3204 373697b",
+  "av": "18.1.0",
+  "torch": "2.6.0+cu124",
+  "open_clip": "3.3.0",
+  "numpy": "2.4.6",
+  "python": "3.11.5",
+  "platform": "Windows-10-10.0.26200-SP0"
+ },
+ "videos": [
+  {"id": "Celeb-DF-v2/Celeb-real/id0_0000.mp4", "true_label": "real", "logit": 1.6090987920761108, "p_fake": 0.7663995196003249, "decision": "real", "confidence": 0.23360048039967507, "ood_score": 523.0258731781873},
+  {"id": "FF++ original_sequences/youtube/c23/videos/008.mp4", "true_label": "real", "logit": -2.40170955657959, "p_fake": 0.14512969802994488, "decision": "real", "confidence": 0.8548703019700551, "ood_score": 512.7521285944283},
+  {"id": "FF++ manipulated_sequences/Deepfakes/c23/videos/008_990.mp4", "true_label": "fake", "logit": 0.17427203059196472, "p_fake": 0.5321244834900651, "decision": "real", "confidence": 0.46787551650993486, "ood_score": 578.7577315142003},
+  {"id": "FF++ manipulated_sequences/FaceSwap/c23/videos/033_097.mp4", "true_label": "fake", "logit": 1.9102020263671875, "p_fake": 0.8038311292801978, "decision": "real", "confidence": 0.19616887071980216, "ood_score": 611.6228770096878}
+ ],
+ "note": "4 videos copied unchanged to C:\\dfd-data\\scratch\\m41b\\vids (originals untouched). n=4, no performance claim. Both fakes fall below the 95%-real-TPR threshold (decision 'real'); embeddings omitted here."
+}
