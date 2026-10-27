@@ -1,3 +1,22 @@
+# m41 (second attempt, 2026-10-27) — STOPPED at step 1: `C:\dfd-datarozen\layer1_v1\` does not exist
+
+Instruction was: verify that directory, hash checkpoint and sidecar against `reports/m40-final-freeze.md` (checkpoint `5b561418...d50c8`), STOP if no match.
+
+| Stage | Result | Detail |
+|---|---|---|
+| 1. `C:\dfd-datarozen\layer1_v1\` exists, SHA-256 matches manifest | **FAIL / STOP** | The directory is absent. Top-level folders of `C:\dfd-data`: cache, checkpoints, embeddings, eval_degraded, manifests, pixels, r2_subset, raw, runs, scratch, slice, venvs; there is no `frozen`. No `layer1_v1` directory and no sidecar with that name anywhere under the data root (the only `*.layer1.json` files are the m25 harness and repro-smoke sidecars; the only `frozen` folder is `r2_subsetrozen\demo_m25_ln`). Not found on the Desktop or Downloads either. Nothing to hash, so no comparison with `5b561418...d50c8` was possible. |
+| 2. Fresh-clone check of `9a1a0f2` in the existing environment | NOT RUN | Stopped at step 1. |
+| 3. 4-video `dfd.infer` and `reports/data/asus_infer_check.json` | NOT RUN | Needs the frozen checkpoint and sidecar. |
+| 5. Tag `layer1-v1.1` | **NOT CREATED** | Rule: tag only if every stage of step 2 passed; step 2 was not run. |
+
+Also: local `main` is at `e8fe177` (the m41 report commit), which sits on top of `9a1a0f2`; the commit to clone for the check is `9a1a0f2`.
+
+To finish: copy the checkpoint and its `.layer1.json` sidecar from the Mac (`/Users/nipunjoisa/dfd-data/frozen/layer1_v1/`) to `C:\dfd-datarozen\layer1_v1\`.
+
+---
+
+# First attempt (earlier the same day), kept below including the torch DLL finding
+
 # m41 — ASUS fresh-clone verification of `layer1-v1`: STOPPED at step 3 (frozen checkpoint not on this machine)
 
 Machine: ASUS (Ryzen 7 3750H, Windows 11 build 10.0.26200, GTX 1660 Ti), 2026-10-27. No tag was moved or recreated; nothing but this report is committed; no token was used or printed; nothing was downloaded other than the pip install of step 2.
