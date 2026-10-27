@@ -1,0 +1,206 @@
+{
+ "mode": "delete",
+ "free_before_bytes": 147576676352,
+ "free_after_bytes": 204689530880,
+ "total_bytes": 57093655034,
+ "items": [
+  {
+   "path": "C:\\dfd-data\\r2_subset\\pixels_n2",
+   "category": "PIXEL_MASTER",
+   "bytes": 27654156986,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\r2_subset\\pixels_n2eval",
+   "category": "PIXEL_MASTER",
+   "bytes": 5978375948,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m41",
+   "category": "SCRATCH",
+   "bytes": 1486815195,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\DF40",
+   "category": "SCRATCH",
+   "bytes": 232824256,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\bench\\celebdf_cache.npy",
+   "category": "EMBEDDING_CACHE",
+   "bytes": 240844928,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_videos",
+   "category": "SCRATCH",
+   "bytes": 31985085,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_videos_cpu",
+   "category": "SCRATCH",
+   "bytes": 4453165,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\r2_subset\\scratch\\n2_present_tmp.parquet",
+   "category": "SCRATCH",
+   "bytes": 3984689,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\fit_m25_devfd.out",
+   "category": "SCRATCH",
+   "bytes": 3027,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\fit_m25_effort.out",
+   "category": "SCRATCH",
+   "bytes": 2317,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\fit_m25_ln.out",
+   "category": "SCRATCH",
+   "bytes": 2299,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\infer_test.json",
+   "category": "SCRATCH",
+   "bytes": 11944,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\lan_fetch.out",
+   "category": "SCRATCH",
+   "bytes": 92,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\lan_fetch2.out",
+   "category": "SCRATCH",
+   "bytes": 686,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\lan_found.flag",
+   "category": "SCRATCH",
+   "bytes": 16,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\lan_poll.log",
+   "category": "SCRATCH",
+   "bytes": 130,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m20_export_smoke.out",
+   "category": "SCRATCH",
+   "bytes": 6922,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_cpu.json",
+   "category": "SCRATCH",
+   "bytes": 46497,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_cpu.log",
+   "category": "SCRATCH",
+   "bytes": 458,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_m25_devfd.json",
+   "category": "SCRATCH",
+   "bytes": 231090,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_m25_devfd.log",
+   "category": "SCRATCH",
+   "bytes": 1716,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_m25_effort.json",
+   "category": "SCRATCH",
+   "bytes": 231093,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_m25_effort.log",
+   "category": "SCRATCH",
+   "bytes": 1712,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_m25_ln.json",
+   "category": "SCRATCH",
+   "bytes": 230928,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\m34_infer_m25_ln.log",
+   "category": "SCRATCH",
+   "bytes": 1709,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\pytest_full.txt",
+   "category": "SCRATCH",
+   "bytes": 228,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\pytest_full2.txt",
+   "category": "SCRATCH",
+   "bytes": 390,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\pytest_m25.txt",
+   "category": "SCRATCH",
+   "bytes": 394,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\repro.out",
+   "category": "SCRATCH",
+   "bytes": 1366,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\dfd-data\\scratch\\repro2.out",
+   "category": "SCRATCH",
+   "bytes": 1366,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\Users\\nipun\\Downloads\\Celeb-DF-v2",
+   "category": "RAW_VIDEO",
+   "bytes": 10156100196,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\Users\\nipun\\Downloads\\Celeb-DF-v2 - Copy",
+   "category": "RAW_VIDEO",
+   "bytes": 1350381155,
+   "status": "deleted"
+  },
+  {
+   "path": "C:\\Users\\nipun\\Downloads\\Celeb-DF-v2.zip",
+   "category": "ARCHIVE_ZIP",
+   "bytes": 9952957051,
+   "status": "deleted"
+  }
+ ]
+}
