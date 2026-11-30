@@ -38,9 +38,9 @@ PyTorch is NOT installed (`ModuleNotFoundError: torch` in `/usr/bin/python3`, th
 | huggingface.co | HTTP 200 (0.08 s) |
 | drive.google.com | HTTP 302 (redirect, reachable) (0.41 s) |
 
-## MISMATCH with CLAUDE.md
-- CLAUDE.md says the MacBook "is an M5 Pro 32 GB". Measured: **Apple M5** (base chip, 10 cores: 4 Super + 6 Efficiency), not M5 Pro. RAM 32 GB matches. CLAUDE.md already says to plan as a base M4, so planning is unaffected, but the stated chip is wrong.
-- CLAUDE.md / data_prep_spec say "900 GB disk". Measured: 994.6 GB total, 930.6 GB free. Not a planning problem (free space is above the stated figure); noted so the docs can state free space, as the ASUS report also recommended.
+## MISMATCH with the project rules file
+- the project rules file says the MacBook "is an M5 Pro 32 GB". Measured: **Apple M5** (base chip, 10 cores: 4 Super + 6 Efficiency), not M5 Pro. RAM 32 GB matches. the project rules file already says to plan as a base M4, so planning is unaffected, but the stated chip is wrong.
+- the project rules file / data_prep_spec say "900 GB disk". Measured: 994.6 GB total, 930.6 GB free. Not a planning problem (free space is above the stated figure); noted so the docs can state free space, as the ASUS report also recommended.
 
 ## Setup notes
 - Git credentials for this repo use a repo-local helper (`credential.https://github.com.helper = !/opt/homebrew/bin/gh auth git-credential`) instead of `gh auth setup-git`, to avoid editing `~/.gitconfig` outside the repo.

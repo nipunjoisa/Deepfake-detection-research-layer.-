@@ -12,7 +12,7 @@ Date: 2026-10-16. Machine: MacBook (Apple M5, 32 GB, MPS). **All numbers are PRE
 - 1, 2, 4 and 8 clips (8 to 64 images per step), with and without `set_grad_checkpointing`. Each configuration runs in a fresh process with 3 warm-up steps and 20 timed steps, and the median is reported. Two full sweeps (A and B).
 - Memory: "current after fwd" is the max of `torch.mps.current_allocated_memory()` sampled right after the loss (saved activations held; weights included). After the optimizer step it falls back to 338 to 371 MiB. "driver" is the max of `torch.mps.driver_allocated_memory()` (Metal total incl. allocator cache). `torch.mps.recommended_max_memory()` = 25,559 MiB.
 - Conditions: on **battery** (no AC available during the run), under `caffeinate -i -s`. AC numbers may differ.
-- Script: kept outside the repo (task allowed only pyproject, README and this report to be committed): `/private/tmp/claude-501/-Users-nipunjoisa-projects/c9c6955d-a68c-43c5-ba48-4e5dc073181f/scratchpad/bench_mps_train.py`. It can be added to `scripts/` on request.
+- Script: kept outside the repo (task allowed only pyproject, README and this report to be committed): `<scratch dir> It can be added to `scripts/` on request.
 
 ## 3. Results (SYNTHETIC / PRELIMINARY)
 | grad ckpt | clips | images/step | s/step A median (min-max) | s/step B median (min-max) | images/s A / B | current after fwd MiB | driver max MiB |
@@ -48,7 +48,7 @@ Date: 2026-10-16. Machine: MacBook (Apple M5, 32 GB, MPS). **All numbers are PRE
 Caveats:
 - The project plans the Mac as a base M4 and says not to size anything to the M5's extra headroom; this measures the M5 itself.
 - MPS and CUDA are not bit-identical.
-- CLAUDE.md assigns all backprop training to the ASUS, so using the Mac for training needs your ruling (machine split; not a lock change made here).
+- the project rules file assigns all backprop training to the ASUS, so using the Mac for training needs your ruling (machine split; not a lock change made here).
 - Real-data throughput (decode, degradation, dataloader) was not measured on the Mac.
 - The run was on battery power.
 

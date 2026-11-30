@@ -1,5 +1,4 @@
 # per-machine / local
-.claude/settings.local.json
 configs/paths.yaml
 .venv/
 __pycache__/

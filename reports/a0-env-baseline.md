@@ -37,8 +37,8 @@ PyTorch is NOT installed in the default Python, nor in `deepfake`, `deepfake-v2`
 | huggingface.co | HTTP 200 |
 | drive.google.com | HTTP 302 (redirect, reachable) |
 
-## MISMATCH with CLAUDE.md
-- CLAUDE.md says the ASUS has "~150 GB disk". Measured: 475.7 GB total, 172.8 GB free on C:. Free space is what matters for planning, and it is about 23 GB above the stated figure. CLAUDE.md should probably be amended to state free space rather than total.
+## MISMATCH with the project rules file
+- the project rules file says the ASUS has "~150 GB disk". Measured: 475.7 GB total, 172.8 GB free on C:. Free space is what matters for planning, and it is about 23 GB above the stated figure. the project rules file should probably be amended to state free space rather than total.
 
 ## Could not determine
 - Whether a CUDA-enabled PyTorch build will work with driver 555.97 / CUDA 12.5 (needs an install, which was out of scope).

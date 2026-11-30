@@ -51,7 +51,7 @@ Assumptions: the subset is Pair1 + Pair2 (labels file, 141,995 videos present of
 - Cross-check on Vript: 882.2 + 12.2 GB of clips for about 400k clips (README) is about 2.2 MB per clip; x 20,131 = about 45 GB, consistent with `vript.rar`'s 49.19 GB (2.44 MB per clip).
 - Fetching the same fakes from VidProM would mean up to 3,095.6 GB of shards (no per-ID access). Fetching the Vript clips from the Vript HF repo could be about 45-49 GB if per-member zip access works, otherwise up to 894 GB of zips.
 - **Disk implication:** 194 GB of archives does not fit in the ASUS's 172.8 GB free (and extraction needs more). The subset belongs on the MacBook master store (900 GB). The `fix.tar` (16.75 GB) is not in this total.
-- Task limit: CLAUDE.md caps downloads at 3 GB per task unless the task says otherwise, so the full subset needs an explicit instruction.
+- Task limit: the project rules file caps downloads at 3 GB per task unless the task says otherwise, so the full subset needs an explicit instruction.
 - Extraction tools: whether 7-Zip / unrar are installed on this machine was not checked.
 
 ## 5. Summary per source

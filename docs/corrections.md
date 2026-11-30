@@ -50,7 +50,7 @@ Relation to existing controls: Context Document Section 5.5 already lists Contro
 
 Details: `reports/df40-probe-2.md`, `reports/genvidbench-pairs.md`, `reports/genvidbench-labels.md`. Tags: MEASURED = observed on a file or API response; INFERRED = deduced.
 
-**(a) MacBook chip (MEASURED).** The Mac is a base Apple M5 (10 cores), 32 GB, not an M5 Pro (`reports/m0-env-baseline.md`). The project still plans as a base M4. CLAUDE.md updated.
+**(a) MacBook chip (MEASURED).** The Mac is a base Apple M5 (10 cores), 32 GB, not an M5 Pro (`reports/m0-env-baseline.md`). The project still plans as a base M4. the project rules file updated.
 
 **(b) GenVidBench size (MEASURED).** The labelled set has **141,995** videos, not 143,400: real 33,547 (Vript 20,131 + HD-VG-130M 13,416), fake 108,448. Eight fake generators (ModelScope, Pika, T2V-Zero, VideoCrafter2 in Pair1; CogVideo, Mora, MuseV, SVD in Pair2). No Sora, Kling or OpenSora in the labelled set. Missing against the expected 143,400: HD-VG real 437, MuseV 484, SVD 484. The `cogvideo_mora_svd_ms_fix.tar` bundles four archives of the same byte sizes as the repo's own cogvideo, mora, svd and ms archives (MEASURED sizes; identical content INFERRED), so it does not appear to restore the missing videos.
 

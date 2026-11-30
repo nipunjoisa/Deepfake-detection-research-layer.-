@@ -34,7 +34,7 @@ Homebrew 7.0.9. Measured disk use of the brew installs: +403 MB on the data volu
 | RAM | 32 GB (34,359,738,368 bytes) |
 | Data volume free | 864 GiB available of 926 GiB (`df -h /Users/nipunjoisa/dfd-data`, `/System/Volumes/Data`, after all installs) |
 
-Matches m0 and the corrected CLAUDE.md (base M5, 32 GB).
+Matches m0 and the corrected the project rules file (base M5, 32 GB).
 
 **Sleep (`pmset -g`):** `sleep 1` (system sleep after **1 minute** idle) on **both AC and battery**; displaysleep 2 min on battery and 10 min on AC; standby 1, hibernatemode 3, powernap 1, networkoversleep 0. During this session sleep was only held off by app assertions (the Claude app, and powerd while the display is on). The machine ran on battery (40%, discharging).
 
@@ -75,7 +75,7 @@ Script: `scripts/bench_mps_forward.py`. It runs the CLIP ViT-B/16 image tower (`
 **ffmpeg 8-frame decode timing: SKIPPED.** No video file exists locally (searched `/Users/nipunjoisa` for mp4/mov/webm/mkv/avi/m4v, skipping Library, .venvs and .Trash). No downloads were allowed in this task.
 
 ## Mismatches
-None with CLAUDE.md (chip and RAM match). Disk: 864 GiB (≈ 928 GB) free of 926 GiB (≈ 994 GB) total, consistent with the "900 GB" stated in CLAUDE.md and the m0 note.
+None with the project rules file (chip and RAM match). Disk: 864 GiB (≈ 928 GB) free of 926 GiB (≈ 994 GB) total, consistent with the "900 GB" stated in the project rules file and the m0 note.
 
 ## Could not determine
 - Which CLIP library the ASUS will use (no a1 report yet). open_clip_torch is installed here provisionally.

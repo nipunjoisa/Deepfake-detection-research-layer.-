@@ -8,7 +8,7 @@ Commit `899d0ea` on main (pushed, `git status` clean, local HEAD = origin/main):
 ## Step 2: pre-checks
 * Frozen checkpoint SHA-256 `5b561418cebbc4940febddc1bc2c7786564049b5a04b2be78a1d8bbe617d50c8`: **PASS** (sidecar `6df01d14...67c6` also unchanged).
 * Reports (66 `.md`) and result JSONs (76 in `reports/data`) exist in the repo: PASS.
-* **MISMATCH with the instruction:** "manifests ... exist in the repo" is not literally true. The repo has no `manifests/` folder (0 tracked files); the manifests live in the data root, as CLAUDE.md says: `C:\dfd-data\manifests\local_v1_slice.parquet` and `C:\dfd-data\r2_subset\manifests\n2.parquet`, `n2_lan.parquet` (all present, none on the delete list). The repo does track `splits/` (13 files). I judged the purpose of the check (the manifests survive) met and continued; nothing on the delete list touches a manifest.
+* **MISMATCH with the instruction:** "manifests ... exist in the repo" is not literally true. The repo has no `manifests/` folder (0 tracked files); the manifests live in the data root, as the project rules file says: `C:\dfd-data\manifests\local_v1_slice.parquet` and `C:\dfd-data\r2_subset\manifests\n2.parquet`, `n2_lan.parquet` (all present, none on the delete list). The repo does track `splits/` (13 files). I judged the purpose of the check (the manifests survive) met and continued; nothing on the delete list touches a manifest.
 
 ## Step 4: Celeb-DF in Downloads vs the Desktop V1 copy
 Reference `Desktop\...\Deepfake detection project\Celeb-DF-v2`: 6,530 files, 10,156,100,196 bytes (9.459 GiB). SHA-256 of every file compared (zip entries hashed in-stream, no extraction).

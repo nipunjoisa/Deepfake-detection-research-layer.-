@@ -1,4 +1,4 @@
-# Locked in CLAUDE.md: full frame, 224x224, 8 frames/video, uniform sampling. Face boxes are metadata only.
+# Locked in the project rules file: full frame, 224x224, 8 frames/video, uniform sampling. Face boxes are metadata only.
 recipe_version: r1   # must change whenever the extraction recipe changes (frames, resolution, sampling, ...)
 frames_per_video: 8
 resolution: 224
